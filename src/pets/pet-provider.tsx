@@ -1,42 +1,73 @@
-import { createContext, type PropsWithChildren, use } from "react";
+import { createContext, type PropsWithChildren, use, useState } from "react";
 
 import { useStoredValue } from "@/hooks/use-stored-value";
-import { samplePets } from "@/sample-data/pets";
 
 import { type Pet } from "./pet";
 
 type PetContextValue = {
   pets: readonly Pet[];
-  selectedPet: Pet;
+  /** ペットを登録する前は null */
+  selectedPet: Pet | null;
   selectPet: (petId: string) => void;
+  setPets: (pets: readonly Pet[]) => void;
+  /** 登録したペットを、そのまま選んだ状態にする */
+  addPet: (pet: Pet) => void;
+  updatePet: (pet: Pet) => void;
+  removePet: (petId: string) => void;
 };
 
 const PetContext = createContext<PetContextValue | null>(null);
 
-// 前に選んだペットがもういないときは、最初のペットに戻す
+// ペットがもういないかどうかは、下の find で確かめる
 const isPetId = (stored: string): stored is string => {
-  return samplePets.some((pet) => {
-    return pet.id === stored;
-  });
+  return stored !== "";
 };
 
-/** 選んでいるペットを持つ。最後に選んだペットを端末に保存し、次に開いたときもそのペットを出す */
+/**
+ * 登録したペットと、選んでいるペットを持つ。最後に選んだペットを端末に保存し、次に開いたときもそのペットを出す。
+ * ペットの情報は Supabase につなぐまでの仮の状態で、アプリを開き直すと消える
+ */
 export const PetProvider = (props: PropsWithChildren) => {
-  const {
-    value: selectedPetId,
-    setValue: selectPet,
-    isLoaded,
-  } = useStoredValue("selectedPetId", samplePets[0].id, isPetId);
+  const [pets, setPets] = useState<readonly Pet[]>([]);
+  const { value: selectedPetId, setValue: selectPet, isLoaded } = useStoredValue("selectedPetId", "", isPetId);
+  // 前に選んだペットがもういないときは、最初のペットに戻す
   const selectedPet =
-    samplePets.find((pet) => {
+    pets.find((pet) => {
       return pet.id === selectedPetId;
-    }) ?? samplePets[0];
+    }) ??
+    pets.at(0) ??
+    null;
+
+  const addPet = (pet: Pet) => {
+    setPets([...pets, pet]);
+    selectPet(pet.id);
+  };
+
+  const updatePet = (nextPet: Pet) => {
+    setPets(
+      pets.map((pet) => {
+        return pet.id === nextPet.id ? nextPet : pet;
+      }),
+    );
+  };
+
+  const removePet = (petId: string) => {
+    setPets(
+      pets.filter((pet) => {
+        return pet.id !== petId;
+      }),
+    );
+  };
 
   if (!isLoaded) {
     return null;
   }
 
-  return <PetContext value={{ pets: samplePets, selectedPet, selectPet }}>{props.children}</PetContext>;
+  return (
+    <PetContext value={{ pets, selectedPet, selectPet, setPets, addPet, updatePet, removePet }}>
+      {props.children}
+    </PetContext>
+  );
 };
 
 export const usePets = () => {
@@ -47,4 +78,15 @@ export const usePets = () => {
   }
 
   return context;
+};
+
+/** 選んでいるペット。(app) の画面は、ペットが1匹もいないと開かないので、必ずある */
+export const useSelectedPet = () => {
+  const { selectedPet } = usePets();
+
+  if (!selectedPet) {
+    throw new Error("useSelectedPet は、ペットを登録したあとの画面で使ってください");
+  }
+
+  return selectedPet;
 };

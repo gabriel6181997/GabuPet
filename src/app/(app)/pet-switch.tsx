@@ -25,7 +25,7 @@ const PetSwitchScreen = () => {
     <Sheet title={t("pet.switchPet")}>
       <View accessibilityLabel={t("pet.switchPet")} accessibilityRole="radiogroup" className="gap-3.5">
         {pets.map((pet) => {
-          return <PetOption key={pet.id} isSelected={pet.id === selectedPet.id} pet={pet} onSelect={handleSelect} />;
+          return <PetOption key={pet.id} isSelected={pet.id === selectedPet?.id} pet={pet} onSelect={handleSelect} />;
         })}
       </View>
       <Button icon="plus" label={t("pet.addPet")} size="medium" variant="dashed" onPress={handleAddPress} />

@@ -8,12 +8,12 @@ import { UpcomingRow } from "@/components/records/upcoming-row";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Screen } from "@/components/ui/screen";
 import { SectionTitle } from "@/components/ui/section-title";
-import { usePets } from "@/pets/pet-provider";
+import { useSelectedPet } from "@/pets/pet-provider";
 import { getSampleRecords } from "@/sample-data/pet-records";
 
 const HomeScreen = () => {
   const { t } = useTranslation();
-  const { selectedPet } = usePets();
+  const selectedPet = useSelectedPet();
   const { upcoming, recent, summary } = getSampleRecords(selectedPet.id);
 
   return (

@@ -5,7 +5,8 @@ import { Icon } from "@/components/ui/icon";
 import { goBack } from "@/utils/go-back";
 
 type ScreenHeaderProps = {
-  title: string;
+  /** 見出しを画面の中に大きく出すときは渡さない */
+  title?: string;
   /** 右上の文字のボタン（「＋追加」「編集」など） */
   actionLabel?: string;
   onActionPress?: () => void;
@@ -33,9 +34,11 @@ export const ScreenHeader = (props: ScreenHeaderProps) => {
         </Pressable>
       )}
       <View className="min-h-11 flex-1 justify-center">
-        <Text accessibilityRole="header" className="font-rounded-extrabold text-lg text-foreground" numberOfLines={1}>
-          {props.title}
-        </Text>
+        {props.title !== undefined && (
+          <Text accessibilityRole="header" className="font-rounded-extrabold text-lg text-foreground" numberOfLines={1}>
+            {props.title}
+          </Text>
+        )}
       </View>
       {props.actionLabel !== undefined && (
         <Pressable

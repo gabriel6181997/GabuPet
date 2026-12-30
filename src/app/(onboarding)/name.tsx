@@ -1,13 +1,69 @@
-import { PlaceholderScreen } from "@/components/ui/placeholder-screen";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { router } from "expo-router";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
+import { type ImageSourcePropType, Text, View } from "react-native";
+
+import { FormTextField } from "@/components/form/form-text-field";
+import { ProfilePhotoCard } from "@/components/onboarding/profile-photo-card";
+import { Button } from "@/components/ui/button";
+import { Paragraph } from "@/components/ui/paragraph";
+import { Screen } from "@/components/ui/screen";
+import { ScreenHeader } from "@/components/ui/screen-header";
+import { sampleAccounts } from "@/sample-data/account";
+import { ownerNameSchema } from "@/session/owner-schema";
+import { useSession } from "@/session/session-provider";
 
 const NameScreen = () => {
+  const { t } = useTranslation();
+  const session = useSession();
+  const account = session.account ?? sampleAccounts.email;
+  const [photo, setPhoto] = useState<ImageSourcePropType | null>(account.photo);
+  const { control, handleSubmit } = useForm({
+    resolver: zodResolver(ownerNameSchema),
+    defaultValues: { name: account.name },
+    mode: "onTouched",
+  });
+
+  // ログインは済んでいるので、戻るときはログアウトして、ほかの方法でログインし直せるようにする
+  const handleBackPress = () => {
+    session.setStage("signedOut");
+  };
+
+  const handlePhotoChange = (nextPhoto: ImageSourcePropType | null) => {
+    setPhoto(nextPhoto);
+  };
+
+  const handleNextPress = () => {
+    void handleSubmit((values) => {
+      session.saveOwner({ name: values.name, photo });
+      router.push("/pet-new");
+    })();
+  };
+
   return (
-    <PlaceholderScreen
-      number="02b・02c"
-      title="お名前の入力"
-      hasBackButton={false}
-      actions={[{ label: "次へ", href: "/pet-new" }]}
-    />
+    <Screen header={<ScreenHeader onBackPress={handleBackPress} />}>
+      <View className="gap-1.5">
+        <Text accessibilityRole="header" className="font-rounded-black text-2xl leading-[34px] text-foreground">
+          {`${t("onboarding.name.titleLine1")}\n${t("onboarding.name.titleLine2")}`}
+        </Text>
+        <Text className="font-rounded-medium text-[13px] leading-[21px] text-foreground-sub">
+          {t("onboarding.name.lead")}
+        </Text>
+      </View>
+      <FormTextField
+        control={control}
+        hint={t("onboarding.name.help")}
+        inputProps={{ autoComplete: "name", onSubmitEditing: handleNextPress, returnKeyType: "next" }}
+        label={t("onboarding.name.label")}
+        name="name"
+        placeholder={t("onboarding.name.placeholder")}
+      />
+      <ProfilePhotoCard account={account} photo={photo} onChange={handlePhotoChange} />
+      <Paragraph text={t("onboarding.name.changeLater")} variant="note" />
+      <Button label={t("common.next")} onPress={handleNextPress} />
+    </Screen>
   );
 };
 

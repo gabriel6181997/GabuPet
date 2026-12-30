@@ -1,23 +1,22 @@
-import { PlaceholderScreen } from "@/components/ui/placeholder-screen";
+import { Redirect } from "expo-router";
+
+import { VerifyEmailForm } from "@/components/auth/verify-email-form";
 import { useSession } from "@/session/session-provider";
+import { useSignIn } from "@/session/use-sign-in";
 
 const VerifyScreen = () => {
-  const { setStage } = useSession();
+  const { pendingEmail } = useSession();
+  const { signUp } = useSignIn();
 
-  return (
-    <PlaceholderScreen
-      number="02d"
-      title="メールの確認"
-      actions={[
-        {
-          label: "確認する",
-          onPress: () => {
-            setStage("onboarding");
-          },
-        },
-      ]}
-    />
-  );
+  const handleVerified = () => {
+    signUp("email");
+  };
+
+  if (pendingEmail === null) {
+    return <Redirect href="/email" />;
+  }
+
+  return <VerifyEmailForm email={pendingEmail} onVerified={handleVerified} />;
 };
 
 export default VerifyScreen;
