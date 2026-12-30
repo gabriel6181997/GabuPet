@@ -52,6 +52,7 @@
     "female": "メス",
     "summary": "{{species}}・{{sex}}・{{age}}",
     "age_other": "{{count}}歳",
+    "ageMonths_other": "{{count}}か月",
     "ageWithBirthday": "{{age}}（{{birthday}}生まれ）",
     "birthdayWithAge": "{{birthday}}（{{age}}）",
     "nameWithSpecies": "{{name}}（{{species}}）",
@@ -170,6 +171,8 @@
     "recent": "最近の記録",
     "vetView": "獣医師に見せる画面",
     "vetViewSub": "カルテと直近の記録をまとめて表示",
+    "weightTitle": "体重 {{weight}}",
+    "weightRecent": "{{date}}・{{change}}",
     "petSwitchTitle": "ペットの切り替え",
     "notificationSettingsButton": "通知の設定",
     "noUpcoming": "予定はまだありません",
@@ -189,7 +192,11 @@
     "groomingSub": "爪切り・耳掃除など"
   },
   "records": {
-    "title": "記録"
+    "title": "記録",
+    "dueTodayNamed": "{{name}}（今日）",
+    "dueOnNamed": "{{name}}（{{date}}）",
+    "dueInDaysNamed_other": "{{name}}（あと{{count}}日）",
+    "treatmentDaysLeft_other": "{{items}}件（あと{{count}}日）"
   },
   "vaccine": {
     "title": "ワクチン",
@@ -277,6 +284,10 @@
     "noon": "昼",
     "evening": "夜",
     "bedtime": "寝る前",
+    "namedMorning": "{{name}}（朝）",
+    "namedNoon": "{{name}}（昼）",
+    "namedEvening": "{{name}}（夜）",
+    "namedBedtime": "{{name}}（寝る前）",
     "morningTime": "朝の時間",
     "eveningTime": "夜の時間",
     "startDate": "開始日",

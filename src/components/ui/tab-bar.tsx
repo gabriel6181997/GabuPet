@@ -4,7 +4,7 @@ import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
-import { Icon, type IconName } from "@/components/icon";
+import { Icon, type IconName } from "@/components/ui/icon";
 
 type TabName = "index" | "records" | "vet-notes" | "settings";
 

@@ -33,6 +33,12 @@
   --color-grooming: #a23b6b;
   --color-grooming-soft: #fce7f0;
 
+  /* ペットの種類ごとの色。soft は写真の背景などに使う */
+  --color-cat: #be5444;
+  --color-cat-soft: #fbe5d9;
+  --color-dog: #237359;
+  --color-dog-soft: #ddf3ea;
+
   /* 文字の太さは font-bold などではなく、この名前で選ぶ（太さごとにフォントのファイルが分かれているため） */
   --font-rounded-medium: "MPLUSRounded1c-Medium";
   --font-rounded-bold: "MPLUSRounded1c-Bold";

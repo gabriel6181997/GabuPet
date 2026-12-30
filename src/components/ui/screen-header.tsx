@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
-import { Icon } from "@/components/icon";
+import { Icon } from "@/components/ui/icon";
 import { goBack } from "@/utils/go-back";
 
 type ScreenHeaderProps = {

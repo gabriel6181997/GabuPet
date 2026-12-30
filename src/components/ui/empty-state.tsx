@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 
-import { Card } from "@/components/card";
-import { MessageState } from "@/components/message-state";
+import { Card } from "@/components/ui/card";
+import { MessageState } from "@/components/ui/message-state";
 
 type EmptyStateProps = {
   /** 渡さないときは「まだ記録がありません」 */

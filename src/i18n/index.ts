@@ -13,16 +13,16 @@ const resources = {
   en: { translation: en satisfies typeof ja },
 };
 
-/** 端末の言語が日本語なら日本語、それ以外は英語にする */
-export const getDeviceLanguage = (): Language => {
-  return getLocales()[0].languageCode === "ja" ? "ja" : "en";
+/** 日本語なら日本語、それ以外は英語にする */
+export const toSupportedLanguage = (languageCode: string | null): Language => {
+  return languageCode === "ja" ? "ja" : "en";
 };
 
 export const i18n = createInstance();
 
 i18n.use(initReactI18next).init({
   resources,
-  lng: getDeviceLanguage(),
+  lng: toSupportedLanguage(getLocales()[0].languageCode),
   fallbackLng: "en",
   interpolation: {
     // React Native の Text は HTML として解釈しないので、エスケープは要らない

@@ -1,7 +1,7 @@
 import { Pressable, Text } from "react-native";
 
-import { FormField } from "@/components/form-field";
-import { Icon, type IconName } from "@/components/icon";
+import { FormField } from "@/components/ui/form-field";
+import { Icon, type IconName } from "@/components/ui/icon";
 
 type SelectFieldProps = {
   label: string;
