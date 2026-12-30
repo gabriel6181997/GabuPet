@@ -1,46 +1,70 @@
-import { router } from "expo-router";
+import { type Href, router } from "expo-router";
+import { useTranslation } from "react-i18next";
+import { View } from "react-native";
 
-import { PlaceholderScreen } from "@/components/placeholder-screen";
+import { AddRecordTile } from "@/components/add-record-tile";
+import { Sheet } from "@/components/sheet";
+import { type RecordType } from "@/records/record-styles";
+
+const tiles = [
+  {
+    type: "vaccine",
+    titleKey: "addRecord.vaccine",
+    descriptionKey: "addRecord.vaccineSub",
+    href: "/vaccines/new",
+  },
+  {
+    type: "medicine",
+    titleKey: "addRecord.medicine",
+    descriptionKey: "addRecord.medicineSub",
+    href: "/medicines/new",
+  },
+  {
+    type: "weight",
+    titleKey: "addRecord.weight",
+    descriptionKey: "addRecord.weightSub",
+    href: "/weights/new",
+  },
+  {
+    type: "vetNote",
+    titleKey: "addRecord.vetNote",
+    descriptionKey: "addRecord.vetNoteSub",
+    href: "/vet-notes/new",
+  },
+  {
+    type: "grooming",
+    titleKey: "addRecord.grooming",
+    descriptionKey: "addRecord.groomingSub",
+    href: "/grooming/new",
+  },
+] as const satisfies { type: RecordType; titleKey: string; descriptionKey: string; href: Href }[];
 
 const AddScreen = () => {
+  const { t } = useTranslation();
+
   return (
-    <PlaceholderScreen
-      number="07"
-      title="記録を追加"
-      isSheet
-      actions={[
-        {
-          label: "ワクチン",
-          onPress: () => {
-            router.replace("/vaccines/new");
-          },
-        },
-        {
-          label: "お薬",
-          onPress: () => {
-            router.replace("/medicines/new");
-          },
-        },
-        {
-          label: "体重",
-          onPress: () => {
-            router.replace("/weights/new");
-          },
-        },
-        {
-          label: "カルテ",
-          onPress: () => {
-            router.replace("/vet-notes/new");
-          },
-        },
-        {
-          label: "お手入れ",
-          onPress: () => {
-            router.replace("/grooming/new");
-          },
-        },
-      ]}
-    />
+    <Sheet title={t("addRecord.title")}>
+      <View className="flex-row flex-wrap gap-3">
+        {tiles.map((tile) => {
+          // 記録し終えて戻るときに、シートへ戻らないようにする
+          const handlePress = () => {
+            router.replace(tile.href);
+          };
+
+          return (
+            <AddRecordTile
+              key={tile.type}
+              description={t(tile.descriptionKey)}
+              title={t(tile.titleKey)}
+              type={tile.type}
+              onPress={handlePress}
+            />
+          );
+        })}
+        {/* 5つ目が横いっぱいに広がらないように、最後の1マスを空ける */}
+        <View className="w-[48%] grow" />
+      </View>
+    </Sheet>
   );
 };
 
