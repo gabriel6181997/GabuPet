@@ -5,7 +5,7 @@ const HomeScreen = () => {
     <PlaceholderScreen
       number="05・05d"
       title="ホーム"
-      hasBackButton={false}
+      isTab
       actions={[
         { label: "ペットの切り替え", href: "/pet-switch" },
         { label: "お知らせ（ベル）", href: "/notifications" },

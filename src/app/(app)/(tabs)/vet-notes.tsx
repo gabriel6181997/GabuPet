@@ -5,7 +5,7 @@ const VetNotesScreen = () => {
     <PlaceholderScreen
       number="20"
       title="カルテ"
-      hasBackButton={false}
+      isTab
       actions={[
         { label: "＋カルテを作る", href: "/vet-notes/new" },
         { label: "カルテを選ぶ", href: "/vet-notes/1" },
