@@ -62,7 +62,7 @@ const AddScreen = () => {
           );
         })}
         {/* 5つ目が横いっぱいに広がらないように、最後の1マスを空ける */}
-        <View className="w-[48%] grow" />
+        <View className="w-[45%] grow" />
       </View>
     </Sheet>
   );
