@@ -801,6 +801,8 @@
     }
   },
   "error": {
+    "notFound": "Page not found",
+    "backToStart": "Go to the start screen",
     "offline": "You’re offline",
     "load": "Couldn’t load.",
     "retry": "Try again",
