@@ -1,2 +1,35 @@
 @import "tailwindcss";
 @import "uniwind";
+
+@theme {
+  /* 画面の色（デザインカンプの色に名前をつけたもの） */
+  --color-background: #fff8f0;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f6efe7;
+  --color-border: #eadfd4;
+  --color-overlay: rgba(41, 31, 26, 0.45);
+
+  /* 文字の色 */
+  --color-foreground: #4a3b34;
+  --color-foreground-sub: #6b5a50;
+  --color-foreground-muted: #776860;
+
+  /* 操作の色。accent は白地に小さい文字で使うと読みにくいので、アイコンや背景に使う */
+  --color-primary: #be5444;
+  --color-primary-soft: #fbe5d9;
+  --color-accent: #d2695a;
+  --color-danger: #c0453a;
+  --color-danger-soft: #fbe2de;
+
+  /* 記録の種類ごとの色。soft はアイコンの背景などに使う薄い色 */
+  --color-vaccine: #237359;
+  --color-vaccine-soft: #ddf3ea;
+  --color-medicine: #6553be;
+  --color-medicine-soft: #ece7fa;
+  --color-weight: #8a560c;
+  --color-weight-soft: #fff1cc;
+  --color-vet-note: #be5444;
+  --color-vet-note-soft: #fbe5d9;
+  --color-grooming: #a23b6b;
+  --color-grooming-soft: #fce7f0;
+}
