@@ -1,7 +1,10 @@
+import js from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
 import expoConfig from "eslint-config-expo/flat.js";
 import prettier from "eslint-config-prettier/flat";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
+import tailwindcss from "eslint-plugin-tailwindcss";
+import { configs as tseslintConfigs } from "typescript-eslint";
 
 export default defineConfig([
   globalIgnores([
@@ -14,6 +17,8 @@ export default defineConfig([
     "expo-env.d.ts",
   ]),
 
+  js.configs.recommended,
+  ...tseslintConfigs.recommended,
   expoConfig,
 
   {
@@ -26,6 +31,43 @@ export default defineConfig([
     },
     plugins: {
       "simple-import-sort": simpleImportSort,
+      tailwindcss,
+    },
+    settings: {
+      tailwindcss: {
+        cssConfigPath: "./src/global.css",
+        // Uniwind が React Native の部品に足す属性。.vscode/settings.json の tailwindCSS.classAttributes とそろえる
+        attributes: [
+          "className",
+          "headerClassName",
+          "contentContainerClassName",
+          "columnWrapperClassName",
+          "endFillColorClassName",
+          "imageClassName",
+          "tintColorClassName",
+          "ios_backgroundColorClassName",
+          "thumbColorClassName",
+          "trackColorOnClassName",
+          "trackColorOffClassName",
+          "selectionColorClassName",
+          "cursorColorClassName",
+          "underlineColorAndroidClassName",
+          "placeholderTextColorClassName",
+          "selectionHandleColorClassName",
+          "colorsClassName",
+          "progressBackgroundColorClassName",
+          "titleColorClassName",
+          "underlayColorClassName",
+          "colorClassName",
+          "drawerBackgroundColorClassName",
+          "statusBarBackgroundColorClassName",
+          "backdropColorClassName",
+          "backgroundColorClassName",
+          "ListFooterComponentClassName",
+          "ListHeaderComponentClassName",
+        ],
+        functions: ["clsx", "cn", "tv", "twMerge", "useResolveClassNames"],
+      },
     },
     rules: {
       "no-console": ["error", { allow: ["warn", "info", "error"] }],
@@ -54,6 +96,9 @@ export default defineConfig([
       "import/no-default-export": "error",
       "simple-import-sort/imports": "error",
       "simple-import-sort/exports": "error",
+      "tailwindcss/classnames-order": "warn",
+      "tailwindcss/no-custom-classname": "warn",
+      "tailwindcss/no-contradicting-classname": "error",
       "@typescript-eslint/no-explicit-any": "off",
       "@typescript-eslint/no-require-imports": "off",
       "@typescript-eslint/explicit-module-boundary-types": "off",
@@ -82,6 +127,12 @@ export default defineConfig([
   {
     files: ["src/app/**/*.{ts,tsx}", "*.config.{js,mjs,ts}"],
     rules: { "import/no-default-export": "off" },
+  },
+
+  // metro.config.js は CommonJS で書くため require を許可する
+  {
+    files: ["*.config.js"],
+    rules: { "@typescript-eslint/no-require-imports": "off" },
   },
 
   prettier,
