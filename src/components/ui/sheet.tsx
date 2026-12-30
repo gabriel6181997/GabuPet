@@ -10,7 +10,12 @@ type SheetProps = PropsWithChildren<{
 /** 下から出てくるシートの中身の枠。ふつうは高さを中身に合わせるので、画面いっぱいに広がる Screen は使わない */
 export const Sheet = (props: SheetProps) => {
   return (
-    <View className={`gap-3.5 bg-background px-6 pt-7 ${props.isFullHeight ? "flex-1" : "pb-safe-offset-6"}`}>
+    // iOS のシートは、すぐ下にスクロールする一覧を見つけると、左上からシート全体に広げてしまう。
+    // この枠が省かれると一覧がすぐ下に来るので、collapsable={false} で残す
+    <View
+      className={`gap-3.5 bg-background px-6 pt-7 ${props.isFullHeight ? "flex-1" : "pb-safe-offset-6"}`}
+      collapsable={false}
+    >
       <Text accessibilityRole="header" className="font-rounded-black text-lg text-foreground">
         {props.title}
       </Text>
