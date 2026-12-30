@@ -7,3 +7,6 @@ yarn.lock
 package-lock.json
 src/uniwind-types.d.ts
 expo-env.d.ts
+
+# pullfrog（自動生成。指定箇所以外は編集しない）
+.github/workflows/pullfrog.yml
