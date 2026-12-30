@@ -40,7 +40,8 @@
     "itemCount_other": "{{count}} items",
     "kg": "{{value}} kg",
     "kgDiff": "{{diff}} kg",
-    "noRecords": "No entries yet"
+    "noRecords": "No entries yet",
+    "clearField": "Clear {{label}}"
   },
   "tabs": {
     "home": "Home",
@@ -846,6 +847,7 @@
     "endDate": "Choose a date on or after the start date",
     "season": "Choose both months",
     "weight": "Enter a number above 0",
-    "groomingDate": "Already logged for this date"
+    "groomingDate": "Already logged for this date",
+    "nextDueDate": "Choose a later date"
   }
 }

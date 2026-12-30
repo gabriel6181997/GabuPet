@@ -1,8 +1,10 @@
-import { type DateString, parseDate } from "@/utils/date";
+import { type DateString, getDaysBetween, parseDate } from "@/utils/date";
 
 import { type Language } from "./index";
 
 const locales = { ja: "ja-JP", en: "en-US" } as const satisfies Record<Language, string>;
+
+const MAX_DAYS_WITHOUT_YEAR = 300;
 
 /** 日付・時刻・数字を、言語に合った形の文字にする */
 export const createFormatters = (language: Language) => {
@@ -24,9 +26,9 @@ export const createFormatters = (language: Language) => {
     formatShortDate: (date: DateString) => {
       return shortDateFormat.format(parseDate(date));
     },
-    /** 今年の日付は年を省き（12月28日）、ほかの年は年もつける */
+    /** 今日に近い日付は年を省き（12月28日）、どの年かわかりにくいほど離れた日付には年もつける */
     formatRecentDate: (date: DateString, today: DateString) => {
-      const format = date.slice(0, 4) === today.slice(0, 4) ? shortDateFormat : dateFormat;
+      const format = Math.abs(getDaysBetween(today, date)) <= MAX_DAYS_WITHOUT_YEAR ? shortDateFormat : dateFormat;
 
       return format.format(parseDate(date));
     },

@@ -37,7 +37,8 @@
     "itemCount_other": "{{count}}件",
     "kg": "{{value}}kg",
     "kgDiff": "{{diff}}kg",
-    "noRecords": "まだ記録がありません"
+    "noRecords": "まだ記録がありません",
+    "clearField": "{{label}}を消す"
   },
   "tabs": {
     "home": "ホーム",
@@ -837,6 +838,7 @@
     "endDate": "開始日以降の日付を選んでください",
     "season": "始めの月と終わりの月を両方選んでください",
     "weight": "0より大きい数字を入れてください",
-    "groomingDate": "この日の記録はもうあります"
+    "groomingDate": "この日の記録はもうあります",
+    "nextDueDate": "上の日付より後の日を選んでください"
   }
 }
