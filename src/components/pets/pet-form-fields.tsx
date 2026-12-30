@@ -22,7 +22,7 @@ export const PetFormFields = (props: PetFormFieldsProps) => {
   const { t } = useTranslation();
   const today = useToday();
   const getBirthdayText = useBirthdayText();
-  const { control, setValue } = props.form;
+  const { clearErrors, control, setValue } = props.form;
   const { field: speciesField } = useController({ control, name: "species" });
   const species = speciesField.value;
 
@@ -35,6 +35,7 @@ export const PetFormFields = (props: PetFormFieldsProps) => {
     // 猫種と犬種は別の一覧なので、選び直してもらう
     setValue("breed", null, { shouldDirty: true });
     setValue("breedOther", "", { shouldDirty: true });
+    clearErrors("breedOther");
   };
 
   return (
@@ -61,7 +62,7 @@ export const PetFormFields = (props: PetFormFieldsProps) => {
           { value: "female", label: t("pet.female") },
         ]}
       />
-      <BreedFields control={control} species={species} />
+      <BreedFields form={props.form} species={species} />
       <FormDateField
         control={control}
         formatValue={getBirthdayText}

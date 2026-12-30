@@ -1,4 +1,4 @@
-import { type Control, useController } from "react-hook-form";
+import { useController, type UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Keyboard } from "react-native";
 
@@ -11,7 +11,7 @@ import { type Species } from "@/pets/pet";
 import { type PetFormInput, type PetFormValues } from "@/pets/pet-form-schema";
 
 type BreedFieldsProps = {
-  control: Control<PetFormInput, unknown, PetFormValues>;
+  form: UseFormReturn<PetFormInput, unknown, PetFormValues>;
   species: Species;
 };
 
@@ -19,13 +19,19 @@ type BreedFieldsProps = {
 export const BreedFields = (props: BreedFieldsProps) => {
   const { t } = useTranslation();
   const { openBreedPicker } = useBreedPicker();
-  const { field, fieldState } = useController({ control: props.control, name: "breed" });
+  const { control, clearErrors } = props.form;
+  const { field, fieldState } = useController({ control, name: "breed" });
   const error = useFieldError(fieldState.error);
   const isCat = props.species === "cat";
   const isOther = field.value === "other";
 
   const handleSelect = (breed: BreedCode) => {
     field.onChange(breed);
+
+    if (breed !== "other") {
+      // 名前の欄が消えるので、そのエラーも残さない
+      clearErrors("breedOther");
+    }
   };
 
   const handlePress = () => {
@@ -45,7 +51,7 @@ export const BreedFields = (props: BreedFieldsProps) => {
       />
       {isOther && (
         <FormTextField
-          control={props.control}
+          control={control}
           hint={isCat ? t("petForm.breedOtherHint") : t("petForm.breedOtherHintDog")}
           label={isCat ? t("petForm.breedOtherName") : t("petForm.breedOtherNameDog")}
           name="breedOther"

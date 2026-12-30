@@ -2,6 +2,7 @@ import { type TFunction } from "i18next";
 
 import ja from "@/i18n/locales/ja.json";
 
+import breedReadingsJson from "./breed-readings.json";
 import { type Species } from "./pet";
 
 type CatBreed = keyof typeof ja.breeds.cat;
@@ -49,8 +50,11 @@ export const getBreedOptions = (t: TFunction, species: Species, language: string
   });
 };
 
+/** 漢字を含む犬種の読みがな。ひらがなやカタカナでも探せるようにする。読みが複数あるときは「、」で区切る */
+const breedReadings: Partial<Record<BreedCode, string>> = breedReadingsJson;
+
 /** ひらがなで探してもカタカナの名前が見つかるように、大文字・小文字、全角・半角、記号の違いもなくす */
-export const normalizeForSearch = (text: string) => {
+const normalizeForSearch = (text: string) => {
   return text
     .normalize("NFKC")
     .toLowerCase()
@@ -58,4 +62,13 @@ export const normalizeForSearch = (text: string) => {
       return String.fromCharCode(char.charCodeAt(0) + 0x60);
     })
     .replace(/[\s・\-‐()（）.'’]/g, "");
+};
+
+/** 名前か読みがなに、探す言葉が含まれるか */
+export const matchesBreed = (option: BreedOption, query: string) => {
+  const normalizedQuery = normalizeForSearch(query);
+
+  return [option.label, breedReadings[option.code] ?? ""].some((text) => {
+    return normalizeForSearch(text).includes(normalizedQuery);
+  });
 };

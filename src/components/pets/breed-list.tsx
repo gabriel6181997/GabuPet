@@ -6,7 +6,7 @@ import { BreedRow } from "@/components/pets/breed-row";
 import { Paragraph } from "@/components/ui/paragraph";
 import { TextField } from "@/components/ui/text-field";
 import { useLanguage } from "@/i18n/language-provider";
-import { type BreedCode, type BreedOption, getBreedLabel, getBreedOptions, normalizeForSearch } from "@/pets/breeds";
+import { type BreedCode, type BreedOption, getBreedLabel, getBreedOptions, matchesBreed } from "@/pets/breeds";
 import { type Species } from "@/pets/pet";
 
 type BreedListProps = {
@@ -24,10 +24,9 @@ export const BreedList = (props: BreedListProps) => {
   const { t } = useTranslation();
   const { language } = useLanguage();
   const [query, setQuery] = useState("");
-  const normalizedQuery = normalizeForSearch(query);
 
   const isMatched = (option: BreedOption) => {
-    return normalizeForSearch(option.label).includes(normalizedQuery);
+    return matchesBreed(option, query);
   };
 
   const toOption = (code: BreedCode): BreedOption => {
