@@ -236,9 +236,11 @@
       "choosePhoto": "Choose from photos",
       "orManual": "or enter manually",
       "resultTitle": "Check scan results",
-      "found": "We found {{count}} details. Please check them before saving.",
+      "found_one": "We found {{count}} detail. Please check it before saving.",
+      "found_other": "We found {{count}} details. Please check them before saving.",
       "scanned": "Scanned",
-      "onCertificate": "On certificate: {{name}} (protects against {{count}} diseases)",
+      "onCertificate_one": "On certificate: {{name}} (protects against {{count}} disease)",
+      "onCertificate_other": "On certificate: {{name}} (protects against {{count}} diseases)",
       "retake": "Retake",
       "aiNotice": "The photo is sent to an AI service to read it. It’s saved with this record, but the owner’s name or address on it isn’t saved as scanned data.",
       "saveThis": "Save"
