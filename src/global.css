@@ -39,6 +39,10 @@
   --color-dog: #237359;
   --color-dog-soft: #ddf3ea;
 
+  /* ログインのボタンの色（各社の決まりの色） */
+  --color-line: #06c755;
+  --color-apple: #2b2420;
+
   /* 文字の太さは font-bold などではなく、この名前で選ぶ（太さごとにフォントのファイルが分かれているため） */
   --font-rounded-medium: "MPLUSRounded1c-Medium";
   --font-rounded-bold: "MPLUSRounded1c-Bold";

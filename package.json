@@ -30,6 +30,7 @@
     "@expo-google-fonts/fredoka": "^0.4.1",
     "@expo-google-fonts/m-plus-rounded-1c": "^0.4.4",
     "@expo/ui": "~58.2.1",
+    "@hookform/resolvers": "^7.1.1",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@supabase/supabase-js": "^2.121.0",
     "expo": "~58.1.5",
@@ -57,6 +58,7 @@
     "microcms-js-sdk": "^3.6.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "react-hook-form": "^7.94.0",
     "react-i18next": "^18.0.5",
     "react-native": "0.88.2",
     "react-native-gesture-handler": "~3.3.0",
@@ -69,7 +71,8 @@
     "react-native-web": "~0.21.4",
     "react-native-worklets": "0.13.3",
     "tailwindcss": "^4.3.5",
-    "uniwind": "^1.14.1"
+    "uniwind": "^1.14.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^9",

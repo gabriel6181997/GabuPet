@@ -10,6 +10,7 @@ import { fonts } from "@/constants/fonts";
 import { sheetScreenOptions } from "@/constants/sheet-screen-options";
 import { useStackScreenOptions } from "@/hooks/use-stack-screen-options";
 import { LanguageProvider } from "@/i18n/language-provider";
+import { PetProvider } from "@/pets/pet-provider";
 import { SessionProvider, type SessionStage, useSession } from "@/session/session-provider";
 
 SplashScreen.preventAutoHideAsync();
@@ -76,7 +77,9 @@ const RootContent = () => {
   return (
     <SafeAreaListener onChange={handleSafeAreaChange}>
       <SessionProvider>
-        <RootNavigator />
+        <PetProvider>
+          <RootNavigator />
+        </PetProvider>
       </SessionProvider>
     </SafeAreaListener>
   );

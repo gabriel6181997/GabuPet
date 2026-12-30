@@ -834,6 +834,7 @@
     "required": "Required",
     "select": "Please choose one",
     "email": "Enter a valid email",
+    "code": "Enter the 6-digit code",
     "pastDate": "Choose today or an earlier date",
     "endDate": "Choose a date on or after the start date",
     "season": "Choose both months",
