@@ -42,6 +42,7 @@ export const FormTextField = <T extends FieldValues, V>(props: FormTextFieldProp
       inputProps={props.inputProps}
       isMultiline={props.isMultiline}
       label={props.label}
+      labelBadge={props.labelBadge}
       placeholder={props.placeholder}
       value={field.value}
       variant={props.variant}

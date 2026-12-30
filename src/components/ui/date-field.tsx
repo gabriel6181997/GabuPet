@@ -10,6 +10,7 @@ import { type DateString } from "@/utils/date";
 
 type DateFieldProps = {
   label: string;
+  labelBadge?: string;
   /** まだ選んでいないときは null */
   value: DateString | null;
   onChange: (date: DateString) => void;
@@ -68,6 +69,7 @@ export const DateField = (props: DateFieldProps) => {
         hint={props.hint}
         icon="calendar"
         label={props.label}
+        labelBadge={props.labelBadge}
         placeholder={props.placeholder ?? t("common.select")}
         value={props.value === null ? undefined : formatValue(props.value)}
         isClearable={props.isClearable}

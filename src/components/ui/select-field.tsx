@@ -6,6 +6,7 @@ import { Icon, type IconName } from "@/components/ui/icon";
 
 type SelectFieldProps = {
   label: string;
+  labelBadge?: string;
   /** 選んだ値。まだ選んでいないときは渡さない */
   value?: string;
   placeholder?: string;
@@ -29,7 +30,13 @@ export const SelectField = (props: SelectFieldProps) => {
   const text = props.value ?? props.placeholder ?? "";
 
   return (
-    <FormField label={props.label} hint={props.hint} error={props.error} className={props.className}>
+    <FormField
+      label={props.label}
+      labelBadge={props.labelBadge}
+      hint={props.hint}
+      error={props.error}
+      className={props.className}
+    >
       <View
         className={`flex-row items-center rounded-[14px] border-[1.5px] bg-surface ${props.error !== undefined || props.hasError ? "border-danger" : "border-border"}`}
       >

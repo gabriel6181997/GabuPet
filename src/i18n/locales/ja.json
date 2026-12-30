@@ -250,8 +250,13 @@
       "onCertificate_other": "証明書の記載：{{name}}（{{count}}種の病気の予防）",
       "retake": "撮り直す",
       "aiNotice": "証明書の画像は読み取りのためにAIに送られます。写真はこの記録と一緒に保存し、写っている飼い主の氏名や住所は読み取り結果として保存しません。",
-      "saveThis": "この内容で保存"
-    }
+      "saveThis": "この内容で保存",
+      "reading": "証明書を読み取っています…",
+      "failed": "読み取れませんでした。手で入力するか、撮り直してください。",
+      "cameraDeniedTitle": "カメラを使えません",
+      "cameraDeniedBody": "スマホの設定でGabuPetのカメラをオンにしてください。"
+    },
+    "deletePhotoTitle": "写真を削除しますか？"
   },
   "medicine": {
     "title": "お薬",
@@ -850,6 +855,6 @@
     "season": "始めの月と終わりの月を両方選んでください",
     "weight": "0より大きい数字を入れてください",
     "groomingDate": "この日の記録はもうあります",
-    "nextDueDate": "上の日付より後の日を選んでください"
+    "nextDueDate": "この記録の日付より後の日を選んでください"
   }
 }

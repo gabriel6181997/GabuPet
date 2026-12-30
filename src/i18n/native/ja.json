@@ -1,0 +1,5 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "ワクチン接種証明書を撮影するために、カメラを使います。"
+  }
+}

@@ -9,8 +9,12 @@ import { useRecordLabels } from "@/records/use-record-labels";
 
 type UpcomingRowProps = { item: UpcomingItem };
 
-const handleMedicinePress = () => {
-  router.push("/medicines");
+const handlePreventivePress = () => {
+  router.push({ pathname: "/medicines", params: { tab: "preventive" } });
+};
+
+const handleTreatmentPress = () => {
+  router.push({ pathname: "/medicines", params: { tab: "treatment" } });
 };
 
 const handleVaccinePress = () => {
@@ -38,7 +42,7 @@ export const UpcomingRow = (props: UpcomingRowProps) => {
           trailing={labels.getDueTimeLabel(item.dueOn, item.time)}
           trailingClassName="text-medicine"
           type="medicine"
-          onPress={handleMedicinePress}
+          onPress={handleTreatmentPress}
         />
       );
     case "preventive":
@@ -47,9 +51,9 @@ export const UpcomingRow = (props: UpcomingRowProps) => {
           description={t("medicine.preventiveSummary", { interval: labels.getIntervalLabel(item.intervalMonths) })}
           title={item.name}
           trailing={dueLabel}
-          trailingClassName="text-primary"
+          trailingClassName={labels.isDueSoon(item.dueOn) ? "text-primary" : "text-medicine"}
           type="medicine"
-          onPress={handleMedicinePress}
+          onPress={handlePreventivePress}
         />
       );
     case "vaccine":

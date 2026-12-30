@@ -1,0 +1,5 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "GabuPet uses the camera to take photos of vaccination certificates."
+  }
+}

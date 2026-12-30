@@ -8,7 +8,10 @@
     "scheme": "gabupet",
     "userInterfaceStyle": "light",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -38,11 +41,22 @@
         {
           "supportedLocales": ["ja", "en"]
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "GabuPet uses the camera to take photos of vaccination certificates.",
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "locales": {
+      "ja": "./src/i18n/native/ja.json",
+      "en": "./src/i18n/native/en.json"
     }
   }
 }

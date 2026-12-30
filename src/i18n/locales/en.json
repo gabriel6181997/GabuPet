@@ -259,8 +259,13 @@
       "onCertificate_other": "On certificate: {{name}} (protects against {{count}} diseases)",
       "retake": "Retake",
       "aiNotice": "The photo is sent to an AI service to read it. It’s saved with this record, but the owner’s name or address on it isn’t saved as scanned data.",
-      "saveThis": "Save"
-    }
+      "saveThis": "Save",
+      "reading": "Reading the certificate…",
+      "failed": "We couldn’t read it. Enter the details yourself or retake the photo.",
+      "cameraDeniedTitle": "Camera access is off",
+      "cameraDeniedBody": "Turn on camera access for GabuPet in your phone’s settings."
+    },
+    "deletePhotoTitle": "Delete this photo?"
   },
   "medicine": {
     "title": "Medicine",
@@ -859,6 +864,6 @@
     "season": "Choose both months",
     "weight": "Enter a number above 0",
     "groomingDate": "Already logged for this date",
-    "nextDueDate": "Choose a later date"
+    "nextDueDate": "Choose a date after this record’s date"
   }
 }

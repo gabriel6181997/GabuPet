@@ -3,6 +3,7 @@ import { Stack } from "expo-router";
 import { sheetScreenOptions } from "@/constants/sheet-screen-options";
 import { useStackScreenOptions } from "@/hooks/use-stack-screen-options";
 import { usePets } from "@/pets/pet-provider";
+import { CertificateScanProvider } from "@/records/vaccines/certificate-scan-provider";
 
 // 通知などから直接開いたときも、下にタブの画面を置いて戻れるようにする
 export const unstable_settings = { anchor: "(tabs)" };
@@ -17,11 +18,13 @@ const AppLayout = () => {
   }
 
   return (
-    <Stack screenOptions={screenOptions}>
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="add" options={sheetScreenOptions} />
-      <Stack.Screen name="pet-switch" options={sheetScreenOptions} />
-    </Stack>
+    <CertificateScanProvider>
+      <Stack screenOptions={screenOptions}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="add" options={sheetScreenOptions} />
+        <Stack.Screen name="pet-switch" options={sheetScreenOptions} />
+      </Stack>
+    </CertificateScanProvider>
   );
 };
 

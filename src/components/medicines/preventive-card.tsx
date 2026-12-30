@@ -20,22 +20,19 @@ type PreventiveCardProps = {
   onTodayPress: () => void;
 };
 
-// 予定日がこの日数より近くなったら、色を変えて目立たせる
-const URGENT_DAYS = 3;
-
 /** 予防薬のカード（14・14b） */
 export const PreventiveCard = (props: PreventiveCardProps) => {
   const { t } = useTranslation();
   const today = useToday();
   const { formatMonth, formatRecentDate } = useFormatters();
-  const { getDueLabel, getDaysLeft } = useRecordLabels();
+  const { getDueLabel, isDueSoon } = useRecordLabels();
   const { getPreventiveDescription } = useMedicineLabels();
   const { season } = props.preventive;
   const { lastGivenOn, nextDueOn, isGivenToday, isUndoable, isOffSeason } = getPreventiveStatus(
     props.preventive,
     today,
   );
-  const isUrgent = !isOffSeason && getDaysLeft(nextDueOn) <= URGENT_DAYS;
+  const isUrgent = !isOffSeason && isDueSoon(nextDueOn);
 
   return (
     <Card>

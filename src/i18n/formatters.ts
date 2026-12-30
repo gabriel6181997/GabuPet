@@ -14,6 +14,7 @@ export const createFormatters = (language: Language) => {
   const timeFormat = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" });
   const monthFormat = new Intl.DateTimeFormat(locale, { month: "short" });
   const monthDayFormat = new Intl.DateTimeFormat(locale, { month: "numeric", day: "numeric" });
+  const yearFormat = new Intl.DateTimeFormat(locale, { year: "numeric" });
   const yearMonthFormat = new Intl.DateTimeFormat(locale, { year: "numeric", month: "numeric" });
   const numberFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
 
@@ -35,6 +36,10 @@ export const createFormatters = (language: Language) => {
     /** 12/28。グラフの目盛りなど、狭い所で使う */
     formatMonthDay: (date: DateString) => {
       return monthDayFormat.format(parseDate(date));
+    },
+    /** 2026年／2026 */
+    formatYear: (date: DateString) => {
+      return yearFormat.format(parseDate(date));
     },
     /** 2026/12／12/2026。何年分も並ぶグラフの目盛りで使う */
     formatYearMonth: (date: DateString) => {

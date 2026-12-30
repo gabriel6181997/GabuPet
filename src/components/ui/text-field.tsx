@@ -5,6 +5,7 @@ import { FormField } from "@/components/ui/form-field";
 
 type TextFieldProps = {
   label: string;
+  labelBadge?: string;
   value: string;
   onChangeText: (value: string) => void;
   placeholder?: string;
@@ -49,7 +50,13 @@ export const TextField = (props: TextFieldProps) => {
   };
 
   return (
-    <FormField label={props.label} hint={props.hint} error={props.error} className={props.className}>
+    <FormField
+      label={props.label}
+      labelBadge={props.labelBadge}
+      hint={props.hint}
+      error={props.error}
+      className={props.className}
+    >
       <View className={`rounded-[14px] border-[1.5px] bg-surface ${border}`}>
         <TextInput
           ref={handleInputRef}
