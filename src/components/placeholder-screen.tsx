@@ -1,5 +1,9 @@
 import { type Href, router } from "expo-router";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+
+import { Screen } from "@/components/screen";
+import { ScreenHeader } from "@/components/screen-header";
+import { TabScreenHeader } from "@/components/tab-screen-header";
 
 type PlaceholderAction = { label: string } & ({ href: Href } | { onPress: () => void });
 
@@ -10,31 +14,15 @@ type PlaceholderScreenProps = {
   actions: PlaceholderAction[];
   hasBackButton?: boolean;
   isSheet?: boolean;
-};
-
-const handleBackPress = () => {
-  if (router.canGoBack()) {
-    router.back();
-  } else {
-    router.replace("/");
-  }
+  isTab?: boolean;
 };
 
 // 画面の移動を確かめるための仮の画面。本物の画面を作ったら置き換え、全部なくなったら消す
 export const PlaceholderScreen = (props: PlaceholderScreenProps) => {
-  const hasBackButton = (props.hasBackButton ?? true) && !props.isSheet;
+  const hasBackButton = props.hasBackButton ?? true;
 
-  const content = (
+  const actions = (
     <>
-      {hasBackButton && (
-        <Pressable accessibilityRole="button" className="min-h-11 justify-center self-start" onPress={handleBackPress}>
-          <Text className="font-rounded-bold text-base text-foreground-sub">‹ 戻る</Text>
-        </Pressable>
-      )}
-      <Text className="font-rounded-medium text-sm text-foreground-muted">{props.number}</Text>
-      <Text accessibilityRole="header" className="font-rounded-black text-2xl text-foreground">
-        {props.title}
-      </Text>
       {props.actions.map((action) => {
         const handlePress = () => {
           if ("href" in action) {
@@ -58,17 +46,32 @@ export const PlaceholderScreen = (props: PlaceholderScreenProps) => {
     </>
   );
 
-  // 高さを中身に合わせるシートでは、画面いっぱいに広がる ScrollView を使えない
+  // 高さを中身に合わせるシートでは、画面いっぱいに広がる Screen を使えない
   if (props.isSheet) {
-    return <View className="gap-3 bg-background p-6 pb-safe-offset-6">{content}</View>;
+    return (
+      <View className="gap-3 bg-background p-6 pb-safe-offset-6">
+        <Text className="font-rounded-medium text-sm text-foreground-muted">{props.number}</Text>
+        <Text accessibilityRole="header" className="font-rounded-black text-lg text-foreground">
+          {props.title}
+        </Text>
+        {actions}
+      </View>
+    );
   }
 
   return (
-    <ScrollView
-      className="flex-1 bg-background"
-      contentContainerClassName="gap-3 px-6 pt-safe-offset-4 pb-safe-offset-6"
+    <Screen
+      header={
+        props.isTab ? (
+          <TabScreenHeader subtitle={props.number} title={props.title} />
+        ) : (
+          <ScreenHeader hasBackButton={hasBackButton} title={props.title} />
+        )
+      }
+      isTab={props.isTab}
     >
-      {content}
-    </ScrollView>
+      {!props.isTab && <Text className="font-rounded-medium text-sm text-foreground-muted">{props.number}</Text>}
+      {actions}
+    </Screen>
   );
 };

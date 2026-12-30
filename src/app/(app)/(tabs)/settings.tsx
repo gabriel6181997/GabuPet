@@ -8,7 +8,7 @@ const SettingsScreen = () => {
     <PlaceholderScreen
       number="24"
       title="設定"
-      hasBackButton={false}
+      isTab
       actions={[
         { label: "アカウント", href: "/account" },
         { label: "ペットの管理", href: "/pets/1" },

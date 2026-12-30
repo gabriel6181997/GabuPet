@@ -5,7 +5,7 @@ const RecordsScreen = () => {
     <PlaceholderScreen
       number="10"
       title="記録"
-      hasBackButton={false}
+      isTab
       actions={[
         { label: "ワクチン", href: "/vaccines" },
         { label: "お薬", href: "/medicines" },
