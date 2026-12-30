@@ -38,7 +38,10 @@
     "kg": "{{value}}kg",
     "kgDiff": "{{diff}}kg",
     "noRecords": "まだ記録がありません",
-    "clearField": "{{label}}を消す"
+    "clearField": "{{label}}を消す",
+    "dateRange": "{{from}}〜{{to}}",
+    "separator": "・",
+    "notSet": "なし"
   },
   "tabs": {
     "home": "ホーム",
@@ -311,7 +314,15 @@
     "editPreventive": "予防薬を編集",
     "editTreatment": "治療薬を編集",
     "noItems": "登録中のお薬はありません",
-    "perDose": "1回{{dose}}"
+    "perDose": "1回{{dose}}",
+    "noonTime": "昼の時間",
+    "bedtimeTime": "寝る前の時間",
+    "lastGivenDate": "前回あげた日",
+    "lastGivenHint": "「今日あげた」を押し忘れたときは、先に一覧で「今日あげた」を押してから、ここで日付を直してください",
+    "slotAt": "{{slot}}{{time}}",
+    "slotJoiner": "と",
+    "startingFrom": "{{date}}から",
+    "lastDay": "今日まで"
   },
   "weight": {
     "title": "体重",

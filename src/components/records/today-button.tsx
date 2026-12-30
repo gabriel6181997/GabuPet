@@ -7,6 +7,7 @@ type TodayButtonProps = {
   /** 今日の分がもうついているか */
   isDone: boolean;
   tone: "medicine" | "grooming";
+  isDisabled?: boolean;
   onPress: () => void;
 };
 
@@ -28,8 +29,9 @@ export const TodayButton = (props: TodayButtonProps) => {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ selected: props.isDone }}
+      accessibilityState={{ selected: props.isDone, disabled: props.isDisabled }}
       className={`min-h-11 flex-row items-center justify-center gap-1.5 rounded-[14px] border-[1.5px] px-3 py-2 active:opacity-70 ${style.container}`}
+      disabled={props.isDisabled}
       onPress={props.onPress}
     >
       <Icon name="check" size={18} colorClassName={style.accent} />

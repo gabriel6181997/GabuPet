@@ -6,7 +6,7 @@ import { ToggleSwitch } from "@/components/ui/toggle-switch";
 
 type ToggleRowProps = {
   title: string;
-  description: string;
+  description?: string;
   isOn: boolean;
   onChange: (isOn: boolean) => void;
 };
@@ -20,7 +20,9 @@ export const ToggleRow = (props: ToggleRowProps) => {
       </View>
       <View className="flex-1 gap-0.5">
         <Text className="font-rounded-bold text-sm text-foreground">{props.title}</Text>
-        <Text className="font-rounded-medium text-xs text-foreground-muted">{props.description}</Text>
+        {props.description !== undefined && (
+          <Text className="font-rounded-medium text-xs text-foreground-muted">{props.description}</Text>
+        )}
       </View>
       <ToggleSwitch accessibilityLabel={props.title} isOn={props.isOn} onChange={props.onChange} />
     </Card>

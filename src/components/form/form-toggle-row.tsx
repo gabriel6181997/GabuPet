@@ -7,7 +7,7 @@ type FormToggleRowProps<T extends FieldValues, V> = {
   control: Control<T, unknown, V>;
   name: FieldPathByValue<T, boolean>;
   title: string;
-  description: string;
+  description?: string;
 };
 
 /** フォームにつないだ、お知らせのオン・オフ */

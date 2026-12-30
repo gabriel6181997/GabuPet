@@ -41,7 +41,10 @@
     "kg": "{{value}} kg",
     "kgDiff": "{{diff}} kg",
     "noRecords": "No entries yet",
-    "clearField": "Clear {{label}}"
+    "clearField": "Clear {{label}}",
+    "dateRange": "{{from}} – {{to}}",
+    "separator": " · ",
+    "notSet": "None"
   },
   "tabs": {
     "home": "Home",
@@ -320,7 +323,15 @@
     "editPreventive": "Edit preventive",
     "editTreatment": "Edit treatment",
     "noItems": "No medicines yet",
-    "perDose": "{{dose}}"
+    "perDose": "{{dose}}",
+    "noonTime": "Noon dose",
+    "bedtimeTime": "Bedtime dose",
+    "lastGivenDate": "Last given",
+    "lastGivenHint": "Forgot to tap “Given today”? Tap it in the list first, then correct the date here.",
+    "slotAt": "{{slot}} {{time}}",
+    "slotJoiner": ", ",
+    "startingFrom": "From {{date}}",
+    "lastDay": "Last day"
   },
   "weight": {
     "title": "Weight",

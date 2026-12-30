@@ -11,6 +11,8 @@ type SelectFieldProps = {
   placeholder?: string;
   hint?: string;
   error?: string;
+  /** エラーの文は別の所に出し、枠だけ赤くするとき */
+  hasError?: boolean;
   /** 右端のアイコン。日付は calendar、時刻は clock */
   icon?: IconName;
   onPress: () => void;
@@ -29,7 +31,7 @@ export const SelectField = (props: SelectFieldProps) => {
   return (
     <FormField label={props.label} hint={props.hint} error={props.error} className={props.className}>
       <View
-        className={`flex-row items-center rounded-[14px] border-[1.5px] bg-surface ${props.error === undefined ? "border-border" : "border-danger"}`}
+        className={`flex-row items-center rounded-[14px] border-[1.5px] bg-surface ${props.error !== undefined || props.hasError ? "border-danger" : "border-border"}`}
       >
         <Pressable
           accessibilityHint={props.error ?? props.hint}

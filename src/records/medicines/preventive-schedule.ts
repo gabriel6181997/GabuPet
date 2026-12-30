@@ -40,6 +40,8 @@ export type PreventiveStatus = {
   lastGivenOn: DateString;
   nextDueOn: DateString;
   isGivenToday: boolean;
+  /** 今日の分を取り消せるか。登録したときの1件だけのときは、消すとあげた日がなくなるので取り消せない */
+  isUndoable: boolean;
   /** 今があげる時期の外か（お休み中） */
   isOffSeason: boolean;
 };
@@ -57,11 +59,12 @@ export const getPreventiveStatus = (preventive: Preventive, today: DateString): 
         ? getNextSeasonDate(today, lastGivenOn, preventive.season)
         : nextDueOn,
     isGivenToday: lastGivenOn === today,
+    isUndoable: lastGivenOn === today && preventive.givenDates.length > 1,
     isOffSeason,
   };
 };
 
-/** 今日の分をつける。もうついているときは外す */
+/** 今日の分をつける。もうついているときは外す（取り消せるかは isUndoable で確かめておく） */
 export const toggleGivenToday = (preventive: Preventive, today: DateString): Preventive => {
   const others = preventive.givenDates.filter((date) => {
     return date !== today;
