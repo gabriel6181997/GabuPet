@@ -1,28 +1,35 @@
 import { router } from "expo-router";
+import { useTranslation } from "react-i18next";
+import { View } from "react-native";
 
-import { PlaceholderScreen } from "@/components/placeholder-screen";
+import { Button } from "@/components/button";
+import { PetOption } from "@/components/pet-option";
+import { Sheet } from "@/components/sheet";
+import { usePets } from "@/pets/pet-provider";
+import { goBack } from "@/utils/go-back";
 
 const PetSwitchScreen = () => {
+  const { t } = useTranslation();
+  const { pets, selectedPet, selectPet } = usePets();
+
+  const handleSelect = (petId: string) => {
+    selectPet(petId);
+    goBack();
+  };
+
+  const handleAddPress = () => {
+    router.replace("/pets/new");
+  };
+
   return (
-    <PlaceholderScreen
-      number="06・06d"
-      title="ペットの切り替え"
-      isSheet
-      actions={[
-        {
-          label: "ペットを選ぶ",
-          onPress: () => {
-            router.back();
-          },
-        },
-        {
-          label: "ペットを追加",
-          onPress: () => {
-            router.replace("/pets/new");
-          },
-        },
-      ]}
-    />
+    <Sheet title={t("pet.switchPet")}>
+      <View accessibilityLabel={t("pet.switchPet")} accessibilityRole="radiogroup" className="gap-3.5">
+        {pets.map((pet) => {
+          return <PetOption key={pet.id} isSelected={pet.id === selectedPet.id} pet={pet} onSelect={handleSelect} />;
+        })}
+      </View>
+      <Button icon="plus" label={t("pet.addPet")} size="medium" variant="dashed" onPress={handleAddPress} />
+    </Sheet>
   );
 };
 
