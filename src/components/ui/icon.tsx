@@ -86,6 +86,18 @@ const shapes = {
       <Circle cx={20} cy={11} r={2} />
     </>
   ),
+  camera: (
+    <>
+      <Path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z" />
+      <Circle cx={12} cy={13} r={3} />
+    </>
+  ),
+  search: (
+    <>
+      <Circle cx={11} cy={11} r={8} />
+      <Path d="m21 21-4.3-4.3" />
+    </>
+  ),
   bell: <Path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />,
   bellOff: <Path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0M3 3l18 18" />,
 } satisfies Record<string, ReactNode>;
