@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Image, type ImageSourcePropType, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Image, type ImageSourcePropType, Pressable, Text, View } from "react-native";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -12,23 +12,30 @@ import { type Account } from "@/session/session-provider";
 type PhotoButtonProps = {
   label: string;
   isSelected: boolean;
+  /** 写真の一覧を開いている間 */
+  isLoading?: boolean;
   onPress: () => void;
 };
 
 const PhotoButton = (props: PhotoButtonProps) => {
   return (
     <Pressable
+      accessibilityLabel={props.label}
       accessibilityRole="button"
-      accessibilityState={{ selected: props.isSelected }}
+      accessibilityState={{ selected: props.isSelected, busy: props.isLoading }}
       className={`min-h-10 flex-1 items-center justify-center rounded-full border-[1.5px] px-3 py-1.5 active:opacity-80 ${props.isSelected ? "border-primary bg-primary" : "border-border bg-surface"}`}
       hitSlop={{ top: 4, bottom: 4 }}
       onPress={props.onPress}
     >
-      <Text
-        className={`text-center font-rounded-bold text-[13px] ${props.isSelected ? "text-white" : "text-foreground-sub"}`}
-      >
-        {props.label}
-      </Text>
+      {props.isLoading ? (
+        <ActivityIndicator colorClassName={props.isSelected ? "accent-white" : "accent-foreground-sub"} />
+      ) : (
+        <Text
+          className={`text-center font-rounded-bold text-[13px] ${props.isSelected ? "text-white" : "text-foreground-sub"}`}
+        >
+          {props.label}
+        </Text>
+      )}
     </Pressable>
   );
 };
@@ -48,7 +55,7 @@ type ProfilePhotoCardProps = {
 /** プロフィール画像を選ぶ。ログインしたアカウントに画像があるときは、それを使うかどうかを聞く */
 export const ProfilePhotoCard = (props: ProfilePhotoCardProps) => {
   const { t } = useTranslation();
-  const { pickPhoto, hasFailed } = usePhotoPicker(props.onChange);
+  const { pickPhoto, isPicking, hasFailed } = usePhotoPicker(props.onChange);
   const accountPhoto = props.account.photo;
   const hasPickedPhoto = props.photo !== null && props.photo !== accountPhoto;
 
@@ -99,6 +106,7 @@ export const ProfilePhotoCard = (props: ProfilePhotoCardProps) => {
           />
         )}
         <PhotoButton
+          isLoading={isPicking}
           isSelected={!accountPhoto || hasPickedPhoto}
           label={accountPhoto || hasPickedPhoto ? t("onboarding.name.chooseAnother") : t("onboarding.name.choosePhoto")}
           onPress={handlePickPress}

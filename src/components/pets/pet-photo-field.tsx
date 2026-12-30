@@ -1,6 +1,6 @@
 import { type Control, useController } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { type ImageSourcePropType, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, type ImageSourcePropType, Pressable, Text, View } from "react-native";
 
 import { PetAvatar } from "@/components/pets/pet-avatar";
 import { ErrorMessage } from "@/components/ui/error-message";
@@ -23,7 +23,7 @@ export const PetPhotoField = (props: PetPhotoFieldProps) => {
     field.onChange(photo);
   };
 
-  const { pickPhoto, hasFailed } = usePhotoPicker(handlePick);
+  const { pickPhoto, isPicking, hasFailed } = usePhotoPicker(handlePick);
 
   const handlePress = () => {
     void pickPhoto();
@@ -33,14 +33,27 @@ export const PetPhotoField = (props: PetPhotoFieldProps) => {
     <View className="gap-3">
       <Pressable
         accessibilityRole="button"
+        accessibilityState={{ busy: isPicking }}
         className="items-center gap-2 self-center active:opacity-70"
+        hitSlop={16}
         onPress={handlePress}
       >
         {field.value ? (
-          <PetAvatar pet={{ species: props.species, photo: field.value }} size="large" />
+          <View>
+            <PetAvatar pet={{ species: props.species, photo: field.value }} size="large" />
+            {isPicking && (
+              <View className="absolute inset-0 items-center justify-center rounded-full bg-overlay">
+                <ActivityIndicator colorClassName="accent-white" />
+              </View>
+            )}
+          </View>
         ) : (
           <View className="size-22 items-center justify-center rounded-full bg-primary-soft">
-            <Icon name="camera" size={30} colorClassName="accent-accent" />
+            {isPicking ? (
+              <ActivityIndicator colorClassName="accent-accent" />
+            ) : (
+              <Icon name="camera" size={30} colorClassName="accent-accent" />
+            )}
           </View>
         )}
         <Text className="font-rounded-bold text-xs text-primary">
