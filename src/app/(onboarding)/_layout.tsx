@@ -5,9 +5,6 @@ import { useStackScreenOptions } from "@/hooks/use-stack-screen-options";
 import { usePets } from "@/pets/pet-provider";
 import { useSession } from "@/session/session-provider";
 
-// 登録の途中で開いたときは、名前の画面から始める
-export const unstable_settings = { anchor: "name" };
-
 const OnboardingLayout = () => {
   const { owner } = useSession();
   const { pets } = usePets();
