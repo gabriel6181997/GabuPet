@@ -1,0 +1,37 @@
+# GabuPet
+
+犬・猫のペット健康手帳アプリ（iOS・Android）。
+
+## 使っている技術
+
+| 項目                             | 技術                                                                       |
+| -------------------------------- | -------------------------------------------------------------------------- |
+| アプリの土台                     | Expo（SDK 58）・React Native・Expo Router・TypeScript                      |
+| スタイリング                     | Uniwind（Tailwind CSS v4）                                                 |
+| ログイン・データベース・ファイル | Supabase（`@supabase/supabase-js`）                                        |
+| ソーシャルログイン               | `expo-auth-session`・`expo-web-browser`・`expo-apple-authentication`       |
+| グラフ                           | `react-native-gifted-charts`（`react-native-svg`・`expo-linear-gradient`） |
+| 通知                             | `expo-notifications`                                                       |
+| 多言語対応                       | `i18next`・`react-i18next`・`expo-localization`                            |
+| 写真                             | `expo-image-picker`・`expo-image-manipulator`                              |
+| ID の生成                        | `expo-crypto`                                                              |
+| 利用規約・プライバシーポリシー   | `microcms-js-sdk`                                                          |
+| コードの品質                     | ESLint・Prettier・Husky・lint-staged                                       |
+
+## はじめかた
+
+```sh
+yarn install
+cp .env.example .env   # 値を入れる
+yarn start
+```
+
+## スクリプト
+
+| コマンド         | 内容                                              |
+| ---------------- | ------------------------------------------------- |
+| `yarn start`     | 開発サーバーを起動する                            |
+| `yarn lint`      | ESLint でチェックする                             |
+| `yarn typecheck` | TypeScript の型をチェックする                     |
+| `yarn prettier`  | 整形されているかチェックする                      |
+| `yarn fix`       | ESLint の自動修正と Prettier の整形をまとめて行う |
