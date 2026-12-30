@@ -3,15 +3,13 @@ import "../global.css";
 import { useFonts } from "expo-font";
 import { SplashScreen, Stack } from "expo-router";
 import { useEffect } from "react";
-import { I18nextProvider } from "react-i18next";
 import { type EdgeInsets, SafeAreaListener } from "react-native-safe-area-context";
 import { Uniwind } from "uniwind";
 
 import { fonts } from "@/constants/fonts";
 import { sheetScreenOptions } from "@/constants/sheet-screen-options";
 import { useStackScreenOptions } from "@/hooks/use-stack-screen-options";
-import { i18n } from "@/i18n";
-import { useSyncDeviceLanguage } from "@/i18n/use-sync-device-language";
+import { LanguageProvider } from "@/i18n/language-provider";
 import { SessionProvider, type SessionStage, useSession } from "@/session/session-provider";
 
 SplashScreen.preventAutoHideAsync();
@@ -60,8 +58,7 @@ const RootNavigator = () => {
   );
 };
 
-const RootLayout = () => {
-  useSyncDeviceLanguage();
+const RootContent = () => {
   const [hasLoadedFonts, fontError] = useFonts(fonts);
   // 読み込みに失敗したときは、端末のフォントで表示する
   const isReady = hasLoadedFonts || fontError !== null;
@@ -77,13 +74,19 @@ const RootLayout = () => {
   }
 
   return (
-    <I18nextProvider i18n={i18n}>
-      <SafeAreaListener onChange={handleSafeAreaChange}>
-        <SessionProvider>
-          <RootNavigator />
-        </SessionProvider>
-      </SafeAreaListener>
-    </I18nextProvider>
+    <SafeAreaListener onChange={handleSafeAreaChange}>
+      <SessionProvider>
+        <RootNavigator />
+      </SessionProvider>
+    </SafeAreaListener>
+  );
+};
+
+const RootLayout = () => {
+  return (
+    <LanguageProvider>
+      <RootContent />
+    </LanguageProvider>
   );
 };
 

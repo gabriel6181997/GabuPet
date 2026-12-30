@@ -1,19 +1,22 @@
+import { useTranslation } from "react-i18next";
+
 import { PlaceholderScreen } from "@/components/placeholder-screen";
 import { useSession } from "@/session/session-provider";
 
 const SettingsScreen = () => {
+  const { t } = useTranslation();
   const { setStage } = useSession();
 
   return (
     <PlaceholderScreen
       number="24"
-      title="設定"
+      title={t("settings.title")}
       isTab
       actions={[
         { label: "アカウント", href: "/account" },
         { label: "ペットの管理", href: "/pets/1" },
         { label: "通知の設定", href: "/notifications" },
-        { label: "言語", href: "/language" },
+        { label: t("settings.language"), href: "/language" },
         { label: "利用規約", href: "/terms" },
         { label: "プライバシーポリシー", href: "/privacy" },
         { label: "お問い合わせ", href: "/contact" },
