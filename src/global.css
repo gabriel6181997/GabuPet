@@ -32,4 +32,11 @@
   --color-vet-note-soft: #fbe5d9;
   --color-grooming: #a23b6b;
   --color-grooming-soft: #fce7f0;
+
+  /* 文字の太さは font-bold などではなく、この名前で選ぶ（太さごとにフォントのファイルが分かれているため） */
+  --font-rounded-medium: "MPLUSRounded1c-Medium";
+  --font-rounded-bold: "MPLUSRounded1c-Bold";
+  --font-rounded-extrabold: "MPLUSRounded1c-ExtraBold";
+  --font-rounded-black: "MPLUSRounded1c-Black";
+  --font-number: "Fredoka-Bold";
 }
