@@ -26,7 +26,7 @@ type ButtonProps = {
 
 const variants = {
   primary: {
-    container: "rounded-full bg-primary shadow-[0_4px_10px_rgba(209,105,90,0.25)]",
+    container: "rounded-full bg-primary",
     label: "text-white",
     accent: "accent-white",
   },
@@ -54,6 +54,9 @@ export const Button = (props: ButtonProps) => {
   const variant = variants[variantName];
   const size =
     variantName === "text" ? { container: "min-h-11 px-3", label: "text-[13px]" } : sizes[props.size ?? "large"];
+  // 影は、画面の下に置く大きなボタンだけにつける
+  const shadow =
+    variantName === "primary" && props.size !== "medium" ? "shadow-[0_4px_10px_rgba(209,105,90,0.25)]" : "";
   const isLoading = props.isLoading ?? false;
   const isDisabled = (props.isDisabled ?? false) || isLoading;
 
@@ -62,7 +65,7 @@ export const Button = (props: ButtonProps) => {
       accessibilityLabel={props.label}
       accessibilityRole="button"
       accessibilityState={{ disabled: isDisabled, busy: isLoading }}
-      className={`flex-row items-center justify-center gap-1.5 py-2 active:opacity-80 disabled:opacity-50 ${variant.container} ${size.container} ${props.className ?? ""}`}
+      className={`flex-row items-center justify-center gap-1.5 py-2 active:opacity-80 disabled:opacity-50 ${variant.container} ${size.container} ${shadow} ${props.className ?? ""}`}
       disabled={isDisabled}
       onPress={props.onPress}
     >
