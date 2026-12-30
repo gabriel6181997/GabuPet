@@ -25,6 +25,15 @@ export const addDays = (dateString: DateString, days: number) => {
   return toDateString(date);
 };
 
+/** 月を足す。行き先の月に同じ日がないときは月末にする（1月31日の1か月後は2月28日） */
+export const addMonths = (dateString: DateString, months: number) => {
+  const [year, month, day] = dateString.split("-").map(Number);
+  // 日に0を渡すと、前の月の最後の日になる
+  const lastDay = new Date(year, month + months, 0).getDate();
+
+  return toDateString(new Date(year, month - 1 + months, Math.min(day, lastDay)));
+};
+
 /** from から to までの日数。夏時間で1日が23・25時間になる地域があるので、四捨五入する */
 export const getDaysBetween = (from: DateString, to: DateString) => {
   return Math.round((parseDate(to).getTime() - parseDate(from).getTime()) / DAY_MS);

@@ -5,18 +5,19 @@ import { type TextInputInstance } from "react-native";
 import { TextField } from "@/components/ui/text-field";
 import { useFieldError } from "@/hooks/use-field-error";
 
-type FormTextFieldProps<T extends FieldValues> = Omit<
+type FormTextFieldProps<T extends FieldValues, V> = Omit<
   ComponentProps<typeof TextField>,
   "value" | "onChangeText" | "onBlur" | "error" | "onInputRef"
 > & {
-  control: Control<T>;
+  /** V は、入力チェックを通したあとの値の型 */
+  control: Control<T, unknown, V>;
   name: FieldPathByValue<T, string>;
   /** 数字だけにするなど、入力した文字を直してから入れる */
   format?: (text: string) => string;
 };
 
 /** フォームにつないだ文字の入力欄 */
-export const FormTextField = <T extends FieldValues>(props: FormTextFieldProps<T>) => {
+export const FormTextField = <T extends FieldValues, V>(props: FormTextFieldProps<T, V>) => {
   const { field, fieldState } = useController({ control: props.control, name: props.name });
   const error = useFieldError(fieldState.error);
 

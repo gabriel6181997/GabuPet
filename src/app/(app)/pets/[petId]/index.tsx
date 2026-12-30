@@ -1,12 +1,12 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { PetAvatar } from "@/components/pets/pet-avatar";
 import { PetDetails } from "@/components/pets/pet-details";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { Icon } from "@/components/ui/icon";
+import { DeleteLink } from "@/components/ui/delete-link";
 import { NotFound } from "@/components/ui/not-found";
 import { Screen } from "@/components/ui/screen";
 import { ScreenHeader } from "@/components/ui/screen-header";
@@ -65,14 +65,7 @@ const PetProfileScreen = () => {
           <Text className="text-center font-rounded-black text-2xl text-foreground">{pet.name}</Text>
         </View>
         <PetDetails pet={pet} />
-        <Pressable
-          accessibilityRole="button"
-          className="min-h-11 flex-row items-center justify-center gap-1.5 self-center px-3 active:opacity-60"
-          onPress={handleDeletePress}
-        >
-          <Icon name="trash" size={18} colorClassName="accent-danger" />
-          <Text className="font-rounded-bold text-sm text-danger">{t("petForm.deletePet")}</Text>
-        </Pressable>
+        <DeleteLink label={t("petForm.deletePet")} onPress={handleDeletePress} />
       </Screen>
       <ConfirmDialog
         body={t("dialog.deletePetBody", { name: pet.name })}

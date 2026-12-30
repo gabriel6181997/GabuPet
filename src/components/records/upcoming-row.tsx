@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { RecordRow } from "@/components/records/record-row";
 import { useFormatters } from "@/i18n/use-formatters";
+import { groomingIcons } from "@/records/record-styles";
 import { type UpcomingItem } from "@/records/types";
 import { useRecordLabels } from "@/records/use-record-labels";
 
@@ -32,7 +33,7 @@ export const UpcomingRow = (props: UpcomingRowProps) => {
     case "treatment":
       return (
         <RecordRow
-          description={t("medicine.treatmentSummary", { dose: item.dose })}
+          description={t("medicine.treatmentSummary", { dose: t("medicine.perDose", { dose: item.dose }) })}
           title={labels.getNameWithSlot(item.name, item.slot)}
           trailing={labels.getDueTimeLabel(item.dueOn, item.time)}
           trailingClassName="text-medicine"
@@ -66,7 +67,7 @@ export const UpcomingRow = (props: UpcomingRowProps) => {
       return (
         <RecordRow
           description={t("grooming.lastDone", { date: formatShortDate(item.lastDoneOn) })}
-          icon="paw"
+          icon={groomingIcons[item.kind]}
           title={labels.getGroomingLabel(item.kind)}
           trailing={dueLabel}
           trailingClassName="text-grooming"

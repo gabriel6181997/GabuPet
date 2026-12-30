@@ -4,15 +4,16 @@ import { ChipGroup, type ChipOption } from "@/components/ui/chip-group";
 import { FormField } from "@/components/ui/form-field";
 import { useFieldError } from "@/hooks/use-field-error";
 
-type FormChipGroupProps<T extends FieldValues, V extends string> = {
-  control: Control<T>;
+type FormChipGroupProps<T extends FieldValues, O, V extends string> = {
+  /** O は、入力チェックを通したあとの値の型 */
+  control: Control<T, unknown, O>;
   name: FieldPathByValue<T, V | null>;
   label: string;
   options: readonly ChipOption<V>[];
 };
 
 /** フォームにつないだ、1つだけ選ぶチップ */
-export const FormChipGroup = <T extends FieldValues, V extends string>(props: FormChipGroupProps<T, V>) => {
+export const FormChipGroup = <T extends FieldValues, O, V extends string>(props: FormChipGroupProps<T, O, V>) => {
   const { field, fieldState } = useController({ control: props.control, name: props.name });
   const error = useFieldError(fieldState.error);
 

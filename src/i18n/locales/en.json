@@ -318,7 +318,8 @@
     "lastWithInterval": "{{interval}} · Last {{date}}",
     "editPreventive": "Edit preventive",
     "editTreatment": "Edit treatment",
-    "noItems": "No medicines yet"
+    "noItems": "No medicines yet",
+    "perDose": "{{dose}}"
   },
   "weight": {
     "title": "Weight",
@@ -337,7 +338,10 @@
     "increase": "Increase by 0.05 kg",
     "inMonths": "{{diff}} kg in {{months}} months",
     "chartLabel": "Weight over the last {{months}} months",
-    "editTitle": "Edit weight"
+    "editTitle": "Edit weight",
+    "notesPlaceholder": "e.g. measured at the vet",
+    "noRecordsInRange": "No entries in this period",
+    "chartLabelAll": "Weight over time"
   },
   "grooming": {
     "title": "Grooming",

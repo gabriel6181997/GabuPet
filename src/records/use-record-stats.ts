@@ -9,7 +9,7 @@ import { useRecordLabels } from "./use-record-labels";
 /** 記録タブのカードに出す「前回」「次回」などを、種類ごとに作る */
 export const useRecordStats = (summary: RecordsSummary) => {
   const { t } = useTranslation();
-  const { formatDate, formatNumber, formatDiff } = useFormatters();
+  const { formatDate, formatShortDate, formatNumber, formatDiff } = useFormatters();
   const { getDueLabel, getGroomingLabel, getNameWithDue, getDaysLeft } = useRecordLabels();
 
   const getVaccineStats = (): RecordStat[] => {
@@ -68,18 +68,28 @@ export const useRecordStats = (summary: RecordsSummary) => {
   };
 
   const getGroomingStats = (): RecordStat[] => {
-    const [next, afterThat] = summary.grooming ?? [];
+    if (!summary.grooming) {
+      return [];
+    }
+
+    const { last } = summary.grooming;
+    const [next, afterThat] = summary.grooming.next;
+
+    if (!next) {
+      return [
+        {
+          label: t("common.last"),
+          value: t("records.dueOnNamed", { name: getGroomingLabel(last.kind), date: formatShortDate(last.doneOn) }),
+        },
+      ];
+    }
 
     return [
-      ...(next
-        ? [
-            {
-              label: t("home.nextDue"),
-              value: getNameWithDue(getGroomingLabel(next.kind), next.dueOn),
-              isHighlighted: true,
-            },
-          ]
-        : []),
+      {
+        label: t("home.nextDue"),
+        value: getNameWithDue(getGroomingLabel(next.kind), next.dueOn),
+        isHighlighted: true,
+      },
       ...(afterThat
         ? [{ label: t("common.afterThat"), value: getNameWithDue(getGroomingLabel(afterThat.kind), afterThat.dueOn) }]
         : []),

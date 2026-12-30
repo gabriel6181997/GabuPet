@@ -1,23 +1,10 @@
 import { type ImageSourcePropType } from "react-native";
 import { z } from "zod";
 
-import { type DateString, toDateString } from "@/utils/date";
+import { requiredPastDate, requiredSelect, requiredText } from "@/utils/form-schema";
 
 import { type BreedCode } from "./breeds";
 import { type Pet, type Sex, type Species } from "./pet";
-
-/** まだ選んでいないときは null になる欄。保存するときには、必ず選んであるようにする */
-const requiredSelect = <T>() => {
-  return z.custom<T | null>().transform((value, context): T => {
-    if (value === null) {
-      context.addIssue({ code: "custom", message: "validation.select" });
-
-      return z.NEVER;
-    }
-
-    return value;
-  });
-};
 
 /** 番号を見やすく区切る空白やハイフンを取り除く */
 const removeSeparators = (text: string) => {
@@ -28,13 +15,11 @@ export const petFormSchema = z
   .object({
     photo: z.custom<ImageSourcePropType | null>(),
     species: z.custom<Species>(),
-    name: z.string().trim().min(1, "validation.required"),
+    name: requiredText(),
     sex: requiredSelect<Sex>(),
     breed: requiredSelect<BreedCode>(),
     breedOther: z.string().trim(),
-    birthDate: requiredSelect<DateString>().refine((birthDate) => {
-      return birthDate <= toDateString(new Date());
-    }, "validation.pastDate"),
+    birthDate: requiredPastDate(),
     coatColor: z.string().trim(),
     microchipNumber: z
       .string()

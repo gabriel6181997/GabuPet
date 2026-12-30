@@ -309,7 +309,8 @@
     "lastWithInterval": "{{interval}}・前回 {{date}}",
     "editPreventive": "予防薬を編集",
     "editTreatment": "治療薬を編集",
-    "noItems": "登録中のお薬はありません"
+    "noItems": "登録中のお薬はありません",
+    "perDose": "1回{{dose}}"
   },
   "weight": {
     "title": "体重",
@@ -328,7 +329,10 @@
     "increase": "0.05kg増やす",
     "inMonths": "{{months}}か月で {{diff}}kg",
     "chartLabel": "直近{{months}}か月の体重の推移",
-    "editTitle": "体重を編集"
+    "editTitle": "体重を編集",
+    "notesPlaceholder": "例：動物病院で測定",
+    "noRecordsInRange": "この期間の記録はありません",
+    "chartLabelAll": "これまでの体重の推移"
   },
   "grooming": {
     "title": "お手入れ",
