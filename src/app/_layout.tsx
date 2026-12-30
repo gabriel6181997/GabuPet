@@ -7,9 +7,10 @@ import { type EdgeInsets, SafeAreaListener } from "react-native-safe-area-contex
 import { Uniwind } from "uniwind";
 
 import { fonts } from "@/constants/fonts";
-import { sheetScreenOptions } from "@/constants/sheet-screen-options";
+import { tallSheetScreenOptions } from "@/constants/sheet-screen-options";
 import { useStackScreenOptions } from "@/hooks/use-stack-screen-options";
 import { LanguageProvider } from "@/i18n/language-provider";
+import { BreedPickerProvider } from "@/pets/breed-picker-provider";
 import { PetProvider } from "@/pets/pet-provider";
 import { SessionProvider, type SessionStage, useSession } from "@/session/session-provider";
 
@@ -54,7 +55,7 @@ const RootNavigator = () => {
       <Stack.Screen name="privacy" />
       <Stack.Screen name="contact" />
       <Stack.Screen name="contact-done" />
-      <Stack.Screen name="breed-picker" options={sheetScreenOptions} />
+      <Stack.Screen name="breed-picker" options={tallSheetScreenOptions} />
     </Stack>
   );
 };
@@ -78,7 +79,9 @@ const RootContent = () => {
     <SafeAreaListener onChange={handleSafeAreaChange}>
       <SessionProvider>
         <PetProvider>
-          <RootNavigator />
+          <BreedPickerProvider>
+            <RootNavigator />
+          </BreedPickerProvider>
         </PetProvider>
       </SessionProvider>
     </SafeAreaListener>

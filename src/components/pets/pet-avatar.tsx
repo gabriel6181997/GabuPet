@@ -5,13 +5,16 @@ import { type Pet } from "@/pets/pet";
 import { speciesStyles } from "@/pets/species-styles";
 
 type PetAvatarProps = {
-  pet: Pet;
-  size: "small" | "medium";
+  pet: Pick<Pet, "species" | "photo">;
+  /** large は登録・編集、xlarge はプロフィール */
+  size: "small" | "medium" | "large" | "xlarge";
 };
 
 const sizes = {
   small: { container: "size-9", icon: 20 },
   medium: { container: "size-12", icon: 26 },
+  large: { container: "size-22", icon: 40 },
+  xlarge: { container: "size-26", icon: 48 },
 } as const;
 
 /** ペットの丸い写真。写真がないときは肉球を出す。名前は横に書くので、読み上げはしない */
