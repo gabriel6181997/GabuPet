@@ -8,14 +8,56 @@ import { type EdgeInsets, SafeAreaListener } from "react-native-safe-area-contex
 import { Uniwind } from "uniwind";
 
 import { fonts } from "@/constants/fonts";
+import { sheetScreenOptions } from "@/constants/sheet-screen-options";
+import { useStackScreenOptions } from "@/hooks/use-stack-screen-options";
 import { i18n } from "@/i18n";
 import { useSyncDeviceLanguage } from "@/i18n/use-sync-device-language";
+import { SessionProvider, type SessionStage, useSession } from "@/session/session-provider";
 
 SplashScreen.preventAutoHideAsync();
 
 // p-safe などのクラスが iOS・Android でも効くように、ノッチなどの余白を Uniwind に渡す
 const handleSafeAreaChange = (data: { insets: EdgeInsets }) => {
   Uniwind.updateInsets(data.insets);
+};
+
+// ログインの段階ごとに、最初に開くルート
+const entryRoutes = {
+  signedOut: "(auth)",
+  consent: "consent",
+  onboarding: "(onboarding)",
+  ready: "(app)",
+} as const satisfies Record<SessionStage, string>;
+
+// ログイン画面とホームはどちらも URL が / なので、/ を開くとグループ名のアルファベット順で (app) が選ばれる。
+// 今の段階で開けない画面だったときは、redirectTo でその段階の最初のルートへ移す
+const RootNavigator = () => {
+  const { stage } = useSession();
+  const entryRoute = entryRoutes[stage];
+  const screenOptions = useStackScreenOptions();
+
+  return (
+    <Stack screenOptions={screenOptions}>
+      <Stack.Protected guard={stage === "signedOut"} redirectTo={entryRoute}>
+        <Stack.Screen name={entryRoutes.signedOut} />
+      </Stack.Protected>
+      <Stack.Protected guard={stage === "consent"} redirectTo={entryRoute}>
+        <Stack.Screen name={entryRoutes.consent} />
+      </Stack.Protected>
+      <Stack.Protected guard={stage === "onboarding"} redirectTo={entryRoute}>
+        <Stack.Screen name={entryRoutes.onboarding} />
+      </Stack.Protected>
+      <Stack.Protected guard={stage === "ready"} redirectTo={entryRoute}>
+        <Stack.Screen name={entryRoutes.ready} />
+      </Stack.Protected>
+      {/* ログイン前・登録の途中・ログイン後のどこからでも開く画面 */}
+      <Stack.Screen name="terms" />
+      <Stack.Screen name="privacy" />
+      <Stack.Screen name="contact" />
+      <Stack.Screen name="contact-done" />
+      <Stack.Screen name="breed-picker" options={sheetScreenOptions} />
+    </Stack>
+  );
 };
 
 const RootLayout = () => {
@@ -37,7 +79,9 @@ const RootLayout = () => {
   return (
     <I18nextProvider i18n={i18n}>
       <SafeAreaListener onChange={handleSafeAreaChange}>
-        <Stack screenOptions={{ headerShown: false }} />
+        <SessionProvider>
+          <RootNavigator />
+        </SessionProvider>
       </SafeAreaListener>
     </I18nextProvider>
   );
