@@ -28,7 +28,9 @@ export const getWeightEntries = (records: readonly WeightRecord[]): WeightEntry[
 
 /** その日より前（同じ日も含む）の、いちばん新しい記録 */
 export const findPreviousWeight = (records: readonly WeightRecord[], measuredOn: DateString) => {
-  return sortWeights(records).findLast((record) => {
-    return record.measuredOn <= measuredOn;
-  });
+  return sortWeights(records)
+    .filter((record) => {
+      return record.measuredOn <= measuredOn;
+    })
+    .at(-1);
 };

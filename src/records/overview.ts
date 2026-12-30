@@ -100,14 +100,14 @@ const getMedicineSummary = (records: AllRecords, today: DateString): RecordsSumm
     preventiveCount: records.preventives.length,
     treatmentCount: endDates.length,
     // 終わりの決まっていないお薬があるときは、あと何日とは言えない
-    treatmentEndOn: hasEndlessTreatment ? null : (endDates.toSorted().at(-1) ?? null),
+    treatmentEndOn: hasEndlessTreatment ? null : ([...endDates].sort().at(-1) ?? null),
   };
 };
 
 const getGroomingSummary = (records: AllRecords): RecordsSummary["grooming"] => {
   const latestGroomings = getLatestGroomings(records);
-  const last = latestGroomings
-    .toSorted((a, b) => {
+  const last = [...latestGroomings]
+    .sort((a, b) => {
       return a.doneOn.localeCompare(b.doneOn);
     })
     .at(-1);

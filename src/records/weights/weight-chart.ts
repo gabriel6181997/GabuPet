@@ -50,7 +50,7 @@ export const getWeightChartPoints = (
   const dayWidth = width / Math.max(totalDays, 1);
   let nextLabelX = Infinity;
 
-  const points = sortedRecords.toReversed().map((record) => {
+  const points = [...sortedRecords].reverse().map((record) => {
     const day = getDaysBetween(firstDate, record.measuredOn);
     const hasLabel = nextLabelX - day * dayWidth >= labelWidth;
 

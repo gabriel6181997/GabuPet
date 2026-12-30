@@ -71,7 +71,15 @@ export default defineConfig([
     },
     rules: {
       "no-console": ["error", { allow: ["warn", "info", "error"] }],
-      "no-restricted-syntax": ["error", { selector: "TSEnumDeclaration", message: "Don't declare enums" }],
+      "no-restricted-syntax": [
+        "error",
+        { selector: "TSEnumDeclaration", message: "Don't declare enums" },
+        {
+          // Web版（Chrome）では動くので、実機で開くまで気づけない
+          selector: "MemberExpression[property.name=/^(toSorted|toReversed|toSpliced|findLast|findLastIndex)$/]",
+          message: "iPhone・AndroidのHermesで動かないことがある。[...array].sort() などを使う",
+        },
+      ],
       "prefer-arrow-callback": "error",
       "prefer-const": "error",
       "func-style": ["error", "expression"],
