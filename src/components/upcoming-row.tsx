@@ -23,7 +23,7 @@ const handleGroomingPress = () => {
 /** ホームの「次の予定」の1行。種類ごとに出す文と行き先が違う */
 export const UpcomingRow = (props: UpcomingRowProps) => {
   const { t } = useTranslation();
-  const { formatDate, formatShortDate, formatTime } = useFormatters();
+  const { formatDate, formatShortDate } = useFormatters();
   const labels = useRecordLabels();
   const item = props.item;
   const dueLabel = labels.getDueLabel(item.dueOn);
@@ -34,7 +34,7 @@ export const UpcomingRow = (props: UpcomingRowProps) => {
         <RecordRow
           description={t("medicine.treatmentSummary", { dose: item.dose })}
           title={labels.getNameWithSlot(item.name, item.slot)}
-          trailing={t("common.todayAt", { time: formatTime(item.time) })}
+          trailing={labels.getDueTimeLabel(item.dueOn, item.time)}
           trailingClassName="text-medicine"
           type="medicine"
           onPress={handleMedicinePress}

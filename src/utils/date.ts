@@ -30,11 +30,10 @@ export const getDaysBetween = (from: DateString, to: DateString) => {
   return Math.round((parseDate(to).getTime() - parseDate(from).getTime()) / DAY_MS);
 };
 
-/** 満年齢 */
-export const getAge = (birthDate: DateString, today: DateString) => {
-  const [birthYear] = birthDate.split("-").map(Number);
-  const [year] = today.split("-").map(Number);
-  const hasHadBirthday = today.slice(5) >= birthDate.slice(5);
+/** 生まれてからの月数（満）。満年齢は12で割って求める */
+export const getAgeInMonths = (birthDate: DateString, today: DateString) => {
+  const [birthYear, birthMonth, birthDay] = birthDate.split("-").map(Number);
+  const [year, month, day] = today.split("-").map(Number);
 
-  return year - birthYear - (hasHadBirthday ? 0 : 1);
+  return (year - birthYear) * 12 + (month - birthMonth) - (day >= birthDay ? 0 : 1);
 };

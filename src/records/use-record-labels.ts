@@ -28,8 +28,19 @@ const groomingKeys = {
 /** 記録の値を、画面に出す文にする */
 export const useRecordLabels = () => {
   const { t } = useTranslation();
-  const { formatDate } = useFormatters();
+  const { formatDate, formatShortDate, formatTime } = useFormatters();
   const today = useToday();
+
+  /** 今日／あと3日。過ぎた予定は日付を出す */
+  const getDueLabel = (dueOn: DateString) => {
+    const days = getDaysBetween(today, dueOn);
+
+    if (days < 0) {
+      return formatDate(dueOn);
+    }
+
+    return days === 0 ? t("common.dueToday") : t("common.inDays", { count: days });
+  };
 
   return {
     getVaccineLabel: (vaccineType: VaccineType) => {
@@ -49,22 +60,17 @@ export const useRecordLabels = () => {
     getNameWithSlot: (name: string, slot: TreatmentSlot) => {
       return t(slotKeys[slot], { name });
     },
-    /** 今日／あと3日。過ぎた予定は日付を出す */
-    getDueLabel: (dueOn: DateString) => {
-      const days = getDaysBetween(today, dueOn);
-
-      if (days < 0) {
-        return formatDate(dueOn);
-      }
-
-      return days === 0 ? t("common.dueToday") : t("common.inDays", { count: days });
+    getDueLabel,
+    /** 今日 8:00。今日でなければ時刻をつけない */
+    getDueTimeLabel: (dueOn: DateString, time: string) => {
+      return dueOn === today ? t("common.todayAt", { time: formatTime(time) }) : getDueLabel(dueOn);
     },
-    /** 爪切り（今日）／歯みがき（あと1日） */
+    /** 爪切り（今日）／歯みがき（あと1日）。過ぎた予定は日付を出す */
     getNameWithDue: (name: string, dueOn: DateString) => {
       const days = getDaysBetween(today, dueOn);
 
       if (days < 0) {
-        return name;
+        return t("records.dueOnNamed", { name, date: formatShortDate(dueOn) });
       }
 
       return days === 0 ? t("records.dueTodayNamed", { name }) : t("records.dueInDaysNamed", { name, count: days });
