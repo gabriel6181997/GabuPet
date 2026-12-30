@@ -33,7 +33,12 @@
           "imageWidth": 76
         }
       ],
-      "expo-localization"
+      [
+        "expo-localization",
+        {
+          "supportedLocales": ["ja", "en"]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
