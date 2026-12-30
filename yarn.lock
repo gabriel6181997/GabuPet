@@ -669,6 +669,16 @@
     "@eslint/core" "^0.17.0"
     levn "^0.4.1"
 
+"@expo-google-fonts/fredoka@^0.4.1":
+  version "0.4.1"
+  resolved "https://registry.yarnpkg.com/@expo-google-fonts/fredoka/-/fredoka-0.4.1.tgz#3e3875a28421ddf51aaaa99021916cc06bab33a8"
+  integrity sha512-px3uHDidG1RI7mMAjfKQktK9yZoVn/Uvqgp1G/Zkd6ZN9flXFxhUoPDRZdcCj2knFvkKmlvOx96SD3j4fxq7ig==
+
+"@expo-google-fonts/m-plus-rounded-1c@^0.4.4":
+  version "0.4.4"
+  resolved "https://registry.yarnpkg.com/@expo-google-fonts/m-plus-rounded-1c/-/m-plus-rounded-1c-0.4.4.tgz#4c9e9b5d59ae74d6b23fed41d2c252c5c788d1f8"
+  integrity sha512-qGl+hIQLzVL73svgaTktKN8AyQYjYxBG3W2axoxhpVo/KmcICrnVlgFGfuc0r3flQ4KJlnv1UKzmYoRV7sPRpA==
+
 "@expo-google-fonts/material-symbols@^0.4.1":
   version "0.4.57"
   resolved "https://registry.yarnpkg.com/@expo-google-fonts/material-symbols/-/material-symbols-0.4.57.tgz#19bddbe6ef5440fa3c4d58f8be64dd05bc2099fb"
