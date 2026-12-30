@@ -31,6 +31,12 @@ Docs: https://docs.expo.dev/eas/index.md
 - Before you declare a task done, run `npx @expo/agent-cli typecheck` and `npx @expo/agent-cli lint`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies.
 
+## Branches
+
+- `develop` is the integration branch and the default branch. `main` holds the release-ready app.
+- Create each feature branch from the latest `develop` (example: `feature/login`) and open its pull request against `develop`.
+- Never push directly to `main`. It only changes through a pull request from `develop`, once all planned features are complete.
+
 ## Commits & Pull Requests
 
 - Start every commit message and every pull request title with one [Gitemoji](https://gitemoji.dev) that matches the change, as the emoji character itself (not a `:code:`), followed by a space. Example: `🔧 pullfrog.ymlをPrettierの対象から外す`.
