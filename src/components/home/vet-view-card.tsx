@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
-import { Icon } from "@/components/icon";
+import { Icon } from "@/components/ui/icon";
 
 const handlePress = () => {
   router.push("/vet-view");

@@ -1,13 +1,13 @@
 import { useTranslation } from "react-i18next";
 
-import { EmptyState } from "@/components/empty-state";
-import { HomeHeader } from "@/components/home-header";
-import { PetCard } from "@/components/pet-card";
-import { RecentRow } from "@/components/recent-row";
-import { Screen } from "@/components/screen";
-import { SectionTitle } from "@/components/section-title";
-import { UpcomingRow } from "@/components/upcoming-row";
-import { VetViewCard } from "@/components/vet-view-card";
+import { HomeHeader } from "@/components/home/home-header";
+import { VetViewCard } from "@/components/home/vet-view-card";
+import { PetCard } from "@/components/pets/pet-card";
+import { RecentRow } from "@/components/records/recent-row";
+import { UpcomingRow } from "@/components/records/upcoming-row";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Screen } from "@/components/ui/screen";
+import { SectionTitle } from "@/components/ui/section-title";
 import { usePets } from "@/pets/pet-provider";
 import { getSampleRecords } from "@/sample-data/pet-records";
 

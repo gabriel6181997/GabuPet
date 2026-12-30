@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { Text } from "react-native";
 
-import { RadioList } from "@/components/radio-list";
-import { Screen } from "@/components/screen";
-import { ScreenHeader } from "@/components/screen-header";
+import { RadioList } from "@/components/ui/radio-list";
+import { Screen } from "@/components/ui/screen";
+import { ScreenHeader } from "@/components/ui/screen-header";
 import { type LanguagePreference, useLanguage } from "@/i18n/language-provider";
 
 const LanguageScreen = () => {

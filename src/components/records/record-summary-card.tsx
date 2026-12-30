@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
-import { Card } from "@/components/card";
-import { Icon } from "@/components/icon";
-import { RecordIcon } from "@/components/record-icon";
+import { RecordIcon } from "@/components/records/record-icon";
+import { Card } from "@/components/ui/card";
+import { Icon } from "@/components/ui/icon";
 import { recordStyles, type RecordType } from "@/records/record-styles";
 
 export type RecordStat = {

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-import { type RecordStat } from "@/components/record-summary-card";
+import { type RecordStat } from "@/components/records/record-summary-card";
 import { useFormatters } from "@/i18n/use-formatters";
 
 import { type RecordsSummary } from "./types";

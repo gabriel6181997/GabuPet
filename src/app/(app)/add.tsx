@@ -2,8 +2,8 @@ import { type Href, router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
-import { AddRecordTile } from "@/components/add-record-tile";
-import { Sheet } from "@/components/sheet";
+import { AddRecordTile } from "@/components/records/add-record-tile";
+import { Sheet } from "@/components/ui/sheet";
 import { type RecordType } from "@/records/record-styles";
 
 const tiles = [

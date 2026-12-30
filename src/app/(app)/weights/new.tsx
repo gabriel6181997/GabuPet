@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 
-import { PlaceholderScreen } from "@/components/placeholder-screen";
+import { PlaceholderScreen } from "@/components/ui/placeholder-screen";
 
 const WeightsNewScreen = () => {
   return (

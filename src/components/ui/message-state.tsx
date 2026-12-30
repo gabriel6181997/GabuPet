@@ -1,7 +1,7 @@
 import { Text, View } from "react-native";
 
-import { Button } from "@/components/button";
-import { Icon, type IconName } from "@/components/icon";
+import { Button } from "@/components/ui/button";
+import { Icon, type IconName } from "@/components/ui/icon";
 
 type MessageStateProps = {
   message: string;

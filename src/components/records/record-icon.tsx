@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { Icon, type IconName } from "@/components/icon";
+import { Icon, type IconName } from "@/components/ui/icon";
 import { recordStyles, type RecordType } from "@/records/record-styles";
 
 type RecordIconProps = {

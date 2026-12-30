@@ -1,7 +1,7 @@
 import { Text } from "react-native";
 
-import { Card } from "@/components/card";
-import { RecordIcon } from "@/components/record-icon";
+import { RecordIcon } from "@/components/records/record-icon";
+import { Card } from "@/components/ui/card";
 import { type RecordType } from "@/records/record-styles";
 
 type AddRecordTileProps = {

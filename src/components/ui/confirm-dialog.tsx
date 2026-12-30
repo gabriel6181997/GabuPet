@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { Modal, Pressable, Text, View } from "react-native";
 
-import { Button } from "@/components/button";
-import { ErrorMessage } from "@/components/error-message";
-import { Icon, type IconName } from "@/components/icon";
+import { Button } from "@/components/ui/button";
+import { ErrorMessage } from "@/components/ui/error-message";
+import { Icon, type IconName } from "@/components/ui/icon";
 
 type ConfirmDialogProps = {
   isVisible: boolean;

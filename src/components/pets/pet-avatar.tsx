@@ -1,6 +1,6 @@
 import { Image, View } from "react-native";
 
-import { Icon } from "@/components/icon";
+import { Icon } from "@/components/ui/icon";
 import { type Pet } from "@/pets/pet";
 import { speciesStyles } from "@/pets/species-styles";
 

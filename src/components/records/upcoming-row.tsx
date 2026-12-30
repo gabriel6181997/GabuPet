@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { RecordRow } from "@/components/record-row";
+import { RecordRow } from "@/components/records/record-row";
 import { useFormatters } from "@/i18n/use-formatters";
 import { type UpcomingItem } from "@/records/types";
 import { useRecordLabels } from "@/records/use-record-labels";

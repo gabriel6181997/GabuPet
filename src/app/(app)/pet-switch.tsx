@@ -2,9 +2,9 @@ import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
-import { Button } from "@/components/button";
-import { PetOption } from "@/components/pet-option";
-import { Sheet } from "@/components/sheet";
+import { PetOption } from "@/components/pets/pet-option";
+import { Button } from "@/components/ui/button";
+import { Sheet } from "@/components/ui/sheet";
 import { usePets } from "@/pets/pet-provider";
 import { goBack } from "@/utils/go-back";
 

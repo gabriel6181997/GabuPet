@@ -1,9 +1,9 @@
 import { type Href, router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 
-import { Screen } from "@/components/screen";
-import { ScreenHeader } from "@/components/screen-header";
-import { TabScreenHeader } from "@/components/tab-screen-header";
+import { Screen } from "@/components/ui/screen";
+import { ScreenHeader } from "@/components/ui/screen-header";
+import { TabScreenHeader } from "@/components/ui/tab-screen-header";
 
 type PlaceholderAction = { label: string } & ({ href: Href } | { onPress: () => void });
 

@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
-import { MessageState } from "@/components/message-state";
+import { MessageState } from "@/components/ui/message-state";
 
 const handleBackToStartPress = () => {
   router.replace("/");

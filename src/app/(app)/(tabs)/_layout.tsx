@@ -1,6 +1,6 @@
 import { Tabs } from "expo-router/js-tabs";
 
-import { TabBar } from "@/components/tab-bar";
+import { TabBar } from "@/components/ui/tab-bar";
 
 const TabsLayout = () => {
   return (

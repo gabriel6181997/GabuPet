@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-import { PlaceholderScreen } from "@/components/placeholder-screen";
+import { PlaceholderScreen } from "@/components/ui/placeholder-screen";
 import { useSession } from "@/session/session-provider";
 
 const SettingsScreen = () => {

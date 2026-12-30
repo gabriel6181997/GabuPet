@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from "react-native";
 
-import { Icon } from "@/components/icon";
-import { PetAvatar } from "@/components/pet-avatar";
+import { PetAvatar } from "@/components/pets/pet-avatar";
+import { Icon } from "@/components/ui/icon";
 import { type Pet } from "@/pets/pet";
 import { usePetSummary } from "@/pets/use-pet-summary";
 

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-import { MessageState } from "@/components/message-state";
+import { MessageState } from "@/components/ui/message-state";
 
 type ErrorStateProps = {
   /** offline はインターネットにつながっていないとき */

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { TextInput, type TextInputProps, View } from "react-native";
 
-import { FormField } from "@/components/form-field";
+import { FormField } from "@/components/ui/form-field";
 
 type TextFieldProps = {
   label: string;

@@ -1,8 +1,8 @@
 import { Text, View } from "react-native";
 
-import { Card } from "@/components/card";
-import { Icon, type IconName } from "@/components/icon";
-import { RecordIcon } from "@/components/record-icon";
+import { RecordIcon } from "@/components/records/record-icon";
+import { Card } from "@/components/ui/card";
+import { Icon, type IconName } from "@/components/ui/icon";
 import { type RecordType } from "@/records/record-styles";
 
 type RecordRowProps = {

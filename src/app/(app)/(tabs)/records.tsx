@@ -1,9 +1,9 @@
 import { type Href, router } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { RecordSummaryCard } from "@/components/record-summary-card";
-import { Screen } from "@/components/screen";
-import { TabScreenHeader } from "@/components/tab-screen-header";
+import { RecordSummaryCard } from "@/components/records/record-summary-card";
+import { Screen } from "@/components/ui/screen";
+import { TabScreenHeader } from "@/components/ui/tab-screen-header";
 import { usePets } from "@/pets/pet-provider";
 import { useRecordStats } from "@/records/use-record-stats";
 import { getSampleRecords } from "@/sample-data/pet-records";
