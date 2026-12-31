@@ -1,45 +1,157 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+# AGENTS.md - GabuPet プロジェクトガイド
 
-## Expo has changed — do not trust your training data
+AI エージェントがこのプロジェクトを理解し、直したり機能を足したりするための情報をまとめたものです。人間向けのはじめかたは [README.md](./README.md) にあります。
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo SDK, Expo Services, or React Native API:
+## プロジェクト概要
 
-1. Run `npx @expo/agent-cli docs:search <query>`.
-2. If the CLI can't find docs for this SDK, use the major version of `expo` in `package.json` to fetch `https://docs.expo.dev/versions/v<major>.0.0/`.
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+**GabuPet** は、犬・猫のペット健康手帳アプリ（iOS・Android）です。個人で開発しています。ワクチン・お薬・体重・お手入れ・カルテを記録し、予定をお知らせします。
 
-## Navigation & Routing
+- 日本語と英語に対応する。端末の言語が日本語なら日本語、それ以外は英語にする
+- 画面の仕様とルートの決定は、Notion の「GabuPetの画面一覧と遷移（第1弾）」にある
+- **今は Supabase につなぐ前の段階。** ログイン・ペット・記録はメモリーに持つだけの仮の状態で、アプリを開き直すと消える。証明書の読み取りも見本の値を返す
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+## 技術スタック
 
-## Expo Services
+正確なバージョンは `package.json` と `yarn.lock` を見てください。
 
-- Use Expo Build (`eas build`, formerly EAS Build) to build and sign the app in the cloud without local Xcode or Android Studio.
-- Use Expo Submit (`eas submit`, formerly EAS Submit) to submit builds to the app stores.
-- Use Expo Update (`eas update`, formerly EAS Update) to ship over-the-air updates.
+| 項目             | 技術                                                      | 備考                                              |
+| ---------------- | --------------------------------------------------------- | ------------------------------------------------- |
+| アプリの土台     | Expo SDK 58・React Native・Expo Router・TypeScript        | `ios/`・`android/` は自動で作られるので編集しない |
+| スタイリング     | Uniwind（Tailwind CSS v4）                                | 色とフォントは `src/global.css` の `@theme`       |
+| 入力フォーム     | React Hook Form・Zod                                      |                                                   |
+| 多言語対応       | i18next・react-i18next・expo-localization                 | 文言は `src/i18n/locales/`                        |
+| グラフ           | react-native-gifted-charts                                |                                                   |
+| データとログイン | Supabase                                                  | まだつないでいない                                |
+| 規約の本文       | microCMS                                                  | まだつないでいない                                |
+| コードの品質     | ESLint・Prettier（`printWidth: 120`）・Husky・lint-staged | コミットの前に自動で動く                          |
+| パッケージ管理   | Yarn 1.x                                                  |                                                   |
 
-Run EAS CLI as `bunx eas-cli <command>` in Bun projects or `npx eas-cli@latest <command>` otherwise. Use that form wherever the docs show `eas <command>`.
-Docs: https://docs.expo.dev/eas/index.md
+## ディレクトリ構造
 
-## Rules
+```
+GabuPet/
+├── assets/            # 画像・アイコン（@/assets/ で読み込む）
+├── src/
+│   ├── app/           # 画面（Expo Router）。画面と _layout.tsx だけを置く
+│   │   ├── (auth)/       # ログイン前
+│   │   ├── (onboarding)/ # お名前・通知の許可・最初のペットの登録
+│   │   └── (app)/        # ログイン後。(tabs)/ は下のタブの画面
+│   ├── components/    # 部品。機能ごとに分ける
+│   │   ├── ui/           # どの機能でも使う部品
+│   │   ├── form/         # ui の入力欄を React Hook Form につないだもの
+│   │   └── pets/ など    # その機能だけで使う部品
+│   ├── hooks/         # どの機能でも使うフック
+│   ├── session/       # ログインの段階と飼い主
+│   ├── pets/          # ペットのデータ・型・入力チェック
+│   ├── records/       # 記録のデータ・型・計算・入力チェック
+│   ├── notifications/ # 通知の許可
+│   ├── i18n/          # 翻訳と、日付・数字の表示
+│   ├── constants/     # フォントやシートの設定
+│   ├── sample-data/   # 仮のデータ
+│   └── utils/         # 日付・時刻・入力チェックの関数
+└── eslint.config.mjs
+```
 
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library, run `npx @expo/agent-cli status` to learn whether the app is compatible with Expo Go or needs a development build.
-- Install packages with `npx @expo/agent-cli install <package>`, never with npm, yarn, pnpm, or bun add. It resolves SDK-compatible versions.
-- Before you declare a task done, run `npx @expo/agent-cli typecheck` and `npx @expo/agent-cli lint`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies.
+- `src/components/` のフォルダーを組み替えるときは、先に相談する
+- ファイルが大きくなったら、部品やフックに分ける
 
-## Branches
+## 画面とログインの段階
 
-- `develop` is the integration branch and the default branch. `main` holds the release-ready app.
-- Create each feature branch from the latest `develop` (example: `feature/login`) and open its pull request against `develop`.
-- Never push directly to `main`. It only changes through a pull request from `develop`, once all planned features are complete.
+- 画面の移動には Expo Router だけを使う。`Link`・`router`・`useLocalSearchParams` は `expo-router` から読み込む
+- 開ける画面は、ログインの段階（`signedOut` → `consent` → `onboarding` → `ready`）で決まる。振り分けは `src/app/_layout.tsx` の `Stack.Protected` で行う
+- 前の画面へ戻るときは `goBack`（`src/utils/go-back.ts`）を使う。通知などから直接開いて戻る先がないときも動く
 
-## Commits & Pull Requests
+## 環境変数と秘密の情報
 
-- Start every commit message and every pull request title with one [Gitemoji](https://gitemoji.dev) that matches the change, as the emoji character itself (not a `:code:`), followed by a space. Example: `🔧 pullfrog.ymlをPrettierの対象から外す`.
+- 秘密の鍵や運営者のメールアドレスはアプリに書かない（Supabase Edge Functions の環境変数に置く）。アプリに入れてよいのは `EXPO_PUBLIC_` の公開用の値だけ
+- ローカルでは `.env` に書く。見本は `.env.example`
+- このリポジトリは公開されている。個人情報や秘密の値をコミットしない
+
+## 開発コマンド
+
+```bash
+yarn install     # 依存関係のインストール
+yarn start       # 開発サーバー（Expo Go で開く）
+yarn web         # Web版で確かめる
+yarn typecheck   # 型チェック
+yarn lint        # ESLint
+yarn fix         # ESLint と Prettier による自動修正
+```
+
+- 完了の前に `yarn typecheck` と `yarn lint` を通す
+- ライブラリは `npx expo install <名前>` で入れる（Expo の SDK に合う版になる）。`yarn add` や `npm install` は使わない
+- 自動テストはまだない。計算を変えたときは値を確かめ、画面を変えたときは Web版でも動かして確かめる
+
+## Expo の API は、覚えている内容で書かない
+
+Expo は SDK ごとに大きく変わります。Expo や React Native の API を使うコードを書く前に、次の順で調べてください。
+
+1. `npx @expo/agent-cli docs:search <調べる言葉>` を実行する
+2. 見つからないときは `https://docs.expo.dev/versions/v58.0.0/` を見る（数字は `package.json` の `expo` に合わせる）
+3. それ以外は https://docs.expo.dev/llms.txt から探す
+
+ほかのきまり：
+
+- ネイティブの設定は `app.json` と config plugin で行う。`ios/`・`android/` は作ったり編集したりしない
+- ライブラリは、Expo の公式のものを優先する。足したあとは `npx @expo/agent-cli status` で、Expo Go で動くかを確かめる
+- ビルド・ストアへの提出・更新の配信には、`npx eas-cli@latest` の `build`・`submit`・`update` を使う
+
+## 間違えやすい点
+
+- **日付は `DateString`（`"2026-12-30"` の形）で扱う。** `new Date("2026-12-30")` は地域によって前の日にずれるので、`src/utils/date.ts` の関数を使う
+- **画面で使う今日の日付は `useToday` で取る。** アプリを閉じずに日をまたいでも、表示が古いままにならない
+- **日付・時刻・数字の表示は `useFormatters` を使う。** 言語に合った形になる
+- **文言は `ja.json` と `en.json` の両方に足す。** 画面に直接書かない。英語に書き忘れると型エラーになる
+- **入力チェックのエラーには、文ではなく翻訳ファイルのキーを入れる。** 表示するときに `useFieldError` で文にする
+- **文字の太さは `font-bold` ではなく、`font-rounded-bold` などのフォント名で選ぶ。** 太さごとにフォントのファイルが分かれている
+- **`toSorted`・`findLast` などは使わない。** Web版では動いても、実機（Hermes）で動かないことがある。ESLint でエラーになる
+- **グラフの `customDataPoint` は使わない。** 日付の間隔に合わせて置いた点の位置とずれる
+- **Web版で動いても、実機で動くとは限らない。** 写真・カメラ・通知・日付の選択・キーボードは、実機でも確かめる
+
+## コーディング規約
+
+ほとんどは ESLint で確認しています。詳しくは `eslint.config.mjs` を見てください。
+
+### TypeScript と React
+
+- 関数はアロー関数で書き、`return` を省略しない
+- `export default` を使うのは、`src/app/` と設定ファイルだけにする。ほかは名前付き export にする
+- props は分割代入せず、`props.title` のように使う
+- `enum` は使わない
+- 型だけの import には `type` を付ける
+- イベントを受け取る props は `on`、処理する関数は `handle`、真偽値の変数は `is`・`has`・`should` で始める
+- `src/` の中は `@/` から始まるパスで import する。同じ機能のフォルダーの中は `./`・`../` でもよい
+- コメントは日本語で、コードから読み取れない理由を書く
+
+### スタイリング
+
+- Uniwind のクラス（`className`）で書く
+- 色は `src/global.css` の `@theme` で付けた名前（`bg-surface`・`text-foreground` など）を使う
+
+### ファイル名
+
+ファイル名は、どれも小文字をハイフンでつなぐ（ケバブケース）。Expo 公式のひな形と同じ付け方です。
+
+| 種類           | ファイル名の例                                  | 中身の名前 |
+| -------------- | ----------------------------------------------- | ---------- |
+| コンポーネント | `pet-card.tsx`                                  | `PetCard`  |
+| フック         | `use-today.ts`                                  | `useToday` |
+| OSごとの部品   | `date-picker.android.tsx`・`date-wheel.web.tsx` |            |
+
+例外は、値を受け取る画面の `[petId]` のような名前です。
+
+## Git の運用
+
+- `develop` が開発の中心のブランチで、`main` には公開できる状態のものだけを置く
+- ブランチは最新の `develop` から切り（例: `feature/login`）、PR も `develop` に出す
+- `main` には直接プッシュしない。予定した機能がすべてそろったら、`develop` からの PR で反映する
+- コミットメッセージと PR のタイトルは、内容に合う [Gitemoji](https://gitemoji.dev) を1つ先頭に付け、日本語で書く。`:code:` ではなく絵文字そのものを使い、あとに半角スペースを入れる（例: `🔧 pullfrog.ymlをPrettierの対象から外す`）
+- PR のレビューには Pullfrog を使う（`.github/workflows/pullfrog.yml`）。このファイルは Pullfrog が生成したものなので、編集してよいと書かれている箇所以外は変更しない
+- 型チェックと lint は CI では動かないので、手元で実行する
+
+## Expo のツールが書いた欄
+
+下の欄は `npx @expo/agent-cli agents:setup` が作ったもので、実行し直すと上書きされます。英語のままにし、手で編集しないでください。このプロジェクトのきまりと違うときは、上に書いたきまりを優先します。
 
 <!-- BEGIN EXPO AGENT CLI MANAGED BLOCK -->
 <!-- Generated by `npx @expo/agent-cli agents:setup`. Everything inside the markers is overwritten on the next run. -->
