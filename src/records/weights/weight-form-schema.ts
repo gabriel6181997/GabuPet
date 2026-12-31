@@ -24,7 +24,8 @@ export const formatWeightInput = (text: string) => {
 
 /** 0.05kg ずつ増減する。小数の計算のずれが出ないように、0.01kg の単位で計算する */
 export const stepWeight = (text: string, stepKg: number) => {
-  const grams = Math.round(Number(text) * 100) + Math.round(stepKg * 100);
+  // 「.」だけのときは数字にならないので、0 から始める
+  const grams = Math.round((Number(text) || 0) * 100) + Math.round(stepKg * 100);
 
   return String(Math.min(Math.max(grams, 0) / 100, MAX_WEIGHT_KG));
 };
