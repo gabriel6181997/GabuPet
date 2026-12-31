@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Constants from "expo-constants";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useRef } from "react";
 import { useController, useForm } from "react-hook-form";
 import { Trans, useTranslation } from "react-i18next";
 import { type ImageSourcePropType, Text } from "react-native";
@@ -26,11 +27,6 @@ const topicLabelKeys = {
   other: "contact.topicOther",
 } as const;
 
-const handleValidSubmit = async (values: ContactFormValues) => {
-  await sendContact(values);
-  router.replace("/contact-done");
-};
-
 const ContactScreen = () => {
   const { t } = useTranslation();
   const { account } = useSession();
@@ -42,6 +38,26 @@ const ContactScreen = () => {
   });
   const { field: screenshotsField } = useController({ control, name: "screenshots" });
   const hasErrors = useHasFormErrors(control);
+  const isFocusedRef = useRef(false);
+
+  useFocusEffect(
+    useCallback(() => {
+      isFocusedRef.current = true;
+
+      return () => {
+        isFocusedRef.current = false;
+      };
+    }, []),
+  );
+
+  const handleValidSubmit = async (values: ContactFormValues) => {
+    await sendContact(values);
+
+    // 送信中に前の画面へ戻ったときは、戻った先の画面を送信完了の画面に置き換えない
+    if (isFocusedRef.current) {
+      router.replace("/contact-done");
+    }
+  };
 
   const handleScreenshotsChange = (photos: readonly ImageSourcePropType[]) => {
     screenshotsField.onChange(photos);
