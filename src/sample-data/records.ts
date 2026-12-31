@@ -2,7 +2,8 @@ import certificatePhoto from "@/assets/images/sample/certificate.png";
 import { type AllRecords } from "@/records/models";
 import { addDays, addMonths, toDateString } from "@/utils/date";
 
-// Supabase につなぐまでの見本データ。いつ開いてもデザインカンプと同じ「あと○日」になるように、今日から数える
+// 見本の記録。ペットを Supabase につないだので、今はどこからも使っていない。記録をつなぐときの確認用に残している。
+// いつ開いてもデザインカンプと同じ「あと○日」になるように、今日から数える
 const today = toDateString(new Date());
 
 const CAT_ID = "sample-cat";
@@ -382,15 +383,4 @@ export const sampleRecords: AllRecords = {
       isReminderEnabled: true,
     },
   ],
-};
-
-export const emptyRecords: AllRecords = {
-  weights: [],
-  groomings: [],
-  preventives: [],
-  treatments: [],
-  vaccines: [],
-  vetNotes: [],
-  conditions: [],
-  vetVisits: [],
 };

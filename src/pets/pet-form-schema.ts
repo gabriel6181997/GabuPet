@@ -71,6 +71,7 @@ export const toPetForm = (pet: Pet): PetFormInput => {
   };
 };
 
+/** updatedAt は、保存したあとにサーバーの値を入れる */
 export const toPet = (id: string, values: PetFormValues): Pet => {
   return {
     ...values,
@@ -78,5 +79,6 @@ export const toPet = (id: string, values: PetFormValues): Pet => {
     breedOther: values.breed === "other" ? values.breedOther : null,
     coatColor: values.coatColor === "" ? null : values.coatColor,
     microchipNumber: values.microchipNumber === "" ? null : values.microchipNumber,
+    updatedAt: null,
   };
 };

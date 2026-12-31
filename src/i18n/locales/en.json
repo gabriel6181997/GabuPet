@@ -567,6 +567,8 @@
     "deleteAccountConfirm": "Delete account",
     "deletePetTitle": "Delete {{name}}?",
     "deletePetBody": "All of {{name}}’s records and photos will be deleted. This can’t be undone.",
+    "petPhotoFailedTitle": "Couldn’t save the photo",
+    "petPhotoFailedBody": "{{name}} has been added. You can also add the photo later by editing the pet’s info.",
     "signOutTitle": "Sign out?",
     "signOutBody": "Your records are safe. Reminders on this device will stop.",
     "notificationsOffTitle": "Notifications are off",

@@ -1,7 +1,7 @@
 import { type ImageSourcePropType } from "react-native";
 
-import { deletePhoto, downloadPhoto, uploadPhoto } from "@/photos/photo-storage";
-import { toJpeg } from "@/photos/to-jpeg";
+import { deletePhoto } from "@/photos/photo-storage";
+import { loadPhoto, saveProfilePhoto } from "@/photos/save-photo";
 import { supabase } from "@/supabase/client";
 import { createRequestError } from "@/supabase/request-error";
 
@@ -9,33 +9,8 @@ import { type Owner } from "./session-provider";
 
 type ProfileRow = { display_name: string; avatar_path: string | null; updated_at: string };
 
-// 一番大きく出すところ（88pt）の、高精細な画面での大きさに余裕を持たせた長さ
-const avatarLength = 512;
-
 const getAvatarLocation = (userId: string) => {
   return { bucket: "avatars", path: `${userId}/avatar.jpg` } as const;
-};
-
-const toPhoto = (base64: string) => {
-  return { uri: `data:image/jpeg;base64,${base64}` };
-};
-
-/** 端末で選んだ写真や、保存した写真の場所。アプリに入っている画像のときは null */
-export const getPhotoUri = (photo: ImageSourcePropType | null) => {
-  return photo !== null && typeof photo === "object" && "uri" in photo ? (photo.uri ?? null) : null;
-};
-
-const saveAvatar = async (userId: string, photo: ImageSourcePropType) => {
-  const uri = getPhotoUri(photo);
-
-  if (uri === null) {
-    throw new Error("送れない写真です");
-  }
-
-  const base64 = await toJpeg(uri, avatarLength);
-  await uploadPhoto(getAvatarLocation(userId), base64);
-
-  return toPhoto(base64);
 };
 
 /**
@@ -68,7 +43,7 @@ export const fetchOwner = async (userId: string, cached: Owner | null): Promise<
   }
 
   try {
-    return { ...owner, photo: toPhoto(await downloadPhoto(getAvatarLocation(userId))) };
+    return { ...owner, photo: await loadPhoto(getAvatarLocation(userId)) };
   } catch (downloadError) {
     console.warn("プロフィール画像を読み込めませんでした", downloadError);
 
@@ -88,7 +63,7 @@ export const saveProfile = async (userId: string, name: string, photo: ImageSour
     throw createRequestError(settings.status === 0, settings.error);
   }
 
-  const savedPhoto = photo && (await saveAvatar(userId, photo));
+  const savedPhoto = photo && (await saveProfilePhoto(getAvatarLocation(userId), photo));
   const { data, error, status } = await supabase
     .from("profiles")
     .upsert({
@@ -136,7 +111,7 @@ export const updateOwnerName = async (userId: string, name: string): Promise<Par
 };
 
 export const updateOwnerPhoto = async (userId: string, photo: ImageSourcePropType): Promise<Partial<Owner>> => {
-  const savedPhoto = await saveAvatar(userId, photo);
+  const savedPhoto = await saveProfilePhoto(getAvatarLocation(userId), photo);
   const updatedAt = await updateProfile(userId, { avatar_path: getAvatarLocation(userId).path });
 
   return { photo: savedPhoto, updatedAt };

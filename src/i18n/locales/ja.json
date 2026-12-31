@@ -556,6 +556,8 @@
     "deleteAccountConfirm": "退会する",
     "deletePetTitle": "{{name}}を削除しますか？",
     "deletePetBody": "{{name}}のすべての記録と写真が削除されます。元に戻せません。",
+    "petPhotoFailedTitle": "写真を保存できませんでした",
+    "petPhotoFailedBody": "{{name}}は登録しました。写真は、あとからペット情報の編集でも追加できます。",
     "signOutTitle": "ログアウトしますか？",
     "signOutBody": "記録は残ります。この端末へのお知らせは止まります。",
     "notificationsOffTitle": "通知がオフになっています",

@@ -2,38 +2,39 @@ import { type User } from "@supabase/supabase-js";
 
 import { recordConsent } from "@/legal/consent-api";
 import { usePets } from "@/pets/pet-provider";
+import { emptyRecords } from "@/records/empty-records";
 import { useRecords } from "@/records/records-provider";
 import { sampleAccounts } from "@/sample-data/account";
-import { samplePets } from "@/sample-data/pets";
-import { emptyRecords, sampleRecords } from "@/sample-data/records";
 import { isOfflineError } from "@/supabase/request-error";
 
 import { type AuthErrorKey } from "./auth-error";
-import { fetchSession } from "./load-session";
-import { type Session, type SocialProvider, useSession } from "./session-provider";
+import { fetchSession, type SessionData } from "./load-session";
+import { type SocialProvider, useSession } from "./session-provider";
 
 /** ログインした人を、続きの画面から始める */
 export const useSignIn = () => {
   const { hasAgreed, openSession } = useSession();
-  const { setPets } = usePets();
+  const { openPets } = usePets();
   const { setRecords } = useRecords();
 
-  // ペットと記録は、Supabase につなぐまでの仮の動き。登録が終わっている人には、見本のデータを出す。
-  // 途中の人が登録したペットは残っていないので、ペットの登録から始まる
-  const start = (session: Session) => {
-    setPets(session.isOnboarding ? [] : samplePets);
-    setRecords(session.isOnboarding ? emptyRecords : sampleRecords);
-    openSession(session);
+  // 記録は、まだつないでいない。アプリの中だけで持つので、空から始める
+  const start = (data: SessionData) => {
+    openPets(data.session.account.userId, data.pets);
+    setRecords(emptyRecords);
+    openSession(data.session);
   };
 
   // LINE・Apple・Google は、まだつないでいない。はじめての人としてログインしたことにして進む
   const signUp = (provider: SocialProvider) => {
     start({
-      account: sampleAccounts[provider],
-      owner: null,
-      hasConsent: true,
-      hasAnsweredNotifications: false,
-      isOnboarding: true,
+      session: {
+        account: sampleAccounts[provider],
+        owner: null,
+        hasConsent: true,
+        hasAnsweredNotifications: false,
+        isOnboarding: true,
+      },
+      pets: [],
     });
   };
 
