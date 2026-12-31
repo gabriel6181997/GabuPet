@@ -35,7 +35,7 @@ const WeightsScreen = () => {
       }
     >
       {latest === undefined ? (
-        <EmptyState />
+        <EmptyState actionLabel={t("grooming.addRecord")} onActionPress={handleAddPress} />
       ) : (
         <>
           <View className="gap-1">

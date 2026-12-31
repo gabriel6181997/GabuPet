@@ -8,6 +8,10 @@ import { toggleGivenToday } from "@/records/medicines/preventive-schedule";
 import { useRecords } from "@/records/records-provider";
 import { usePetRecords } from "@/records/use-pet-records";
 
+const handleAddPress = () => {
+  router.push({ pathname: "/medicines/new", params: { tab: "preventive" } });
+};
+
 /** 予防薬の一覧（14）。押したカードが動かないように、予定日順ではなく追加した順に並べる */
 export const PreventiveList = () => {
   const { t } = useTranslation();
@@ -16,7 +20,13 @@ export const PreventiveList = () => {
   const { preventives } = usePetRecords();
 
   if (preventives.length === 0) {
-    return <EmptyState message={t("medicine.noItems")} />;
+    return (
+      <EmptyState
+        actionLabel={t("medicine.addPreventive")}
+        message={t("medicine.noItems")}
+        onActionPress={handleAddPress}
+      />
+    );
   }
 
   return preventives.map((preventive) => {

@@ -19,6 +19,10 @@ const openTreatment = (treatmentId: string) => {
   router.push({ pathname: "/medicines/[medicineId]", params: { medicineId: treatmentId } });
 };
 
+const handleAddPress = () => {
+  router.push({ pathname: "/medicines/new", params: { tab: "treatment" } });
+};
+
 /** 治療薬の一覧（15）。終了日を過ぎたものは「終わったお薬」に分ける */
 export const TreatmentList = () => {
   const { t } = useTranslation();
@@ -35,7 +39,13 @@ export const TreatmentList = () => {
 
   return (
     <>
-      {activeTreatments.length === 0 && <EmptyState message={t("medicine.noItems")} />}
+      {activeTreatments.length === 0 && (
+        <EmptyState
+          actionLabel={t("medicine.addTreatment")}
+          message={t("medicine.noItems")}
+          onActionPress={handleAddPress}
+        />
+      )}
       {activeTreatments.map((treatment) => {
         const handlePress = () => {
           openTreatment(treatment.id);
