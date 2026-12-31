@@ -72,8 +72,12 @@ export const getVetNoteStartDate = (detail: VetNoteDetail): DateString => {
   });
 };
 
-const getLastConditionDate = (detail: VetNoteDetail) => {
-  return detail.conditions.at(0)?.loggedOn ?? detail.note.createdOn;
+/** カルテを作った日と、最後の体調の記録の日のうち、新しいほう */
+const getLastActivityDate = (detail: VetNoteDetail): DateString => {
+  const lastConditionDate = detail.conditions.at(0)?.loggedOn;
+  const { createdOn } = detail.note;
+
+  return lastConditionDate !== undefined && lastConditionDate > createdOn ? lastConditionDate : createdOn;
 };
 
 /** 通院がまだか、再診が残っているか */
@@ -86,12 +90,17 @@ const isOpen = (detail: VetNoteDetail, today: DateString) => {
 
   const hasNextVisit = lastVisit.nextVisitOn !== null && lastVisit.nextVisitOn >= today;
 
-  return hasNextVisit || getLastConditionDate(detail) > lastVisit.visitedOn;
+  // 作った日とは比べない。済んだ通院をあとから入れただけのカルテが、通院の前の扱いになるため
+  const hasConditionAfterVisit = detail.conditions.some((condition) => {
+    return condition.loggedOn > lastVisit.visitedOn;
+  });
+
+  return hasNextVisit || hasConditionAfterVisit;
 };
 
 /**
  * 獣医師に見せる「今回のカルテ」。通院がまだのカルテと、再診が残っているカルテのうち、
- * いちばん最近に記録したものにする。カルテに「通院済み」のような印はないので、記録から決める
+ * いちばん最近に作ったか、体調を記録したものにする。カルテに「通院済み」のような印はないので、記録から決める
  */
 export const findCurrentVetNote = (details: readonly VetNoteDetail[], today: DateString): VetNoteDetail | null => {
   return details
@@ -99,6 +108,6 @@ export const findCurrentVetNote = (details: readonly VetNoteDetail[], today: Dat
       return isOpen(detail, today);
     })
     .reduce<VetNoteDetail | null>((current, detail) => {
-      return current === null || getLastConditionDate(detail) > getLastConditionDate(current) ? detail : current;
+      return current === null || getLastActivityDate(detail) > getLastActivityDate(current) ? detail : current;
     }, null);
 };
