@@ -17,12 +17,14 @@ import { ScreenHeader } from "@/components/ui/screen-header";
 import { useFormatters } from "@/i18n/use-formatters";
 import { sampleLastBackupTime } from "@/sample-data/account";
 import { type SocialProvider, useSession } from "@/session/session-provider";
+import { useOwner } from "@/session/use-owner";
 import { useSignOut } from "@/session/use-sign-out";
 
 const AccountScreen = () => {
   const { t } = useTranslation();
   const { formatTime } = useFormatters();
-  const { account, owner, saveOwner, updateAccount } = useSession();
+  const { account, owner, updateAccount } = useSession();
+  const { changePhoto } = useOwner();
   const signOut = useSignOut();
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
@@ -31,8 +33,8 @@ const AccountScreen = () => {
     return null;
   }
 
-  const handlePhotoChange = (photo: ImageSourcePropType) => {
-    saveOwner({ ...owner, photo });
+  const handlePhotoSave = (photo: ImageSourcePropType) => {
+    return changePhoto(photo);
   };
 
   // Supabase につなぐまでの仮の動き。LINE などの画面は開かず、すぐに連携済みにする
@@ -56,7 +58,7 @@ const AccountScreen = () => {
   return (
     <>
       <Screen header={<ScreenHeader title={t("account.title")} />}>
-        <OwnerPhotoField photo={owner.photo} onChange={handlePhotoChange} />
+        <OwnerPhotoField photo={owner.photo} onSave={handlePhotoSave} />
         <AccountForm account={account} owner={owner} />
         <GroupTitle title={t("account.signInMethods")} />
         <SignInMethods linkedProviders={account.linkedProviders} onLink={handleLink} />

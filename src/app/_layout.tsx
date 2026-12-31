@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { type EdgeInsets, SafeAreaListener } from "react-native-safe-area-context";
 import { Uniwind } from "uniwind";
 
+import { RestoreScreen } from "@/components/auth/restore-screen";
 import { fonts } from "@/constants/fonts";
 import { tallSheetScreenOptions } from "@/constants/sheet-screen-options";
 import { useStackScreenOptions } from "@/hooks/use-stack-screen-options";
@@ -36,19 +37,27 @@ const entryRoutes = {
 // 今の段階で開けない画面だったときは、redirectTo でその段階の最初のルートへ移す
 const RootNavigator = () => {
   const { stage } = useSession();
-  const isRestored = useRestoreSession();
+  const { status, retry } = useRestoreSession();
   const entryRoute = entryRoutes[stage];
   const screenOptions = useStackScreenOptions();
 
   useEffect(() => {
-    if (isRestored) {
+    if (status !== "reading") {
       SplashScreen.hideAsync();
     }
-  }, [isRestored]);
+  }, [status]);
 
-  // ログインしている人に、ログイン画面が一瞬見えないようにする
-  if (!isRestored) {
+  const handleRetry = () => {
+    retry();
+  };
+
+  // どこから始めるかが決まるまで、ログインしている人にログイン画面が見えないようにする
+  if (status === "reading") {
     return null;
+  }
+
+  if (status !== "done") {
+    return <RestoreScreen status={status} onRetry={handleRetry} />;
   }
 
   return (

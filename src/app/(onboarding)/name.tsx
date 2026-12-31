@@ -5,32 +5,35 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { type ImageSourcePropType, Text, View } from "react-native";
 
+import { FormError } from "@/components/form/form-error";
 import { FormTextField } from "@/components/form/form-text-field";
 import { ProfilePhotoCard } from "@/components/onboarding/profile-photo-card";
 import { Button } from "@/components/ui/button";
 import { Paragraph } from "@/components/ui/paragraph";
 import { Screen } from "@/components/ui/screen";
 import { ScreenHeader } from "@/components/ui/screen-header";
-import { sampleAccounts } from "@/sample-data/account";
 import { ownerNameSchema } from "@/session/owner-schema";
 import { useSession } from "@/session/session-provider";
+import { useOwner } from "@/session/use-owner";
 import { useSignOut } from "@/session/use-sign-out";
 
 const NameScreen = () => {
   const { t } = useTranslation();
-  const session = useSession();
+  const { account } = useSession();
+  const { register } = useOwner();
   const signOut = useSignOut();
-  const account = session.account ?? sampleAccounts.email;
-  const [photo, setPhoto] = useState<ImageSourcePropType | null>(account.photo);
-  const { control, handleSubmit } = useForm({
+  const [photo, setPhoto] = useState<ImageSourcePropType | null>(account?.photo ?? null);
+  const { control, handleSubmit, setError, formState } = useForm({
     resolver: zodResolver(ownerNameSchema),
-    defaultValues: { name: account.name },
+    defaultValues: { name: account?.name ?? "" },
     mode: "onTouched",
   });
 
   // ログインは済んでいるので、戻るときはログアウトして、ほかの方法でログインし直せるようにする
   const handleBackPress = () => {
-    signOut();
+    if (!formState.isSubmitting) {
+      signOut();
+    }
   };
 
   const handlePhotoChange = (nextPhoto: ImageSourcePropType | null) => {
@@ -38,11 +41,23 @@ const NameScreen = () => {
   };
 
   const handleNextPress = () => {
-    void handleSubmit((values) => {
-      session.saveOwner({ name: values.name, photo });
+    void handleSubmit(async (values) => {
+      const errorKey = await register(values.name, photo);
+
+      if (errorKey) {
+        setError("root", { message: errorKey });
+
+        return;
+      }
+
       router.push("/pet-new");
     })();
   };
+
+  // ログアウトしてからログイン画面へ移り終わるまでの間
+  if (!account) {
+    return null;
+  }
 
   return (
     <Screen header={<ScreenHeader onBackPress={handleBackPress} />}>
@@ -64,7 +79,8 @@ const NameScreen = () => {
       />
       <ProfilePhotoCard account={account} photo={photo} onChange={handlePhotoChange} />
       <Paragraph text={t("onboarding.name.changeLater")} variant="note" />
-      <Button label={t("common.next")} onPress={handleNextPress} />
+      <FormError control={control} />
+      <Button isLoading={formState.isSubmitting} label={t("common.next")} onPress={handleNextPress} />
     </Screen>
   );
 };

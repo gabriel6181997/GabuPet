@@ -9,13 +9,13 @@ import { usePets } from "./pet-provider";
 export const useDeletePet = () => {
   const { pets, removePet } = usePets();
   const { removePetRecords } = useRecords();
-  const { setStage } = useSession();
+  const { restartOnboarding } = useSession();
 
   return (petId: string) => {
     const isLastPet = pets.length === 1;
 
     if (isLastPet) {
-      setStage("onboarding");
+      restartOnboarding();
     } else {
       router.dismissTo("/");
     }

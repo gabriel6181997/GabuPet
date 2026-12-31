@@ -18,7 +18,7 @@ type CodeParams = EmailAndPassword & {
 /** メールアドレスでのログイン。どれも、うまくいけば null、失敗したら画面に出す文のキーを返す */
 export const useEmailAuth = () => {
   const { startVerification } = useSession();
-  const { startAsNewUser, resumeAsRegisteredUser } = useSignIn();
+  const { startSession } = useSignIn();
   // コードは1回しか使えない。そのあとのパスワードの保存だけが失敗したときに、続きからやり直せるようにする
   const hasVerifiedCode = useRef(false);
 
@@ -58,9 +58,7 @@ export const useEmailAuth = () => {
       return getAuthErrorKey(error, "error.signIn");
     }
 
-    resumeAsRegisteredUser(data.user);
-
-    return null;
+    return startSession(data.user);
   };
 
   /** パスワードの再設定。確認コードを送る。登録がないアドレスでも、エラーにはならない */
@@ -122,13 +120,7 @@ export const useEmailAuth = () => {
       return error ? getAuthErrorKey(error, "error.signIn") : "error.signIn";
     }
 
-    if (params.type === "signup") {
-      startAsNewUser(data.user);
-    } else {
-      resumeAsRegisteredUser(data.user);
-    }
-
-    return null;
+    return startSession(data.user);
   };
 
   return { signUp, resendSignUpCode, signIn, sendResetCode, confirmCode };

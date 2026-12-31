@@ -1,5 +1,7 @@
-import { createContext, type PropsWithChildren, use, useState } from "react";
+import { createContext, type PropsWithChildren, use, useEffect, useState } from "react";
 import { type ImageSourcePropType } from "react-native";
+
+import { removeStoredOwner, storeNotificationsAnswer, storeOwner } from "./session-storage";
 
 /**
  * アプリのどの部分を開けるか。
@@ -14,6 +16,8 @@ export type SocialProvider = "line" | "apple" | "google";
 
 /** ログインに使ったアカウント。名前と画像は、名前の画面に最初から入れておく */
 export type Account = {
+  /** Supabase の利用者の ID。まだつないでいない LINE・Apple・Google では null */
+  userId: string | null;
   provider: SocialProvider | "email";
   /** LINE からは受け取らないので、null になる */
   email: string | null;
@@ -28,6 +32,8 @@ export type Account = {
 export type Owner = {
   name: string;
   photo: ImageSourcePropType | null;
+  /** サーバーの行を最後に変えた日時。手元の画像が古いかもしれないときは null */
+  updatedAt: string | null;
 };
 
 export type PendingVerification = {
@@ -36,83 +42,138 @@ export type PendingVerification = {
   password: string | null;
 };
 
-type SessionContextValue = {
-  stage: SessionStage;
-  setStage: (stage: SessionStage) => void;
-  account: Account | null;
+/** ログインしている人の状態 */
+export type Session = {
+  account: Account;
+  /** 名前の画面を終えるまでは null */
   owner: Owner | null;
-  saveOwner: (owner: Owner) => void;
+  /** 今の版の規約に同意しているか */
+  hasConsent: boolean;
   /** 通知の画面で「許可する」か「あとで」を押したか */
   hasAnsweredNotifications: boolean;
-  finishOnboarding: () => void;
+  /** 名前・ペットの登録・通知の許可のどれかが終わっていないか */
+  isOnboarding: boolean;
+};
+
+type SessionContextValue = {
+  stage: SessionStage;
+  account: Account | null;
+  owner: Owner | null;
+  hasAnsweredNotifications: boolean;
+  /** ログイン画面で、規約に同意するチェックを入れたか。ログインしたときに、同意したことを記録する */
+  hasAgreed: boolean;
+  setHasAgreed: (hasAgreed: boolean) => void;
   /** 確認コードを送った相手。コードの画面で使う */
   pendingVerification: PendingVerification | null;
   startVerification: (verification: PendingVerification) => void;
-  startOnboarding: (account: Account) => void;
-  resumeSession: (account: Account, owner: Owner) => void;
+  openSession: (session: Session) => void;
+  /** 変えたところだけを渡す。保存している間にログアウトしていたら、何もしない */
+  saveOwner: (userId: string | null, values: Partial<Owner>) => void;
   updateAccount: (account: Account) => void;
+  /** 規約に同意し直したとき。登録の途中の人は、登録の続きへ戻る */
+  finishConsent: () => void;
+  finishOnboarding: () => void;
+  /** 最後のペットを削除したとき */
+  restartOnboarding: () => void;
   signOut: () => void;
 };
 
 const SessionContext = createContext<SessionContextValue | null>(null);
 
-/**
- * ログインの段階と飼い主を持つ。ログインしているかどうかは、アプリを開いたときに useRestoreSession が端末から読む。
- * 飼い主の名前と画像は Supabase につなぐまでの仮の状態で、アプリを開き直すと消える
- */
-export const SessionProvider = (props: PropsWithChildren) => {
-  const [stage, setStage] = useState<SessionStage>("signedOut");
-  const [account, setAccount] = useState<Account | null>(null);
-  const [owner, setOwner] = useState<Owner | null>(null);
-  const [hasAnsweredNotifications, setHasAnsweredNotifications] = useState(false);
-  const [pendingVerification, setPendingVerification] = useState<PendingVerification | null>(null);
+const emptyOwner: Owner = { name: "", photo: null, updatedAt: null };
 
-  /** はじめての人。名前の画面から始める */
-  const startOnboarding = (nextAccount: Account) => {
-    setAccount(nextAccount);
-    setOwner(null);
-    setHasAnsweredNotifications(false);
+const getStage = (session: Session | null): SessionStage => {
+  if (session === null) {
+    return "signedOut";
+  }
+
+  // 規約への同意は、登録の途中でも先に済ませる
+  if (!session.hasConsent) {
+    return "consent";
+  }
+
+  return session.isOnboarding ? "onboarding" : "ready";
+};
+
+/** ログインの段階と飼い主を持つ。ログインしているかどうかは、アプリを開いたときに useRestoreSession が端末から読む */
+export const SessionProvider = (props: PropsWithChildren) => {
+  const [session, setSession] = useState<Session | null>(null);
+  const [hasAgreed, setHasAgreed] = useState(false);
+  const [pendingVerification, setPendingVerification] = useState<PendingVerification | null>(null);
+  const userId = session?.account.userId ?? null;
+  const owner = session?.owner ?? null;
+  const hasConsent = session?.hasConsent ?? false;
+
+  // 次に開いたとき、電波がなくても始められるようにする
+  useEffect(() => {
+    if (userId !== null && owner !== null && hasConsent) {
+      void storeOwner(userId, owner);
+    }
+  }, [userId, owner, hasConsent]);
+
+  const openSession = (nextSession: Session) => {
+    setSession(nextSession);
     setPendingVerification(null);
-    setStage("onboarding");
   };
 
-  /** 登録が終わっている人。ホームから始める */
-  const resumeSession = (nextAccount: Account, nextOwner: Owner) => {
-    setAccount(nextAccount);
-    setOwner(nextOwner);
-    setHasAnsweredNotifications(true);
-    setPendingVerification(null);
-    setStage("ready");
+  const updateSession = (values: Partial<Session>) => {
+    setSession((current) => {
+      return current && { ...current, ...values };
+    });
+  };
+
+  const saveOwner = (targetUserId: string | null, values: Partial<Owner>) => {
+    setSession((current) => {
+      return current?.account.userId === targetUserId
+        ? { ...current, owner: { ...emptyOwner, ...current.owner, ...values } }
+        : current;
+    });
+  };
+
+  const updateAccount = (account: Account) => {
+    updateSession({ account });
+  };
+
+  const finishConsent = () => {
+    updateSession({ hasConsent: true });
   };
 
   const finishOnboarding = () => {
-    setHasAnsweredNotifications(true);
-    setStage("ready");
+    updateSession({ hasAnsweredNotifications: true, isOnboarding: false });
+
+    if (userId !== null) {
+      void storeNotificationsAnswer(userId);
+    }
+  };
+
+  const restartOnboarding = () => {
+    updateSession({ isOnboarding: true });
   };
 
   const signOut = () => {
-    setStage("signedOut");
-    setAccount(null);
-    setOwner(null);
-    setHasAnsweredNotifications(false);
+    setSession(null);
+    setHasAgreed(false);
     setPendingVerification(null);
+    void removeStoredOwner();
   };
 
   return (
     <SessionContext
       value={{
-        stage,
-        setStage,
-        account,
+        stage: getStage(session),
+        account: session?.account ?? null,
         owner,
-        saveOwner: setOwner,
-        hasAnsweredNotifications,
-        finishOnboarding,
+        hasAnsweredNotifications: session?.hasAnsweredNotifications ?? false,
+        hasAgreed,
+        setHasAgreed,
         pendingVerification,
         startVerification: setPendingVerification,
-        startOnboarding,
-        resumeSession,
-        updateAccount: setAccount,
+        openSession,
+        saveOwner,
+        updateAccount,
+        finishConsent,
+        finishOnboarding,
+        restartOnboarding,
         signOut,
       }}
     >
