@@ -232,7 +232,7 @@
     "nextDueDateOptional": "Next due date (optional)",
     "dueWithReminder": "{{date}} · Reminder {{reminder}}",
     "remindBefore": "Remind me before it’s due",
-    "oneWeekBefore9am": "1 week before, 9:00 AM",
+    "oneWeekBeforeAt": "1 week before, {{time}}",
     "oneWeekBefore": "1 week before",
     "notesPlaceholder": "Side effects or anything you noticed",
     "certificate": "Certificate",
@@ -297,7 +297,7 @@
     "nextDueDate": "Next due date",
     "autoCalculated": "{{date}} (auto-calculated)",
     "remindOnDueDate": "Remind me on the due date",
-    "onTheDay9am": "On the day, 9:00 AM",
+    "onTheDayAt": "On the day, {{time}}",
     "when": "When to give",
     "morning": "Morning",
     "noon": "Noon",
@@ -451,7 +451,7 @@
       "nextVisit": "Next vet visit",
       "nextVisitOptional": "Next vet visit (optional)",
       "remindNextVisit": "Remind me before the visit",
-      "dayBefore9am": "Day before, 9:00 AM",
+      "dayBeforeAt": "Day before, {{time}}",
       "edit": "Edit vet visit"
     },
     "editTitle": "Edit vet note",
@@ -467,6 +467,7 @@
   "settings": {
     "title": "Settings",
     "signedInWith": "Signed in with {{provider}}",
+    "signedInWithEmail": "Signed in with email",
     "ownerName": "{{name}}",
     "pets": "Pets",
     "managePets": "Manage pets",
@@ -511,6 +512,7 @@
     "data": "Data",
     "autoBackup": "Automatic backup",
     "lastBackup": "Last backed up {{datetime}}",
+    "lastBackupToday": "Last backed up today at {{time}}",
     "backupNote": "Your records are saved to GabuPet’s servers automatically. If you change phones, just sign in to pick up where you left off.",
     "deleteAccount": "Delete account"
   },

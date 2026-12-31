@@ -12,6 +12,7 @@ import { VaccinePetBar } from "@/components/vaccines/vaccine-pet-bar";
 import { VaccineTypeFields } from "@/components/vaccines/vaccine-type-fields";
 import { useHasFormErrors } from "@/hooks/use-has-form-errors";
 import { useToday } from "@/hooks/use-today";
+import { useReminderTimeText } from "@/notifications/use-reminder-time-text";
 import { useSelectedPet } from "@/pets/pet-provider";
 import { type CertificateReading } from "@/records/vaccines/read-certificate";
 import {
@@ -40,6 +41,7 @@ type VaccineFormProps = {
 /** ワクチンの記録（12）・読み取り結果の確認（12c）・編集（13） */
 export const VaccineForm = (props: VaccineFormProps) => {
   const { t } = useTranslation();
+  const reminderTime = useReminderTimeText();
   const today = useToday();
   const pet = useSelectedPet();
   const form = useForm({
@@ -125,7 +127,7 @@ export const VaccineForm = (props: VaccineFormProps) => {
       {isScan && clinicField}
       <FormToggleRow
         control={control}
-        description={t("vaccine.oneWeekBefore9am")}
+        description={t("vaccine.oneWeekBeforeAt", { time: reminderTime })}
         name="isReminderEnabled"
         title={t("vaccine.remindBefore")}
       />

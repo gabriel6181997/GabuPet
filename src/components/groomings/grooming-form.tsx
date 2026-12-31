@@ -9,6 +9,7 @@ import { FormToggleRow } from "@/components/form/form-toggle-row";
 import { RecordFormScreen } from "@/components/records/record-form-screen";
 import { useHasFormErrors } from "@/hooks/use-has-form-errors";
 import { useToday } from "@/hooks/use-today";
+import { useReminderTimeText } from "@/notifications/use-reminder-time-text";
 import {
   createGroomingFormSchema,
   type GroomingFormInput,
@@ -31,6 +32,7 @@ type GroomingFormProps = {
 /** お手入れの記録と編集（35） */
 export const GroomingForm = (props: GroomingFormProps) => {
   const { t } = useTranslation();
+  const reminderTime = useReminderTimeText();
   const today = useToday();
   const { getGroomingLabel } = useRecordLabels();
   const { groomings } = usePetRecords();
@@ -76,7 +78,7 @@ export const GroomingForm = (props: GroomingFormProps) => {
       />
       <FormToggleRow
         control={form.control}
-        description={t("medicine.onTheDay9am")}
+        description={t("medicine.onTheDayAt", { time: reminderTime })}
         name="isReminderEnabled"
         title={t("grooming.remindOnDueDate")}
       />

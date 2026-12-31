@@ -13,6 +13,7 @@ import { ReadOnlyField } from "@/components/ui/read-only-field";
 import { useHasFormErrors } from "@/hooks/use-has-form-errors";
 import { useToday } from "@/hooks/use-today";
 import { useFormatters } from "@/i18n/use-formatters";
+import { useReminderTimeText } from "@/notifications/use-reminder-time-text";
 import {
   type PreventiveFormInput,
   preventiveFormSchema,
@@ -41,6 +42,7 @@ const intervals = ["1", "3", "12"] as const;
 /** 予防薬の追加と編集（16） */
 export const PreventiveForm = (props: PreventiveFormProps) => {
   const { t } = useTranslation();
+  const reminderTime = useReminderTimeText();
   const today = useToday();
   const { formatDate } = useFormatters();
   const { getCategoryLabel, getIntervalOptionLabel } = useMedicineLabels();
@@ -110,7 +112,7 @@ export const PreventiveForm = (props: PreventiveFormProps) => {
       )}
       <FormToggleRow
         control={control}
-        description={t("medicine.onTheDay9am")}
+        description={t("medicine.onTheDayAt", { time: reminderTime })}
         name="isReminderEnabled"
         title={t("medicine.remindOnDueDate")}
       />

@@ -11,6 +11,7 @@ import { NoteLabel } from "@/components/vet-notes/note-label";
 import { VisitTestFields } from "@/components/vet-notes/visit-test-fields";
 import { useHasFormErrors } from "@/hooks/use-has-form-errors";
 import { useToday } from "@/hooks/use-today";
+import { useReminderTimeText } from "@/notifications/use-reminder-time-text";
 import { type VetNote } from "@/records/models";
 import { type VisitFormInput, visitFormSchema, type VisitFormValues } from "@/records/vet-notes/visit-form-schema";
 import { addDays } from "@/utils/date";
@@ -26,6 +27,7 @@ type VisitFormProps = {
 /** 通院メモの記録と編集（22c） */
 export const VisitForm = (props: VisitFormProps) => {
   const { t } = useTranslation();
+  const reminderTime = useReminderTimeText();
   const today = useToday();
   const form = useForm({
     resolver: zodResolver(visitFormSchema),
@@ -69,7 +71,7 @@ export const VisitForm = (props: VisitFormProps) => {
       />
       <FormToggleRow
         control={control}
-        description={t("vetNote.visit.dayBefore9am")}
+        description={t("vetNote.visit.dayBeforeAt", { time: reminderTime })}
         name="isReminderEnabled"
         title={t("vetNote.visit.remindNextVisit")}
       />

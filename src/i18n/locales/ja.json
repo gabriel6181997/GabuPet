@@ -225,7 +225,7 @@
     "nextDueDateOptional": "次回の予定日（任意）",
     "dueWithReminder": "{{date}}・{{reminder}}にお知らせ",
     "remindBefore": "次回の前にお知らせ",
-    "oneWeekBefore9am": "1週間前の朝9時",
+    "oneWeekBeforeAt": "1週間前の{{time}}",
     "oneWeekBefore": "1週間前",
     "notesPlaceholder": "副反応や気づいたこと",
     "certificate": "証明書",
@@ -288,7 +288,7 @@
     "nextDueDate": "次の予定日",
     "autoCalculated": "{{date}}（自動で計算）",
     "remindOnDueDate": "予定日にお知らせ",
-    "onTheDay9am": "当日の朝9時",
+    "onTheDayAt": "当日の{{time}}",
     "when": "あげるタイミング",
     "morning": "朝",
     "noon": "昼",
@@ -440,7 +440,7 @@
       "nextVisit": "次回の通院予定日",
       "nextVisitOptional": "次回の通院予定日（任意）",
       "remindNextVisit": "次回の通院予定日にお知らせ",
-      "dayBefore9am": "前日の朝9時",
+      "dayBeforeAt": "前日の{{time}}",
       "edit": "通院メモを編集"
     },
     "editTitle": "カルテを編集",
@@ -456,6 +456,7 @@
   "settings": {
     "title": "設定",
     "signedInWith": "{{provider}}でログイン中",
+    "signedInWithEmail": "メールアドレスでログイン中",
     "ownerName": "{{name}} さん",
     "pets": "ペット",
     "managePets": "ペットの管理",
@@ -500,6 +501,7 @@
     "data": "データ",
     "autoBackup": "データの自動保存",
     "lastBackup": "最終保存 {{datetime}}",
+    "lastBackupToday": "最終保存 今日 {{time}}",
     "backupNote": "記録はGabuPetのサーバーに自動で保存されます。機種変更をしても、ログインすれば引き継げます。",
     "deleteAccount": "退会する"
   },
