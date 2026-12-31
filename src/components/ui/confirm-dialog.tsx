@@ -10,6 +10,8 @@ type ConfirmDialogProps = {
   title: string;
   body?: string;
   confirmLabel: string;
+  /** 渡さないときは「キャンセル」 */
+  cancelLabel?: string;
   onConfirm: () => void;
   onCancel: () => void;
   /** danger は削除・退会など。アイコンの背景とボタンが赤になる */
@@ -74,7 +76,7 @@ export const ConfirmDialog = (props: ConfirmDialogProps) => {
             <Button
               className="flex-1"
               isDisabled={props.isLoading}
-              label={t("common.cancel")}
+              label={props.cancelLabel ?? t("common.cancel")}
               size="medium"
               variant="secondary"
               onPress={handleCancel}

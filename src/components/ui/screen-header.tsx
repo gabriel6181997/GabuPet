@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
 import { Icon } from "@/components/ui/icon";
 import { goBack } from "@/utils/go-back";
@@ -10,6 +10,8 @@ type ScreenHeaderProps = {
   /** 右上の文字のボタン（「＋追加」「編集」など） */
   actionLabel?: string;
   onActionPress?: () => void;
+  /** 保存中など。終わるまで、右上のボタンを押せなくする */
+  isActionLoading?: boolean;
   hasBackButton?: boolean;
   onBackPress?: () => void;
   isWhite?: boolean;
@@ -43,11 +45,18 @@ export const ScreenHeader = (props: ScreenHeaderProps) => {
       </View>
       {props.actionLabel !== undefined && (
         <Pressable
+          accessibilityLabel={props.actionLabel}
           accessibilityRole="button"
+          accessibilityState={{ busy: props.isActionLoading }}
           className="min-h-11 justify-center px-1 active:opacity-60"
+          disabled={props.isActionLoading}
           onPress={props.onActionPress}
         >
-          <Text className="font-rounded-extrabold text-[15px] text-primary">{props.actionLabel}</Text>
+          {props.isActionLoading ? (
+            <ActivityIndicator colorClassName="accent-primary" />
+          ) : (
+            <Text className="font-rounded-extrabold text-[15px] text-primary">{props.actionLabel}</Text>
+          )}
         </Pressable>
       )}
     </View>

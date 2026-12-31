@@ -1,6 +1,9 @@
 /** 保存に失敗したときの文。翻訳ファイルのキーで持つ */
 export type SaveErrorKey = "error.offline" | "error.save";
 
+/** 削除に失敗したときの文 */
+export type DeleteErrorKey = "error.offline" | "error.delete";
+
 /** Supabase への読み書きに失敗したときに投げるエラー。サーバーに届かなかったのかどうかを残す */
 export const createRequestError = (isOffline: boolean, cause: unknown) => {
   return Object.assign(new Error("Supabase への読み書きに失敗しました", { cause }), { isOffline });
@@ -14,4 +17,9 @@ export const isOfflineError = (error: unknown) => {
 /** 保存に失敗したときに、画面に出す文を選ぶ */
 export const getSaveErrorKey = (error: unknown): SaveErrorKey => {
   return isOfflineError(error) ? "error.offline" : "error.save";
+};
+
+/** 削除に失敗したときに、画面に出す文を選ぶ */
+export const getDeleteErrorKey = (error: unknown): DeleteErrorKey => {
+  return isOfflineError(error) ? "error.offline" : "error.delete";
 };
