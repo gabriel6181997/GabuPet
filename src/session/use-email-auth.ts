@@ -1,4 +1,4 @@
-import { type EmailOtpType } from "@supabase/supabase-js";
+import { type EmailOtpType, isAuthRetryableFetchError, isAuthSessionMissingError } from "@supabase/supabase-js";
 import { useRef } from "react";
 
 import { supabase, verificationClient } from "@/supabase/client";
@@ -97,18 +97,23 @@ export const useEmailAuth = () => {
 
     const { error: passwordError } = await verificationClient.auth.updateUser({ password: params.password });
 
-    // 今と同じパスワードなら、保存できているのと同じ
-    if (passwordError && passwordError.code !== "same_password") {
+    // 通信できなかっただけなら、確認の済んだ状態のまま、もう一度押してもらう
+    if (passwordError && isAuthRetryableFetchError(passwordError)) {
       return getAuthErrorKey(passwordError, "error.save");
     }
 
     const { data: verified } = await verificationClient.auth.getSession();
 
-    if (!verified.session) {
-      // 時間がたって切れたとき。コードの確認からやり直す
+    // 時間がたつなどして、確認の済んだ状態が使えなくなったとき。使ったコードはもう使えないので、新しいコードからやり直す
+    if (!verified.session || (passwordError && isAuthSessionMissingError(passwordError))) {
       hasVerifiedCode.current = false;
 
-      return "error.signIn";
+      return "error.code";
+    }
+
+    // 今と同じパスワードなら、保存できているのと同じ
+    if (passwordError && passwordError.code !== "same_password") {
+      return getAuthErrorKey(passwordError, "error.save");
     }
 
     const { data, error } = await supabase.auth.setSession(verified.session);
