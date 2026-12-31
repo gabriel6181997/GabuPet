@@ -1,22 +1,44 @@
-import { router } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
+import { useTranslation } from "react-i18next";
 
-import { PlaceholderScreen } from "@/components/ui/placeholder-screen";
+import { NotFound } from "@/components/ui/not-found";
+import { ConditionForm } from "@/components/vet-notes/condition-form";
+import { useRecords } from "@/records/records-provider";
+import { useRecordEditor } from "@/records/use-record-editor";
+import { type ConditionFormValues, toConditionForm } from "@/records/vet-notes/condition-form-schema";
+import { useVetNote } from "@/records/vet-notes/use-vet-note";
 
-const VetNotesNoteidConditionsConditionidScreen = () => {
+const EditConditionScreen = () => {
+  const { t } = useTranslation();
+  const { noteId, conditionId } = useLocalSearchParams<{ noteId: string; conditionId: string }>();
+  const { conditions } = useRecords();
+  const { detail } = useVetNote(noteId);
+  const { record, saveRecord, deleteRecord } = useRecordEditor(conditions, conditionId, {
+    pathname: "/vet-notes/[noteId]",
+    params: { noteId },
+  });
+
+  if (!detail || record?.vetNoteId !== noteId) {
+    return <NotFound />;
+  }
+
+  const handleSave = (values: ConditionFormValues) => {
+    saveRecord({ ...record, ...values });
+  };
+
+  const handleDelete = () => {
+    deleteRecord();
+  };
+
   return (
-    <PlaceholderScreen
-      number="22b"
-      title="体調の記録を編集"
-      actions={[
-        {
-          label: "保存",
-          onPress: () => {
-            router.back();
-          },
-        },
-      ]}
+    <ConditionForm
+      defaultValues={toConditionForm(record)}
+      note={detail.note}
+      title={t("vetNote.condition.edit")}
+      onDelete={handleDelete}
+      onSave={handleSave}
     />
   );
 };
 
-export default VetNotesNoteidConditionsConditionidScreen;
+export default EditConditionScreen;

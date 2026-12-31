@@ -1,5 +1,6 @@
 import { type Control, type FieldPathByValue, type FieldValues, useController } from "react-hook-form";
 
+import { type IconName } from "@/components/ui/icon";
 import { ToggleRow } from "@/components/ui/toggle-row";
 
 type FormToggleRowProps<T extends FieldValues, V> = {
@@ -8,9 +9,10 @@ type FormToggleRowProps<T extends FieldValues, V> = {
   name: FieldPathByValue<T, boolean>;
   title: string;
   description?: string;
+  icon?: IconName;
 };
 
-/** フォームにつないだ、お知らせのオン・オフ */
+/** フォームにつないだ、オン・オフの行 */
 export const FormToggleRow = <T extends FieldValues, V>(props: FormToggleRowProps<T, V>) => {
   const { field } = useController({ control: props.control, name: props.name });
 
@@ -18,5 +20,13 @@ export const FormToggleRow = <T extends FieldValues, V>(props: FormToggleRowProp
     field.onChange(isOn);
   };
 
-  return <ToggleRow description={props.description} isOn={field.value} title={props.title} onChange={handleChange} />;
+  return (
+    <ToggleRow
+      description={props.description}
+      icon={props.icon}
+      isOn={field.value}
+      title={props.title}
+      onChange={handleChange}
+    />
+  );
 };
