@@ -8,7 +8,7 @@ AI エージェントがこのプロジェクトを理解し、直したり機�
 
 - 日本語と英語に対応する。端末の言語が日本語なら日本語、それ以外は英語にする
 - 画面の仕様とルートの決定は、Notion の「GabuPetの画面一覧と遷移（第1弾）」にある
-- **今は Supabase につなぐ前の段階。** ログイン・ペット・記録はメモリーに持つだけの仮の状態で、アプリを開き直すと消える。証明書の読み取りも見本の値を返し、お問い合わせはどこにも送らない
+- **今は Supabase につなぐ途中の段階。** 表と RLS は `supabase/` にあるが、アプリはまだつないでいない。ログイン・ペット・記録はメモリーに持つだけの仮の状態で、アプリを開き直すと消える。証明書の読み取りも見本の値を返し、お問い合わせはどこにも送らない
 
 ## 技術スタック
 
@@ -21,7 +21,7 @@ AI エージェントがこのプロジェクトを理解し、直したり機�
 | 入力フォーム     | React Hook Form・Zod                                      |                                                               |
 | 多言語対応       | i18next・react-i18next・expo-localization                 | 文言は `src/i18n/locales/`                                    |
 | グラフ           | react-native-gifted-charts                                |                                                               |
-| データとログイン | Supabase                                                  | まだつないでいない                                            |
+| データとログイン | Supabase                                                  | 表と RLS だけ作った。アプリからはまだつないでいない           |
 | 規約の本文       | microCMS                                                  | まだつないでいない。`src/sample-data/legal/` の仮の文章を出す |
 | コードの品質     | ESLint・Prettier（`printWidth: 120`）・Husky・lint-staged | コミットの前に自動で動く                                      |
 | パッケージ管理   | Yarn 1.x                                                  |                                                               |
@@ -51,6 +51,10 @@ GabuPet/
 │   ├── constants/     # フォントやシートの設定
 │   ├── sample-data/   # 仮のデータ
 │   └── utils/         # 日付・時刻・入力チェックの関数
+├── supabase/
+│   ├── migrations/    # 表・RLS・Storage を作る SQL
+│   ├── tests/         # RLS と制約のテスト（pgTAP）
+│   └── config.jsonc   # Macの中で動かす Supabase の設定
 └── eslint.config.mjs
 ```
 
@@ -62,6 +66,23 @@ GabuPet/
 - 画面の移動には Expo Router だけを使う。`Link`・`router`・`useLocalSearchParams` は `expo-router` から読み込む
 - 開ける画面は、ログインの段階（`signedOut` → `consent` → `onboarding` → `ready`）で決まる。振り分けは `src/app/_layout.tsx` の `Stack.Protected` で行う
 - 前の画面へ戻るときは `goBack`（`src/utils/go-back.ts`）を使う。通知などから直接開いて戻る先がないときも動く
+
+## データベース
+
+設計は Notion の「GabuPetのデータベース設計」にある。環境は、開発（クラウドの `gabupet-dev`）・テスト（Macの中の Docker）・本番（リリース前に作る）の3つに分ける。
+
+- 表や RLS は Supabase の画面で直接変えず、`supabase/migrations/` に SQL のファイルを足す。クラウドに入れたファイルは、あとから書き換えない
+- 新しい表には、RLS・ポリシー・`GRANT` の3つを付ける。`GRANT` がないと、アプリから読み書きできない
+- RLS の判定に使う関数は、アプリから直接呼べない `private` スキーマに置く
+- `pets` に登録するときは、`.select()` や `.upsert()` を使わない（RLS のエラーになる）。ID はアプリで作り、登録のあとに別に読む
+- 表や RLS を変えたら `supabase/tests/` にもテストを足し、下のコマンドで通す（Docker を起動しておく）
+
+```bash
+npx supabase start     # Macの中の Supabase を動かす
+npx supabase db reset  # まっさらにして、マイグレーションを流し直す
+npx supabase test db   # RLS と制約のテスト
+npx supabase stop      # 止める
+```
 
 ## 環境変数と秘密の情報
 
@@ -82,7 +103,7 @@ yarn fix         # ESLint と Prettier による自動修正
 
 - 完了の前に `yarn typecheck` と `yarn lint` を通す
 - ライブラリは `npx expo install <名前>` で入れる（Expo の SDK に合う版になる）。`yarn add` や `npm install` は使わない
-- 自動テストはまだない。計算を変えたときは値を確かめ、画面を変えたときは Web版でも動かして確かめる
+- 自動テストがあるのは、データベース（`supabase/tests/`）だけ。計算を変えたときは値を確かめ、画面を変えたときは Web版でも動かして確かめる
 
 ## Expo の API は、覚えている内容で書かない
 
