@@ -8,23 +8,23 @@ AI エージェントがこのプロジェクトを理解し、直したり機�
 
 - 日本語と英語に対応する。端末の言語が日本語なら日本語、それ以外は英語にする
 - 画面の仕様とルートの決定は、Notion の「GabuPetの画面一覧と遷移（第1弾）」にある
-- **今は Supabase につなぐ途中の段階。** 表と RLS は `supabase/` にあるが、アプリはまだつないでいない。ログイン・ペット・記録はメモリーに持つだけの仮の状態で、アプリを開き直すと消える。証明書の読み取りも見本の値を返し、お問い合わせはどこにも送らない
+- **今は Supabase につなぐ途中の段階。** つないだのは、メールアドレスでのログインだけ。LINE・Apple・Google はログインしたことにして進むだけの仮の動きで、飼い主・ペット・記録もメモリーに持つだけなので、アプリを開き直すと消える（ログインし直すと見本のデータが出る）。メールアドレスの変更・退会・証明書の読み取り・お問い合わせも仮の動き
 
 ## 技術スタック
 
 正確なバージョンは `package.json` と `yarn.lock` を見てください。
 
-| 項目             | 技術                                                      | 備考                                                          |
-| ---------------- | --------------------------------------------------------- | ------------------------------------------------------------- |
-| アプリの土台     | Expo SDK 58・React Native・Expo Router・TypeScript        | `ios/`・`android/` は自動で作られるので編集しない             |
-| スタイリング     | Uniwind（Tailwind CSS v4）                                | 色とフォントは `src/global.css` の `@theme`                   |
-| 入力フォーム     | React Hook Form・Zod                                      |                                                               |
-| 多言語対応       | i18next・react-i18next・expo-localization                 | 文言は `src/i18n/locales/`                                    |
-| グラフ           | react-native-gifted-charts                                |                                                               |
-| データとログイン | Supabase                                                  | 表と RLS だけ作った。アプリからはまだつないでいない           |
-| 規約の本文       | microCMS                                                  | まだつないでいない。`src/sample-data/legal/` の仮の文章を出す |
-| コードの品質     | ESLint・Prettier（`printWidth: 120`）・Husky・lint-staged | コミットの前に自動で動く                                      |
-| パッケージ管理   | Yarn 1.x                                                  |                                                               |
+| 項目             | 技術                                                      | 備考                                                                              |
+| ---------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| アプリの土台     | Expo SDK 58・React Native・Expo Router・TypeScript        | `ios/`・`android/` は自動で作られるので編集しない                                 |
+| スタイリング     | Uniwind（Tailwind CSS v4）                                | 色とフォントは `src/global.css` の `@theme`                                       |
+| 入力フォーム     | React Hook Form・Zod                                      |                                                                                   |
+| 多言語対応       | i18next・react-i18next・expo-localization                 | 文言は `src/i18n/locales/`                                                        |
+| グラフ           | react-native-gifted-charts                                |                                                                                   |
+| データとログイン | Supabase                                                  | 表と RLS、メールアドレスでのログインまで。クライアントは `src/supabase/client.ts` |
+| 規約の本文       | microCMS                                                  | まだつないでいない。`src/sample-data/legal/` の仮の文章を出す                     |
+| コードの品質     | ESLint・Prettier（`printWidth: 120`）・Husky・lint-staged | コミットの前に自動で動く                                                          |
+| パッケージ管理   | Yarn 1.x                                                  |                                                                                   |
 
 ## ディレクトリ構造
 
@@ -41,7 +41,8 @@ GabuPet/
 │   │   ├── form/         # ui の入力欄を React Hook Form につないだもの
 │   │   └── pets/ など    # その機能だけで使う部品
 │   ├── hooks/         # どの機能でも使うフック
-│   ├── session/       # ログインの段階と飼い主
+│   ├── supabase/      # Supabase につなぐクライアント
+│   ├── session/       # ログインの処理・段階と飼い主
 │   ├── pets/          # ペットのデータ・型・入力チェック
 │   ├── records/       # 記録のデータ・型・計算・入力チェック
 │   ├── notifications/ # 通知の許可と設定
@@ -54,6 +55,7 @@ GabuPet/
 ├── supabase/
 │   ├── migrations/    # 表・RLS・Storage を作る SQL
 │   ├── tests/         # RLS と制約のテスト（pgTAP）
+│   ├── templates/     # 認証メールの文面
 │   └── config.jsonc   # Macの中で動かす Supabase の設定
 └── eslint.config.mjs
 ```
@@ -65,6 +67,8 @@ GabuPet/
 
 - 画面の移動には Expo Router だけを使う。`Link`・`router`・`useLocalSearchParams` は `expo-router` から読み込む
 - 開ける画面は、ログインの段階（`signedOut` → `consent` → `onboarding` → `ready`）で決まる。振り分けは `src/app/_layout.tsx` の `Stack.Protected` で行う
+- ログインしたままかどうかは、アプリを開いたときに `useRestoreSession` が端末から読む。`supabase.auth.getSession()` は使わない（期限が切れていると通信を待ち、電波がないとログインなしになる）
+- 確認コードは `verificationClient` で確かめ、パスワードを保存してから `supabase` に移す。先に `supabase` で確かめると、パスワードを決める前にログイン済みになる
 - 前の画面へ戻るときは `goBack`（`src/utils/go-back.ts`）を使う。通知などから直接開いて戻る先がないときも動く
 
 ## データベース
@@ -85,6 +89,16 @@ npx supabase db reset  # まっさらにして、マイグレーションを流�
 npx supabase test db   # RLS と制約のテスト
 npx supabase stop      # 止める
 ```
+
+### Macの中の Supabase でログインを試す
+
+`gabupet-dev` は、Resend をつなぐまで6桁のコードを送れない（無料プランではメールの文面を変えられない）。それまでは Macの中の Supabase で試す。
+
+1. `npx supabase start` で動かし、`npx supabase status` で `PUBLISHABLE_KEY` を見る
+2. `.env.local` を作り、`EXPO_PUBLIC_SUPABASE_URL=http://<MacのIPアドレス>:54321` と `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` を書く。`.env` より優先される。実機からは `localhost` ではつながらない
+3. 開発サーバーを起動し直す。メールは外に送られず、`http://localhost:54324` で読める
+
+`.env.local` を消すと `gabupet-dev` につながる。ログインの設定（`config.jsonc` の `auth` とメールの文面）はクラウドには反映されないので、`gabupet-dev` と本番では別に設定する。
 
 ## 環境変数と秘密の情報
 
