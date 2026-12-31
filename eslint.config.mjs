@@ -137,6 +137,24 @@ export default defineConfig([
     rules: { "import/no-default-export": "off" },
   },
 
+  // データベースの項目名は、単語を _ でつなぐ。Supabase とやり取りするファイル（〜-api.ts）の中だけで使う
+  {
+    files: ["src/**/*-api.ts"],
+    rules: {
+      "@typescript-eslint/naming-convention": [
+        "error",
+        { selector: ["typeAlias", "typeParameter"], format: ["PascalCase"] },
+        { selector: ["property", "parameterProperty", "method"], format: ["camelCase", "snake_case"] },
+        {
+          selector: "variable",
+          types: ["boolean"],
+          format: ["PascalCase"],
+          prefix: ["is", "has", "should"],
+        },
+      ],
+    },
+  },
+
   // metro.config.js は CommonJS で書くため require を許可する
   {
     files: ["*.config.js"],
