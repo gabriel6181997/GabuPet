@@ -2,12 +2,15 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { type User } from "@supabase/supabase-js";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
+import { type Pet } from "@/pets/pet";
+import { usePets } from "@/pets/pet-provider";
+import { fetchPets } from "@/pets/pets-api";
 import { authStorageKey, supabase } from "@/supabase/client";
 import { isOfflineError } from "@/supabase/request-error";
 
-import { fetchSession, loadStoredSession } from "./load-session";
+import { fetchSession, loadStoredSession, type SessionData } from "./load-session";
 import { fetchOwner } from "./profile-api";
-import { type Owner, type Session, useSession } from "./session-provider";
+import { type Owner, useSession } from "./session-provider";
 import { useSignIn } from "./use-sign-in";
 import { useClearSession } from "./use-sign-out";
 
@@ -37,7 +40,8 @@ const loadStoredUser = async (): Promise<User | null> => {
  * 電波がなくてもすぐ開けるように、保存した状態を先に使う。使えなくなっていたら、あとから SIGNED_OUT が届く
  */
 export const useRestoreSession = () => {
-  const { account, owner, saveOwner } = useSession();
+  const { account, owner, saveOwner, restartOnboarding } = useSession();
+  const { pets, openPets } = usePets();
   const { start } = useSignIn();
   const clearSession = useClearSession();
   const [status, setStatus] = useState<RestoreStatus>("reading");
@@ -50,8 +54,8 @@ export const useRestoreSession = () => {
     setStatus("done");
   });
 
-  const handleLoaded = useEffectEvent((session: Session) => {
-    start(session);
+  const handleLoaded = useEffectEvent((data: SessionData) => {
+    start(data);
     setStatus("done");
   });
 
@@ -59,6 +63,20 @@ export const useRestoreSession = () => {
   const handleOwnerFetched = useEffectEvent((userId: string, stored: Owner | null, fetched: Owner) => {
     if (account?.userId === userId && owner === stored) {
       saveOwner(userId, fetched);
+    }
+  });
+
+  /** ほかの端末で変えたペットを反映する。読んでいる間にここで変えていたら、そちらを残す */
+  const handlePetsFetched = useEffectEvent((userId: string, stored: readonly Pet[], fetched: readonly Pet[]) => {
+    if (account?.userId !== userId || pets !== stored) {
+      return;
+    }
+
+    openPets(userId, fetched);
+
+    // ほかの端末で、最後のペットを削除していたとき
+    if (fetched.length === 0) {
+      restartOnboarding();
     }
   });
 
@@ -105,12 +123,25 @@ export const useRestoreSession = () => {
         handleLoaded(stored);
 
         // 読めなくても、端末の写しで使える
-        const fetched = await fetchOwner(user.id, stored.owner).catch(() => {
-          return null;
-        });
+        const [fetchedOwner, fetchedPets] = await Promise.all([
+          fetchOwner(user.id, stored.session.owner).catch(() => {
+            return null;
+          }),
+          fetchPets(stored.pets).catch(() => {
+            return null;
+          }),
+        ]);
 
-        if (fetched && !isCanceled()) {
-          handleOwnerFetched(user.id, stored.owner, fetched);
+        if (isCanceled()) {
+          return;
+        }
+
+        if (fetchedOwner) {
+          handleOwnerFetched(user.id, stored.session.owner, fetchedOwner);
+        }
+
+        if (fetchedPets) {
+          handlePetsFetched(user.id, stored.pets, fetchedPets);
         }
 
         return;
@@ -119,10 +150,10 @@ export const useRestoreSession = () => {
       setStatus("loading");
 
       try {
-        const session = await fetchSession(user);
+        const data = await fetchSession(user);
 
         if (!isCanceled()) {
-          handleLoaded(session);
+          handleLoaded(data);
         }
       } catch (error) {
         console.warn("ログインした人のデータを読み込めませんでした", error);

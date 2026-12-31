@@ -13,6 +13,7 @@ import { ScreenHeader } from "@/components/ui/screen-header";
 import { type Pet } from "@/pets/pet";
 import { usePets } from "@/pets/pet-provider";
 import { useDeletePet } from "@/pets/use-delete-pet";
+import { type DeleteErrorKey } from "@/supabase/request-error";
 
 const PetProfileScreen = () => {
   const { t } = useTranslation();
@@ -20,6 +21,8 @@ const PetProfileScreen = () => {
   const { pets } = usePets();
   const deletePet = useDeletePet();
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteErrorKey, setDeleteErrorKey] = useState<DeleteErrorKey | null>(null);
   // 削除してからホームへ移り終わるまでの間も、同じ内容を出しておく
   const [deletedPet, setDeletedPet] = useState<Pet | null>(null);
   const pet =
@@ -41,12 +44,24 @@ const PetProfileScreen = () => {
 
   const handleDeleteCancel = () => {
     setIsDeleteDialogOpen(false);
+    setDeleteErrorKey(null);
   };
 
-  const handleDeleteConfirm = () => {
+  // ダイアログは、画面が移るのと同時に消す
+  const handleDeleted = () => {
     setIsDeleteDialogOpen(false);
     setDeletedPet(pet);
-    deletePet(pet.id);
+  };
+
+  const handleDeleteConfirm = async () => {
+    setIsDeleting(true);
+    setDeleteErrorKey(null);
+
+    const errorKey = await deletePet(pet.id, handleDeleted);
+
+    setIsDeleting(false);
+
+    setDeleteErrorKey(errorKey);
   };
 
   return (
@@ -70,6 +85,8 @@ const PetProfileScreen = () => {
       <ConfirmDialog
         body={t("dialog.deletePetBody", { name: pet.name })}
         confirmLabel={t("common.delete")}
+        error={deleteErrorKey ? t(deleteErrorKey) : undefined}
+        isLoading={isDeleting}
         isVisible={isDeleteDialogOpen}
         title={t("dialog.deletePetTitle", { name: pet.name })}
         tone="danger"

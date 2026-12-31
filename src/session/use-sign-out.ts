@@ -1,7 +1,7 @@
 import { useNotificationSettings } from "@/notifications/notification-settings-provider";
 import { usePets } from "@/pets/pet-provider";
+import { emptyRecords } from "@/records/empty-records";
 import { useRecords } from "@/records/records-provider";
-import { emptyRecords } from "@/sample-data/records";
 import { supabase } from "@/supabase/client";
 
 import { useSession } from "./session-provider";
@@ -9,13 +9,13 @@ import { useSession } from "./session-provider";
 /** ログイン画面へ戻り、読み込んだデータも消す。次にログインした人に見えないようにするため */
 export const useClearSession = () => {
   const { signOut } = useSession();
-  const { setPets } = usePets();
+  const { clearPets } = usePets();
   const { setRecords } = useRecords();
   const { resetSettings } = useNotificationSettings();
 
   return () => {
     signOut();
-    setPets([]);
+    clearPets();
     setRecords(emptyRecords);
     resetSettings();
   };

@@ -21,4 +21,6 @@ export type Pet = {
   /** 15桁の数字 */
   microchipNumber: string | null;
   photo: ImageSourcePropType | null;
+  /** サーバーの行を最後に変えた日時。手元の写真が古いかもしれないときは null */
+  updatedAt: string | null;
 };
