@@ -30,6 +30,12 @@ export type Owner = {
   photo: ImageSourcePropType | null;
 };
 
+export type PendingVerification = {
+  email: string;
+  /** 新規登録で決めたパスワード。コードを確かめたあとに保存する。ほかのときは null */
+  password: string | null;
+};
+
 type SessionContextValue = {
   stage: SessionStage;
   setStage: (stage: SessionStage) => void;
@@ -39,9 +45,9 @@ type SessionContextValue = {
   /** 通知の画面で「許可する」か「あとで」を押したか */
   hasAnsweredNotifications: boolean;
   finishOnboarding: () => void;
-  /** 確認コードを送ったメールアドレス */
-  pendingEmail: string | null;
-  setPendingEmail: (email: string) => void;
+  /** 確認コードを送った相手。コードの画面で使う */
+  pendingVerification: PendingVerification | null;
+  startVerification: (verification: PendingVerification) => void;
   startOnboarding: (account: Account) => void;
   resumeSession: (account: Account, owner: Owner) => void;
   updateAccount: (account: Account) => void;
@@ -50,20 +56,23 @@ type SessionContextValue = {
 
 const SessionContext = createContext<SessionContextValue | null>(null);
 
-// Supabase につなぐまでの仮の状態。アプリを開き直すとログイン前に戻る
+/**
+ * ログインの段階と飼い主を持つ。ログインしているかどうかは、アプリを開いたときに useRestoreSession が端末から読む。
+ * 飼い主の名前と画像は Supabase につなぐまでの仮の状態で、アプリを開き直すと消える
+ */
 export const SessionProvider = (props: PropsWithChildren) => {
   const [stage, setStage] = useState<SessionStage>("signedOut");
   const [account, setAccount] = useState<Account | null>(null);
   const [owner, setOwner] = useState<Owner | null>(null);
   const [hasAnsweredNotifications, setHasAnsweredNotifications] = useState(false);
-  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
+  const [pendingVerification, setPendingVerification] = useState<PendingVerification | null>(null);
 
   /** はじめての人。名前の画面から始める */
   const startOnboarding = (nextAccount: Account) => {
     setAccount(nextAccount);
     setOwner(null);
     setHasAnsweredNotifications(false);
-    setPendingEmail(null);
+    setPendingVerification(null);
     setStage("onboarding");
   };
 
@@ -72,7 +81,7 @@ export const SessionProvider = (props: PropsWithChildren) => {
     setAccount(nextAccount);
     setOwner(nextOwner);
     setHasAnsweredNotifications(true);
-    setPendingEmail(null);
+    setPendingVerification(null);
     setStage("ready");
   };
 
@@ -86,7 +95,7 @@ export const SessionProvider = (props: PropsWithChildren) => {
     setAccount(null);
     setOwner(null);
     setHasAnsweredNotifications(false);
-    setPendingEmail(null);
+    setPendingVerification(null);
   };
 
   return (
@@ -99,8 +108,8 @@ export const SessionProvider = (props: PropsWithChildren) => {
         saveOwner: setOwner,
         hasAnsweredNotifications,
         finishOnboarding,
-        pendingEmail,
-        setPendingEmail,
+        pendingVerification,
+        startVerification: setPendingVerification,
         startOnboarding,
         resumeSession,
         updateAccount: setAccount,

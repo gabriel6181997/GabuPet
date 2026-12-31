@@ -15,6 +15,7 @@ import { BreedPickerProvider } from "@/pets/breed-picker-provider";
 import { PetProvider } from "@/pets/pet-provider";
 import { RecordsProvider } from "@/records/records-provider";
 import { SessionProvider, type SessionStage, useSession } from "@/session/session-provider";
+import { useRestoreSession } from "@/session/use-restore-session";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -35,8 +36,20 @@ const entryRoutes = {
 // 今の段階で開けない画面だったときは、redirectTo でその段階の最初のルートへ移す
 const RootNavigator = () => {
   const { stage } = useSession();
+  const isRestored = useRestoreSession();
   const entryRoute = entryRoutes[stage];
   const screenOptions = useStackScreenOptions();
+
+  useEffect(() => {
+    if (isRestored) {
+      SplashScreen.hideAsync();
+    }
+  }, [isRestored]);
+
+  // ログインしている人に、ログイン画面が一瞬見えないようにする
+  if (!isRestored) {
+    return null;
+  }
 
   return (
     <Stack screenOptions={screenOptions}>
@@ -66,12 +79,6 @@ const RootContent = () => {
   const [hasLoadedFonts, fontError] = useFonts(fonts);
   // 読み込みに失敗したときは、端末のフォントで表示する
   const isReady = hasLoadedFonts || fontError !== null;
-
-  useEffect(() => {
-    if (isReady) {
-      SplashScreen.hideAsync();
-    }
-  }, [isReady]);
 
   if (!isReady) {
     return null;

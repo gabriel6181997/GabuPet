@@ -4,26 +4,32 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import { EmailField } from "@/components/auth/email-field";
+import { FormError } from "@/components/form/form-error";
 import { Button } from "@/components/ui/button";
 import { Paragraph } from "@/components/ui/paragraph";
 import { Screen } from "@/components/ui/screen";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { resetPasswordSchema } from "@/session/auth-schemas";
-import { useSession } from "@/session/session-provider";
+import { useEmailAuth } from "@/session/use-email-auth";
 
 const ResetPasswordScreen = () => {
   const { t } = useTranslation();
-  const { setPendingEmail } = useSession();
-  const { control, handleSubmit } = useForm({
+  const { sendResetCode } = useEmailAuth();
+  const { control, handleSubmit, setError, formState } = useForm({
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: { email: "" },
     mode: "onTouched",
   });
 
   const handleSubmitPress = () => {
-    void handleSubmit((values) => {
-      setPendingEmail(values.email);
-      router.push("/new-password");
+    void handleSubmit(async (values) => {
+      const errorKey = await sendResetCode(values.email);
+
+      if (errorKey) {
+        setError("root", { message: errorKey });
+      } else {
+        router.push("/new-password");
+      }
     })();
   };
 
@@ -31,7 +37,8 @@ const ResetPasswordScreen = () => {
     <Screen header={<ScreenHeader title={t("auth.reset.title")} />}>
       <Paragraph text={t("auth.reset.lead")} />
       <EmailField control={control} name="email" />
-      <Button label={t("auth.reset.sendCode")} onPress={handleSubmitPress} />
+      <FormError control={control} />
+      <Button isLoading={formState.isSubmitting} label={t("auth.reset.sendCode")} onPress={handleSubmitPress} />
     </Screen>
   );
 };

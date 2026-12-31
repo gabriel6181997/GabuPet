@@ -5,37 +5,49 @@ import { useTranslation } from "react-i18next";
 
 import { CodeField } from "@/components/auth/code-field";
 import { PasswordField } from "@/components/auth/password-field";
+import { FormError } from "@/components/form/form-error";
 import { Button } from "@/components/ui/button";
 import { Paragraph } from "@/components/ui/paragraph";
 import { Screen } from "@/components/ui/screen";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { newPasswordSchema } from "@/session/auth-schemas";
 import { useSession } from "@/session/session-provider";
-import { useSignIn } from "@/session/use-sign-in";
+import { useEmailAuth } from "@/session/use-email-auth";
 
 const NewPasswordScreen = () => {
   const { t } = useTranslation();
-  const { pendingEmail } = useSession();
-  const { signIn } = useSignIn();
-  const { control, handleSubmit } = useForm({
+  const { pendingVerification } = useSession();
+  const { confirmCode } = useEmailAuth();
+  const { control, handleSubmit, setError, formState } = useForm({
     resolver: zodResolver(newPasswordSchema),
     defaultValues: { code: "", password: "" },
     mode: "onTouched",
   });
 
-  if (pendingEmail === null) {
+  if (pendingVerification === null) {
     return <Redirect href="/reset-password" />;
   }
 
+  const { email } = pendingVerification;
+
   const handleSubmitPress = () => {
-    void handleSubmit(() => {
-      signIn(pendingEmail);
+    // キーボードの「完了」からも送れるので、送信中に押されたときは何もしない
+    if (formState.isSubmitting) {
+      return;
+    }
+
+    void handleSubmit(async (values) => {
+      const errorKey = await confirmCode({ type: "recovery", email, ...values });
+
+      if (errorKey) {
+        setError(errorKey === "error.code" ? "code" : "root", { message: errorKey });
+      }
     })();
   };
 
   return (
     <Screen header={<ScreenHeader title={t("auth.reset.newTitle")} />}>
-      <Paragraph text={t("auth.verify.lead", { email: pendingEmail })} />
+      <Paragraph text={t("auth.verify.lead", { email })} />
       <CodeField control={control} name="code" />
       <PasswordField
         control={control}
@@ -44,7 +56,8 @@ const NewPasswordScreen = () => {
         name="password"
         onSubmit={handleSubmitPress}
       />
-      <Button label={t("auth.reset.submit")} onPress={handleSubmitPress} />
+      <FormError control={control} />
+      <Button isLoading={formState.isSubmitting} label={t("auth.reset.submit")} onPress={handleSubmitPress} />
     </Screen>
   );
 };

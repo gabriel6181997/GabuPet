@@ -855,6 +855,7 @@
     "photoPermission": "Allow camera and photo access in your phone’s settings",
     "invalidCredentials": "Incorrect email or password",
     "signIn": "Couldn’t sign in. Please try again.",
+    "sendCode": "Couldn’t send the code. Please try again.",
     "code": "That code is wrong or expired",
     "tooMany": "Please wait a moment and try again",
     "scan": "Couldn’t read it. Retake the photo or enter it manually.",
