@@ -131,16 +131,6 @@ export const savePetPhoto = async (petId: string, photo: ImageSourcePropType): P
   return { photo: savedPhoto, updatedAt };
 };
 
-const fetchUpdatedAt = async (petId: string) => {
-  const { data, error, status } = await supabase.from("pets").select("updated_at").eq("id", petId).single<UpdatedRow>();
-
-  if (error) {
-    throw createRequestError(status === 0, error);
-  }
-
-  return data.updated_at;
-};
-
 /** 写真のほかを登録する。写真の置き場所はペットのメンバーしか使えないので、写真は登録のあとに保存する */
 export const createPet = async (pet: Pet): Promise<Pet> => {
   // 登録した行を .select() で返してもらうと、まだ持ち主になっていないので、RLS のエラーになる
@@ -151,9 +141,13 @@ export const createPet = async (pet: Pet): Promise<Pet> => {
   }
 
   // もうあるのは、前に押したときに登録はできて、返事だけが届かなかったとき。同じペットを2匹にせず、今の入力に合わせる
-  const updatedAt = error ? await updateRow(pet.id, toValues(pet)) : await fetchUpdatedAt(pet.id);
+  if (error) {
+    await updateRow(pet.id, toValues(pet));
+  }
 
-  return { ...pet, photo: null, updatedAt };
+  // 登録できたあとに updatedAt を読みに行くと、それだけ失敗したときに、登録できなかったことになってしまう。
+  // 空のままにし、次に開いたときに読む
+  return { ...pet, photo: null, updatedAt: null };
 };
 
 /** 編集を保存する。写真は、変えたときだけ送る */

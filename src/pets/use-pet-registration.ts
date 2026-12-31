@@ -1,6 +1,7 @@
 import { randomUUID } from "expo-crypto";
 import { useState } from "react";
 
+import { useMountedRef } from "@/hooks/use-mounted-ref";
 import { useSession } from "@/session/session-provider";
 import { getSaveErrorKey, type SaveErrorKey } from "@/supabase/request-error";
 
@@ -23,11 +24,18 @@ export const usePetRegistration = (onRegistered: () => void) => {
   const [photoFailedPet, setPhotoFailedPet] = useState<Pet | null>(null);
   const [isSavingPhoto, setIsSavingPhoto] = useState(false);
 
+  const isMountedRef = useMountedRef();
+
   // はじめての登録では、ペットができるとすぐ次の画面へ切り替わる。写真まで終わってから入れる
   const finish = (pet: Pet) => {
     setPhotoFailedPet(null);
     addPet(userId, pet);
     onRegistered();
+  };
+
+  // 写真だけは送れていることがあるので、updatedAt を空にして、次に開いたときに読み直す
+  const finishWithoutPhoto = (pet: Pet) => {
+    finish({ ...pet, photo: null, updatedAt: null });
   };
 
   const savePhoto = async (pet: Pet) => {
@@ -42,7 +50,13 @@ export const usePetRegistration = (onRegistered: () => void) => {
       finish({ ...pet, ...saved });
     } catch (error) {
       console.warn("ペットの写真を保存できませんでした", error);
-      setPhotoFailedPet(pet);
+
+      // 送っている間に前の画面へ戻った人には、ダイアログを出せない。登録はできているので、写真なしで入れる
+      if (isMountedRef.current) {
+        setPhotoFailedPet(pet);
+      } else {
+        finishWithoutPhoto(pet);
+      }
     }
   };
 
@@ -84,8 +98,7 @@ export const usePetRegistration = (onRegistered: () => void) => {
       return;
     }
 
-    // 写真だけは送れていることがあるので、updatedAt を空にして、次に開いたときに読み直す
-    finish({ ...photoFailedPet, photo: null, updatedAt: null });
+    finishWithoutPhoto(photoFailedPet);
   };
 
   return { register, photoFailedPet, isSavingPhoto, retryPhoto, skipPhoto };
