@@ -2,6 +2,7 @@ import { useState } from "react";
 import { TextInput, type TextInputInstance, type TextInputProps, View } from "react-native";
 
 import { FormField } from "@/components/ui/form-field";
+import { Icon, type IconName } from "@/components/ui/icon";
 
 type TextFieldProps = {
   label: string;
@@ -9,6 +10,8 @@ type TextFieldProps = {
   value: string;
   onChangeText: (value: string) => void;
   placeholder?: string;
+  /** 欄の右に出すアイコン。検索の虫めがねなど */
+  icon?: IconName;
   hint?: string;
   error?: string;
   /** お問い合わせの内容のように、何行も書く欄 */
@@ -63,7 +66,7 @@ export const TextField = (props: TextFieldProps) => {
           accessibilityHint={props.error ?? props.hint}
           accessibilityLabel={props.label}
           {...props.inputProps}
-          className={`px-4 text-foreground outline-none ${textStyles[props.variant ?? "default"]} ${props.isMultiline ? "h-42 py-3.5" : "h-12"}`}
+          className={`pl-4 text-foreground outline-none ${textStyles[props.variant ?? "default"]} ${props.icon ? "pr-10.5" : "pr-4"} ${props.isMultiline ? "h-42 py-3.5" : "h-12"}`}
           multiline={props.isMultiline}
           placeholder={props.placeholder}
           placeholderTextColorClassName="accent-foreground-muted"
@@ -73,6 +76,12 @@ export const TextField = (props: TextFieldProps) => {
           onChangeText={props.onChangeText}
           onFocus={handleFocus}
         />
+        {/* アイコンの上を押しても、入力を始められるようにする */}
+        {props.icon && (
+          <View className="pointer-events-none absolute inset-y-0 right-4 justify-center">
+            <Icon name={props.icon} size={18} colorClassName="accent-foreground-muted" />
+          </View>
+        )}
       </View>
     </FormField>
   );

@@ -34,7 +34,7 @@ const VaccinesScreen = () => {
       {getUpcomingVaccines(vaccines).map(({ record, nextDueOn }) => {
         return <NextVaccineCard key={record.id} nextDueOn={nextDueOn} record={record} />;
       })}
-      {vaccines.length === 0 && <EmptyState message={t("common.noRecords")} />}
+      {vaccines.length === 0 && <EmptyState actionLabel={t("grooming.addRecord")} onActionPress={handleAddPress} />}
       {groupVaccinesByYear(vaccines).map((group) => {
         return (
           <Fragment key={group.year}>
