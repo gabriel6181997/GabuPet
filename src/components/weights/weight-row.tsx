@@ -4,19 +4,17 @@ import { Pressable, Text, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { useFormatters } from "@/i18n/use-formatters";
 import { type WeightEntry } from "@/records/weights/weight-list";
-import { type DateString } from "@/utils/date";
 
 type WeightRowProps = {
   entry: WeightEntry;
-  today: DateString;
   isFirst: boolean;
   onPress: () => void;
 };
 
-/** 体重の一覧の1行 */
+/** 体重の一覧の1行。何年分も並ぶので、日付にはいつも年をつける */
 export const WeightRow = (props: WeightRowProps) => {
   const { t } = useTranslation();
-  const { formatRecentDate, formatNumber, formatDiff } = useFormatters();
+  const { formatDate, formatNumber, formatDiff } = useFormatters();
   const { record, diffKg } = props.entry;
 
   return (
@@ -26,9 +24,7 @@ export const WeightRow = (props: WeightRowProps) => {
       onPress={props.onPress}
     >
       <View className="flex-1 flex-row flex-wrap items-center gap-x-2 gap-y-1">
-        <Text className="font-rounded-bold text-sm text-foreground-sub">
-          {formatRecentDate(record.measuredOn, props.today)}
-        </Text>
+        <Text className="font-rounded-bold text-sm text-foreground-sub">{formatDate(record.measuredOn)}</Text>
         {record.vetNoteId !== null && (
           <View className="flex-row items-center gap-1 rounded-full bg-vet-note-soft px-2 py-0.5">
             <Icon name="stethoscope" size={12} colorClassName="accent-vet-note" />

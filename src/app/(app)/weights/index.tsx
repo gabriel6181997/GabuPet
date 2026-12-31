@@ -10,7 +10,6 @@ import { ScreenHeader } from "@/components/ui/screen-header";
 import { SectionTitle } from "@/components/ui/section-title";
 import { WeightChartCard } from "@/components/weights/weight-chart-card";
 import { WeightRow } from "@/components/weights/weight-row";
-import { useToday } from "@/hooks/use-today";
 import { useFormatters } from "@/i18n/use-formatters";
 import { usePetRecords } from "@/records/use-pet-records";
 import { getWeightEntries } from "@/records/weights/weight-list";
@@ -21,10 +20,9 @@ const handleAddPress = () => {
 
 const WeightsScreen = () => {
   const { t } = useTranslation();
-  const { formatRecentDate, formatNumber, formatDiff } = useFormatters();
+  const { formatDate, formatNumber, formatDiff } = useFormatters();
   const { weights } = usePetRecords();
   const entries = getWeightEntries(weights);
-  const today = useToday();
   const latest = entries.at(0);
   const hasVetVisitRecord = weights.some((record) => {
     return record.vetNoteId !== null;
@@ -52,10 +50,7 @@ const WeightsScreen = () => {
                 </View>
               )}
             </View>
-            <Paragraph
-              text={t("weight.loggedOn", { date: formatRecentDate(latest.record.measuredOn, today) })}
-              variant="note"
-            />
+            <Paragraph text={t("weight.loggedOn", { date: formatDate(latest.record.measuredOn) })} variant="note" />
           </View>
           <WeightChartCard records={weights} />
           <SectionTitle title={t("records.title")} />
@@ -70,15 +65,7 @@ const WeightsScreen = () => {
                 }
               };
 
-              return (
-                <WeightRow
-                  key={entry.record.id}
-                  today={today}
-                  entry={entry}
-                  isFirst={index === 0}
-                  onPress={handlePress}
-                />
-              );
+              return <WeightRow key={entry.record.id} entry={entry} isFirst={index === 0} onPress={handlePress} />;
             })}
           </Card>
           {hasVetVisitRecord && <Paragraph text={t("weight.fromVetVisitHint")} variant="note" />}
