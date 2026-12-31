@@ -1,23 +1,88 @@
-import { PlaceholderScreen } from "@/components/ui/placeholder-screen";
-import { useSession } from "@/session/session-provider";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { type ImageSourcePropType } from "react-native";
+
+import { AccountForm } from "@/components/account/account-form";
+import { OwnerPhotoField } from "@/components/account/owner-photo-field";
+import { SignInMethods } from "@/components/account/sign-in-methods";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { DeleteLink } from "@/components/ui/delete-link";
+import { GroupTitle } from "@/components/ui/group-title";
+import { Icon } from "@/components/ui/icon";
+import { MenuList } from "@/components/ui/menu-list";
+import { MenuRow } from "@/components/ui/menu-row";
+import { Paragraph } from "@/components/ui/paragraph";
+import { Screen } from "@/components/ui/screen";
+import { ScreenHeader } from "@/components/ui/screen-header";
+import { useFormatters } from "@/i18n/use-formatters";
+import { sampleLastBackupTime } from "@/sample-data/account";
+import { type SocialProvider, useSession } from "@/session/session-provider";
+import { useSignOut } from "@/session/use-sign-out";
 
 const AccountScreen = () => {
-  const { setStage } = useSession();
+  const { t } = useTranslation();
+  const { formatTime } = useFormatters();
+  const { account, owner, saveOwner, updateAccount } = useSession();
+  const signOut = useSignOut();
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+
+  // 退会してからログイン画面へ移り終わるまでの間
+  if (!account || !owner) {
+    return null;
+  }
+
+  const handlePhotoChange = (photo: ImageSourcePropType) => {
+    saveOwner({ ...owner, photo });
+  };
+
+  // Supabase につなぐまでの仮の動き。LINE などの画面は開かず、すぐに連携済みにする
+  const handleLink = (provider: SocialProvider) => {
+    updateAccount({ ...account, linkedProviders: [...account.linkedProviders, provider] });
+  };
+
+  const handleDeletePress = () => {
+    setIsDeleteDialogOpen(true);
+  };
+
+  const handleDeleteCancel = () => {
+    setIsDeleteDialogOpen(false);
+  };
+
+  const handleDeleteConfirm = () => {
+    setIsDeleteDialogOpen(false);
+    signOut();
+  };
 
   return (
-    <PlaceholderScreen
-      number="26"
-      title="アカウント"
-      actions={[
-        { label: "メールアドレスを変える", href: "/verify-email" },
-        {
-          label: "退会する",
-          onPress: () => {
-            setStage("signedOut");
-          },
-        },
-      ]}
-    />
+    <>
+      <Screen header={<ScreenHeader title={t("account.title")} />}>
+        <OwnerPhotoField photo={owner.photo} onChange={handlePhotoChange} />
+        <AccountForm account={account} owner={owner} />
+        <GroupTitle title={t("account.signInMethods")} />
+        <SignInMethods linkedProviders={account.linkedProviders} onLink={handleLink} />
+        <GroupTitle title={t("account.data")} />
+        <MenuList>
+          <MenuRow
+            description={t("account.lastBackupToday", { time: formatTime(sampleLastBackupTime) })}
+            icon="cloud"
+            title={t("account.autoBackup")}
+            tone="green"
+            trailing={<Icon name="check" size={20} colorClassName="accent-vaccine" />}
+          />
+        </MenuList>
+        <Paragraph text={t("account.backupNote")} variant="note" />
+        <DeleteLink label={t("account.deleteAccount")} onPress={handleDeletePress} />
+      </Screen>
+      <ConfirmDialog
+        body={t("dialog.deleteAccountBody")}
+        confirmLabel={t("dialog.deleteAccountConfirm")}
+        isVisible={isDeleteDialogOpen}
+        title={t("dialog.deleteAccountTitle")}
+        tone="danger"
+        onCancel={handleDeleteCancel}
+        onConfirm={handleDeleteConfirm}
+      />
+    </>
   );
 };
 

@@ -1,17 +1,23 @@
+import { Redirect } from "expo-router";
+
 import { VerifyEmailForm } from "@/components/auth/verify-email-form";
-import { sampleEmail } from "@/sample-data/account";
 import { useSession } from "@/session/session-provider";
 import { goBack } from "@/utils/go-back";
 
+/** メールアドレスを変えるときの確認（02d） */
 const VerifyEmailScreen = () => {
-  const { pendingEmail } = useSession();
+  const { account, pendingEmail, updateAccount } = useSession();
+
+  if (!account || pendingEmail === null) {
+    return <Redirect href="/account" />;
+  }
 
   const handleVerified = () => {
+    updateAccount({ ...account, email: pendingEmail });
     goBack();
   };
 
-  // アカウントの画面（26）を作るまでは、見本のメールアドレスを出す
-  return <VerifyEmailForm email={pendingEmail ?? sampleEmail} onVerified={handleVerified} />;
+  return <VerifyEmailForm email={pendingEmail} onVerified={handleVerified} />;
 };
 
 export default VerifyEmailScreen;

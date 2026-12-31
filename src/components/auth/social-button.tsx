@@ -3,8 +3,7 @@ import { Image, type ImageSourcePropType, Pressable, Text, View } from "react-na
 import appleLogo from "@/assets/images/brands/apple.png";
 import googleLogo from "@/assets/images/brands/google.png";
 import lineLogo from "@/assets/images/brands/line.png";
-
-export type SocialProvider = "line" | "apple" | "google";
+import { type SocialProvider } from "@/session/session-provider";
 
 type SocialButtonProps = {
   provider: SocialProvider;

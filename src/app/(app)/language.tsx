@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { Text } from "react-native";
 
+import { GroupTitle } from "@/components/ui/group-title";
+import { Paragraph } from "@/components/ui/paragraph";
 import { RadioList } from "@/components/ui/radio-list";
 import { Screen } from "@/components/ui/screen";
 import { ScreenHeader } from "@/components/ui/screen-header";
@@ -17,9 +18,7 @@ const LanguageScreen = () => {
 
   return (
     <Screen header={<ScreenHeader title={t("language.title")} />}>
-      <Text accessibilityRole="header" className="font-rounded-black text-[13px] text-foreground-sub">
-        {t("language.display")}
-      </Text>
+      <GroupTitle title={t("language.display")} />
       <RadioList
         accessibilityLabel={t("language.display")}
         options={[
@@ -35,7 +34,7 @@ const LanguageScreen = () => {
         value={preference}
         onChange={handleLanguageChange}
       />
-      <Text className="font-rounded-medium text-xs leading-5 text-foreground-muted">{t("language.note")}</Text>
+      <Paragraph text={t("language.note")} variant="note" />
     </Screen>
   );
 };

@@ -1,7 +1,11 @@
-import { PlaceholderScreen } from "@/components/ui/placeholder-screen";
+import { useTranslation } from "react-i18next";
+
+import { LegalScreen } from "@/components/legal/legal-screen";
 
 const TermsScreen = () => {
-  return <PlaceholderScreen number="29" title="利用規約" actions={[]} />;
+  const { t } = useTranslation();
+
+  return <LegalScreen kind="terms" title={t("settings.terms")} />;
 };
 
 export default TermsScreen;

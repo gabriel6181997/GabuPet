@@ -4,7 +4,7 @@ import { sampleAccounts, sampleOwner } from "@/sample-data/account";
 import { samplePets } from "@/sample-data/pets";
 import { emptyRecords, sampleRecords } from "@/sample-data/records";
 
-import { type Account, useSession } from "./session-provider";
+import { type Account, type SocialProvider, useSession } from "./session-provider";
 
 // Supabase につなぐまでの仮のログイン。
 // LINE・Apple・Google と新規登録は「はじめての人」、メールアドレスのログインは「登録が終わっている人」として動かす
@@ -13,17 +13,26 @@ export const useSignIn = () => {
   const { setPets } = usePets();
   const { setRecords } = useRecords();
 
-  const signUp = (provider: Account["provider"]) => {
+  /** はじめての人として始める */
+  const start = (account: Account) => {
     setPets([]);
     setRecords(emptyRecords);
-    startOnboarding(sampleAccounts[provider]);
+    startOnboarding(account);
   };
 
-  const signIn = () => {
+  const signUp = (provider: SocialProvider) => {
+    start(sampleAccounts[provider]);
+  };
+
+  const signUpWithEmail = (email: string) => {
+    start({ ...sampleAccounts.email, email });
+  };
+
+  const signIn = (email: string) => {
     setPets(samplePets);
     setRecords(sampleRecords);
-    resumeSession(sampleOwner);
+    resumeSession({ ...sampleAccounts.email, email }, sampleOwner);
   };
 
-  return { signUp, signIn };
+  return { signUp, signUpWithEmail, signIn };
 };

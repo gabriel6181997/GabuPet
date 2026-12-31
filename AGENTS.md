@@ -8,23 +8,23 @@ AI エージェントがこのプロジェクトを理解し、直したり機�
 
 - 日本語と英語に対応する。端末の言語が日本語なら日本語、それ以外は英語にする
 - 画面の仕様とルートの決定は、Notion の「GabuPetの画面一覧と遷移（第1弾）」にある
-- **今は Supabase につなぐ前の段階。** ログイン・ペット・記録はメモリーに持つだけの仮の状態で、アプリを開き直すと消える。証明書の読み取りも見本の値を返す
+- **今は Supabase につなぐ前の段階。** ログイン・ペット・記録はメモリーに持つだけの仮の状態で、アプリを開き直すと消える。証明書の読み取りも見本の値を返し、お問い合わせはどこにも送らない
 
 ## 技術スタック
 
 正確なバージョンは `package.json` と `yarn.lock` を見てください。
 
-| 項目             | 技術                                                      | 備考                                              |
-| ---------------- | --------------------------------------------------------- | ------------------------------------------------- |
-| アプリの土台     | Expo SDK 58・React Native・Expo Router・TypeScript        | `ios/`・`android/` は自動で作られるので編集しない |
-| スタイリング     | Uniwind（Tailwind CSS v4）                                | 色とフォントは `src/global.css` の `@theme`       |
-| 入力フォーム     | React Hook Form・Zod                                      |                                                   |
-| 多言語対応       | i18next・react-i18next・expo-localization                 | 文言は `src/i18n/locales/`                        |
-| グラフ           | react-native-gifted-charts                                |                                                   |
-| データとログイン | Supabase                                                  | まだつないでいない                                |
-| 規約の本文       | microCMS                                                  | まだつないでいない                                |
-| コードの品質     | ESLint・Prettier（`printWidth: 120`）・Husky・lint-staged | コミットの前に自動で動く                          |
-| パッケージ管理   | Yarn 1.x                                                  |                                                   |
+| 項目             | 技術                                                      | 備考                                                          |
+| ---------------- | --------------------------------------------------------- | ------------------------------------------------------------- |
+| アプリの土台     | Expo SDK 58・React Native・Expo Router・TypeScript        | `ios/`・`android/` は自動で作られるので編集しない             |
+| スタイリング     | Uniwind（Tailwind CSS v4）                                | 色とフォントは `src/global.css` の `@theme`                   |
+| 入力フォーム     | React Hook Form・Zod                                      |                                                               |
+| 多言語対応       | i18next・react-i18next・expo-localization                 | 文言は `src/i18n/locales/`                                    |
+| グラフ           | react-native-gifted-charts                                |                                                               |
+| データとログイン | Supabase                                                  | まだつないでいない                                            |
+| 規約の本文       | microCMS                                                  | まだつないでいない。`src/sample-data/legal/` の仮の文章を出す |
+| コードの品質     | ESLint・Prettier（`printWidth: 120`）・Husky・lint-staged | コミットの前に自動で動く                                      |
+| パッケージ管理   | Yarn 1.x                                                  |                                                               |
 
 ## ディレクトリ構造
 
@@ -44,7 +44,9 @@ GabuPet/
 │   ├── session/       # ログインの段階と飼い主
 │   ├── pets/          # ペットのデータ・型・入力チェック
 │   ├── records/       # 記録のデータ・型・計算・入力チェック
-│   ├── notifications/ # 通知の許可
+│   ├── notifications/ # 通知の許可と設定
+│   ├── contact/       # お問い合わせの入力チェックと送信
+│   ├── legal/         # 利用規約とプライバシーポリシーの本文の型と取り出し
 │   ├── i18n/          # 翻訳と、日付・数字の表示
 │   ├── constants/     # フォントやシートの設定
 │   ├── sample-data/   # 仮のデータ
@@ -105,6 +107,8 @@ Expo は SDK ごとに大きく変わります。Expo や React Native の API �
 - **入力チェックのエラーには、文ではなく翻訳ファイルのキーを入れる。** 表示するときに `useFieldError` で文にする
 - **文字の太さは `font-bold` ではなく、`font-rounded-bold` などのフォント名で選ぶ。** 太さごとにフォントのファイルが分かれている
 - **`toSorted`・`findLast` などは使わない。** Web版では動いても、実機（Hermes）で動かないことがある。ESLint でエラーになる
+- **予定のお知らせの時刻を「朝9時」と書かない。** 通知の設定で変えられるので、`useReminderTimeText` で取る
+- **ログアウトには `useSignOut` を使う。** 前の人のペットや記録が端末に残らないように、一緒に消す
 - **通院メモを保存・削除するときは、`useVisitWeight` も呼ぶ。** 通院メモの体重と、そこから作った体重の記録がずれないようにする
 - **グラフの `customDataPoint` は使わない。** 日付の間隔に合わせて置いた点の位置とずれる
 - **Web版で動いても、実機で動くとは限らない。** 写真・カメラ・通知・日付の選択・キーボードは、実機でも確かめる

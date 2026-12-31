@@ -5,8 +5,9 @@ import { ScrollView, View } from "react-native";
 
 import { ConsentCheck } from "@/components/auth/consent-check";
 import { SignInHero } from "@/components/auth/sign-in-hero";
-import { SocialButton, type SocialProvider } from "@/components/auth/social-button";
+import { SocialButton } from "@/components/auth/social-button";
 import { Button } from "@/components/ui/button";
+import { type SocialProvider } from "@/session/session-provider";
 import { useSignIn } from "@/session/use-sign-in";
 
 const socialProviders = [
