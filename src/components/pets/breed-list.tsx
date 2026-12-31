@@ -56,6 +56,7 @@ export const BreedList = (props: BreedListProps) => {
   return (
     <View className="flex-1 gap-3.5">
       <TextField
+        icon="search"
         inputProps={{ autoCorrect: false, returnKeyType: "search" }}
         label={t("petForm.breedSearch")}
         placeholder={
