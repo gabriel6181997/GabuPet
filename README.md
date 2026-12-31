@@ -27,6 +27,8 @@ cp .env.example .env   # 値を入れる
 yarn start
 ```
 
+データベースの表と RLS は `supabase/` にあります。Macの中で動かす方法は [AGENTS.md](./AGENTS.md) の「データベース」にあります。
+
 ## スクリプト
 
 | コマンド         | 内容                                              |
