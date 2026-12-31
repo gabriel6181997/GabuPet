@@ -4,20 +4,26 @@ import { VerifyEmailForm } from "@/components/auth/verify-email-form";
 import { useSession } from "@/session/session-provider";
 import { goBack } from "@/utils/go-back";
 
-/** メールアドレスを変えるときの確認（02d） */
+/** メールアドレスを変えるときの確認（02d）。まだ Supabase につないでいないので、コードは送らず、何を入れても進む */
 const VerifyEmailScreen = () => {
-  const { account, pendingEmail, updateAccount } = useSession();
+  const { account, pendingVerification, updateAccount } = useSession();
 
-  if (!account || pendingEmail === null) {
+  if (!account || pendingVerification === null) {
     return <Redirect href="/account" />;
   }
 
-  const handleVerified = () => {
-    updateAccount({ ...account, email: pendingEmail });
+  const handleSubmit = () => {
+    updateAccount({ ...account, email: pendingVerification.email });
     goBack();
+
+    return Promise.resolve(null);
   };
 
-  return <VerifyEmailForm email={pendingEmail} onVerified={handleVerified} />;
+  const handleResend = () => {
+    return Promise.resolve(null);
+  };
+
+  return <VerifyEmailForm email={pendingVerification.email} onResend={handleResend} onSubmit={handleSubmit} />;
 };
 
 export default VerifyEmailScreen;

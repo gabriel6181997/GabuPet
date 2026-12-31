@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { TextInput, type TextInputInstance, type TextInputProps, View } from "react-native";
+import { Pressable, TextInput, type TextInputInstance, type TextInputProps, View } from "react-native";
 
 import { FormField } from "@/components/ui/form-field";
 import { Icon, type IconName } from "@/components/ui/icon";
@@ -12,6 +12,8 @@ type TextFieldProps = {
   placeholder?: string;
   /** 欄の右に出すアイコン。検索の虫めがねなど */
   icon?: IconName;
+  /** 欄の右に出すボタン。パスワードの表示の切り替えなど。icon とは一緒に使わない */
+  action?: { icon: IconName; label: string; onPress: () => void };
   hint?: string;
   error?: string;
   /** お問い合わせの内容のように、何行も書く欄 */
@@ -34,6 +36,14 @@ const textStyles = {
   code: "font-rounded-bold text-[22px] tracking-[6px]",
 } as const;
 
+const getRightPadding = (props: TextFieldProps) => {
+  if (props.action) {
+    return "pr-12";
+  }
+
+  return props.icon ? "pr-10.5" : "pr-4";
+};
+
 export const TextField = (props: TextFieldProps) => {
   const [isFocused, setIsFocused] = useState(false);
   const focusedBorder = isFocused ? "border-foreground-muted" : "border-border";
@@ -52,6 +62,10 @@ export const TextField = (props: TextFieldProps) => {
     props.onBlur?.();
   };
 
+  const handleActionPress = () => {
+    props.action?.onPress();
+  };
+
   return (
     <FormField
       label={props.label}
@@ -66,7 +80,7 @@ export const TextField = (props: TextFieldProps) => {
           accessibilityHint={props.error ?? props.hint}
           accessibilityLabel={props.label}
           {...props.inputProps}
-          className={`pl-4 text-foreground outline-none ${textStyles[props.variant ?? "default"]} ${props.icon ? "pr-10.5" : "pr-4"} ${props.isMultiline ? "h-42 py-3.5" : "h-12"}`}
+          className={`pl-4 text-foreground outline-none ${textStyles[props.variant ?? "default"]} ${getRightPadding(props)} ${props.isMultiline ? "h-42 py-3.5" : "h-12"}`}
           multiline={props.isMultiline}
           placeholder={props.placeholder}
           placeholderTextColorClassName="accent-foreground-muted"
@@ -81,6 +95,16 @@ export const TextField = (props: TextFieldProps) => {
           <View className="pointer-events-none absolute inset-y-0 right-4 justify-center">
             <Icon name={props.icon} size={18} colorClassName="accent-foreground-muted" />
           </View>
+        )}
+        {props.action && (
+          <Pressable
+            accessibilityLabel={props.action.label}
+            accessibilityRole="button"
+            className="absolute inset-y-0 right-0 w-12 items-center justify-center active:opacity-60"
+            onPress={handleActionPress}
+          >
+            <Icon name={props.action.icon} size={20} colorClassName="accent-foreground-muted" />
+          </Pressable>
         )}
       </View>
     </FormField>

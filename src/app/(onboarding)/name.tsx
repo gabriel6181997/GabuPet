@@ -14,10 +14,12 @@ import { ScreenHeader } from "@/components/ui/screen-header";
 import { sampleAccounts } from "@/sample-data/account";
 import { ownerNameSchema } from "@/session/owner-schema";
 import { useSession } from "@/session/session-provider";
+import { useSignOut } from "@/session/use-sign-out";
 
 const NameScreen = () => {
   const { t } = useTranslation();
   const session = useSession();
+  const signOut = useSignOut();
   const account = session.account ?? sampleAccounts.email;
   const [photo, setPhoto] = useState<ImageSourcePropType | null>(account.photo);
   const { control, handleSubmit } = useForm({
@@ -28,7 +30,7 @@ const NameScreen = () => {
 
   // ログインは済んでいるので、戻るときはログアウトして、ほかの方法でログインし直せるようにする
   const handleBackPress = () => {
-    session.setStage("signedOut");
+    signOut();
   };
 
   const handlePhotoChange = (nextPhoto: ImageSourcePropType | null) => {

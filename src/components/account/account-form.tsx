@@ -15,7 +15,7 @@ type AccountFormProps = { account: Account; owner: Owner };
 /** お名前とメールアドレス。変えたときだけ、保存のボタンを出す */
 export const AccountForm = (props: AccountFormProps) => {
   const { t } = useTranslation();
-  const { saveOwner, setPendingEmail } = useSession();
+  const { saveOwner, startVerification } = useSession();
   const currentEmail = props.account.email ?? "";
   const { control, handleSubmit } = useForm({
     resolver: zodResolver(createAccountSchema(props.account.email !== null)),
@@ -32,7 +32,7 @@ export const AccountForm = (props: AccountFormProps) => {
 
       // 新しいメールアドレスは、届いたコードを入力してもらってから切り替える
       if (values.email !== currentEmail) {
-        setPendingEmail(values.email);
+        startVerification({ email: values.email, password: null });
         router.push("/verify-email");
       }
     })();

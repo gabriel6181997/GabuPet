@@ -2,14 +2,12 @@ import { useNotificationSettings } from "@/notifications/notification-settings-p
 import { usePets } from "@/pets/pet-provider";
 import { useRecords } from "@/records/records-provider";
 import { emptyRecords } from "@/sample-data/records";
+import { supabase } from "@/supabase/client";
 
 import { useSession } from "./session-provider";
 
-/**
- * ログアウトして、ログイン画面へ戻る。次にログインした人に見えないように、読み込んだデータも消す。
- * 退会でも使う。Supabase につなぐまでは、サーバーのデータがないので、やることは同じになる
- */
-export const useSignOut = () => {
+/** ログイン画面へ戻り、読み込んだデータも消す。次にログインした人に見えないようにするため */
+export const useClearSession = () => {
   const { signOut } = useSession();
   const { setPets } = usePets();
   const { setRecords } = useRecords();
@@ -20,5 +18,19 @@ export const useSignOut = () => {
     setPets([]);
     setRecords(emptyRecords);
     resetSettings();
+  };
+};
+
+/**
+ * ログアウトして、ログイン画面へ戻る。ほかの端末のログインはそのまま残す。
+ * 退会でも使う。退会の処理を作るまでは、アカウントはサーバーに残る
+ */
+export const useSignOut = () => {
+  const clearSession = useClearSession();
+
+  return () => {
+    clearSession();
+    // 端末のログイン情報は、つながっていなくても消える。サーバーへの連絡に失敗しても、画面には出さない
+    void supabase.auth.signOut({ scope: "local" });
   };
 };

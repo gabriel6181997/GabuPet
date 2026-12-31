@@ -36,6 +36,7 @@ export const FormTextField = <T extends FieldValues, V>(props: FormTextFieldProp
 
   return (
     <TextField
+      action={props.action}
       className={props.className}
       error={error}
       hint={props.hint}
