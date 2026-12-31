@@ -44,7 +44,7 @@ const handleContactPress = () => {
 
 const SettingsScreen = () => {
   const { t } = useTranslation();
-  const { account, owner, setStage } = useSession();
+  const { account, owner } = useSession();
   const { pets } = usePets();
   const selectedPet = useSelectedPet();
   const { preference, language } = useLanguage();
@@ -71,10 +71,6 @@ const SettingsScreen = () => {
   const handleSignOutConfirm = () => {
     setIsSignOutDialogOpen(false);
     signOut();
-  };
-
-  const handleConsentPreviewPress = () => {
-    setStage("consent");
   };
 
   return (
@@ -124,12 +120,6 @@ const SettingsScreen = () => {
             }
           />
         </MenuList>
-        {/* 規約の版を比べる仕組みができるまで、36 の画面を開くために置く。開発中だけ出る */}
-        {__DEV__ && (
-          <MenuList>
-            <MenuRow title="（確認用）規約の再同意を出す" onPress={handleConsentPreviewPress} />
-          </MenuList>
-        )}
         <DeleteLink icon="signOut" label={t("settings.signOut")} onPress={handleSignOutPress} />
         <Paragraph text={t("common.disclaimer")} variant="note" />
       </Screen>

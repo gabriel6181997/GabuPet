@@ -1,5 +1,4 @@
 import { router } from "expo-router";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, View } from "react-native";
 
@@ -7,7 +6,7 @@ import { ConsentCheck } from "@/components/auth/consent-check";
 import { SignInHero } from "@/components/auth/sign-in-hero";
 import { SocialButton } from "@/components/auth/social-button";
 import { Button } from "@/components/ui/button";
-import { type SocialProvider } from "@/session/session-provider";
+import { type SocialProvider, useSession } from "@/session/session-provider";
 import { useSignIn } from "@/session/use-sign-in";
 
 const socialProviders = [
@@ -23,7 +22,7 @@ const handleEmailPress = () => {
 const SignInScreen = () => {
   const { t } = useTranslation();
   const { signUp } = useSignIn();
-  const [hasAgreed, setHasAgreed] = useState(false);
+  const { hasAgreed, setHasAgreed } = useSession();
 
   const handleAgreeChange = (isChecked: boolean) => {
     setHasAgreed(isChecked);

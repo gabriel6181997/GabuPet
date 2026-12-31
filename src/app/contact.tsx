@@ -1,7 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Constants from "expo-constants";
-import { router, useFocusEffect } from "expo-router";
-import { useCallback, useRef } from "react";
+import { router } from "expo-router";
 import { useController, useForm } from "react-hook-form";
 import { Trans, useTranslation } from "react-i18next";
 import { type ImageSourcePropType, Text } from "react-native";
@@ -17,6 +16,7 @@ import { Screen } from "@/components/ui/screen";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { type ContactFormValues, contactTopics, createContactSchema } from "@/contact/contact-form-schema";
 import { sendContact } from "@/contact/send-contact";
+import { useFocusedRef } from "@/hooks/use-focused-ref";
 import { useHasFormErrors } from "@/hooks/use-has-form-errors";
 import { useSession } from "@/session/session-provider";
 
@@ -38,17 +38,7 @@ const ContactScreen = () => {
   });
   const { field: screenshotsField } = useController({ control, name: "screenshots" });
   const hasErrors = useHasFormErrors(control);
-  const isFocusedRef = useRef(false);
-
-  useFocusEffect(
-    useCallback(() => {
-      isFocusedRef.current = true;
-
-      return () => {
-        isFocusedRef.current = false;
-      };
-    }, []),
-  );
+  const isFocusedRef = useFocusedRef();
 
   const handleValidSubmit = async (values: ContactFormValues) => {
     await sendContact(values);
