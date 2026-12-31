@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { type Control, type FieldPathByValue, type FieldValues } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -12,11 +13,24 @@ type PasswordFieldProps<T extends FieldValues> = {
   onSubmit: () => void;
 };
 
+/** パスワードの入力欄。最初は隠しておき、目のアイコンで表示を切り替える */
 export const PasswordField = <T extends FieldValues>(props: PasswordFieldProps<T>) => {
   const { t } = useTranslation();
+  const [isVisible, setIsVisible] = useState(false);
+
+  const handleVisibilityPress = () => {
+    setIsVisible((current) => {
+      return !current;
+    });
+  };
 
   return (
     <FormTextField
+      action={{
+        icon: isVisible ? "eyeOff" : "eye",
+        label: isVisible ? t("auth.hidePassword") : t("auth.showPassword"),
+        onPress: handleVisibilityPress,
+      }}
       control={props.control}
       hint={props.isNew ? t("auth.passwordRule") : undefined}
       inputProps={{
@@ -25,7 +39,7 @@ export const PasswordField = <T extends FieldValues>(props: PasswordFieldProps<T
         autoCorrect: false,
         onSubmitEditing: props.onSubmit,
         returnKeyType: "done",
-        secureTextEntry: true,
+        secureTextEntry: !isVisible,
       }}
       label={props.label}
       name={props.name}

@@ -85,6 +85,8 @@
     "email": "メールアドレス",
     "password": "パスワード",
     "passwordRule": "8文字以上で、英字と数字を組み合わせてください",
+    "showPassword": "パスワードを表示",
+    "hidePassword": "パスワードを隠す",
     "forgotPassword": "パスワードを忘れた方",
     "illustrationDog": "柴犬のイラスト",
     "illustrationCat": "猫のイラスト",

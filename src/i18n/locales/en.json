@@ -90,6 +90,8 @@
     "email": "Email",
     "password": "Password",
     "passwordRule": "At least 8 characters, with letters and numbers",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "forgotPassword": "Forgot your password?",
     "illustrationDog": "Illustration of a Shiba Inu",
     "illustrationCat": "Illustration of a cat",
