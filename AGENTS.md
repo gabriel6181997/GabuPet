@@ -96,15 +96,23 @@ npx supabase test db   # RLS と制約のテスト
 npx supabase stop      # 止める
 ```
 
+### 認証メール
+
+`gabupet-dev` からは、Resend で `no-reply@mail.gabupet.com` として送る。Resend の無料プランは1日100通まで。ドメイン `gabupet.com` と DNS は Cloudflare にある。
+
+- 文面は `supabase/templates/`、件名とパスワード・コードの決まりは `config.jsonc` の `auth` に書く。クラウドには自動で反映されないので、変えたら `gabupet-dev` と本番にも入れる
+- `npx supabase config push` をそのまま使わない。`site_url` やデータベースの接続数など、Macの中で動かすための値も一緒に反映される。反映したい項目だけを書いた `supabase/config.jsonc` を別のフォルダーに作り、`--workdir` と `--remote` で指定する。先に `config diff` で違いを見る
+- Resend の鍵は Supabase の画面にだけ置く。リポジトリや `config.jsonc` に書かない
+
 ### Macの中の Supabase でログインを試す
 
-`gabupet-dev` は、Resend をつなぐまで6桁のコードを送れない（無料プランではメールの文面を変えられない）。それまでは Macの中の Supabase で試す。
+何も設定しないと `gabupet-dev` につながり、メールが本当に届く。メールを外に送らずに試したいときは、Macの中の Supabase を使う。
 
 1. `npx supabase start` で動かし、`npx supabase status` で `PUBLISHABLE_KEY` を見る
 2. `.env.local` を作り、`EXPO_PUBLIC_SUPABASE_URL=http://<MacのIPアドレス>:54321` と `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` を書く。`.env` より優先される。実機からは `localhost` ではつながらない
-3. 開発サーバーを起動し直す。メールは外に送られず、`http://localhost:54324` で読める
+3. 開発サーバーを `--clear` を付けて起動し直す。メールは `http://localhost:54324` で読める
 
-`.env.local` を消すと `gabupet-dev` につながる。ログインの設定（`config.jsonc` の `auth` とメールの文面）はクラウドには反映されないので、`gabupet-dev` と本番では別に設定する。
+`.env.local` を消して起動し直すと、`gabupet-dev` に戻る。
 
 ## 環境変数と秘密の情報
 
