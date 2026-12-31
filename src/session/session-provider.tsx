@@ -10,9 +10,15 @@ import { type ImageSourcePropType } from "react-native";
  */
 export type SessionStage = "signedOut" | "consent" | "onboarding" | "ready";
 
+export type SocialProvider = "line" | "apple" | "google";
+
 /** ログインに使ったアカウント。名前と画像は、名前の画面に最初から入れておく */
 export type Account = {
-  provider: "line" | "apple" | "google" | "email";
+  provider: SocialProvider | "email";
+  /** LINE からは受け取らないので、null になる */
+  email: string | null;
+  /** このアカウントでログインに使える、LINE・Apple・Google */
+  linkedProviders: readonly SocialProvider[];
   /** 名前がわからないときは空の文字 */
   name: string;
   photo: ImageSourcePropType | null;
@@ -37,7 +43,9 @@ type SessionContextValue = {
   pendingEmail: string | null;
   setPendingEmail: (email: string) => void;
   startOnboarding: (account: Account) => void;
-  resumeSession: (owner: Owner) => void;
+  resumeSession: (account: Account, owner: Owner) => void;
+  updateAccount: (account: Account) => void;
+  signOut: () => void;
 };
 
 const SessionContext = createContext<SessionContextValue | null>(null);
@@ -60,7 +68,8 @@ export const SessionProvider = (props: PropsWithChildren) => {
   };
 
   /** 登録が終わっている人。ホームから始める */
-  const resumeSession = (nextOwner: Owner) => {
+  const resumeSession = (nextAccount: Account, nextOwner: Owner) => {
+    setAccount(nextAccount);
     setOwner(nextOwner);
     setHasAnsweredNotifications(true);
     setPendingEmail(null);
@@ -70,6 +79,14 @@ export const SessionProvider = (props: PropsWithChildren) => {
   const finishOnboarding = () => {
     setHasAnsweredNotifications(true);
     setStage("ready");
+  };
+
+  const signOut = () => {
+    setStage("signedOut");
+    setAccount(null);
+    setOwner(null);
+    setHasAnsweredNotifications(false);
+    setPendingEmail(null);
   };
 
   return (
@@ -86,6 +103,8 @@ export const SessionProvider = (props: PropsWithChildren) => {
         setPendingEmail,
         startOnboarding,
         resumeSession,
+        updateAccount: setAccount,
+        signOut,
       }}
     >
       {props.children}

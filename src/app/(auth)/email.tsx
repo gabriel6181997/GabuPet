@@ -44,7 +44,7 @@ const EmailScreen = () => {
         setPendingEmail(values.email);
         router.push("/verify");
       } else {
-        signIn();
+        signIn(values.email);
       }
     })();
   };

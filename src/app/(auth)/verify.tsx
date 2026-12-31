@@ -6,15 +6,15 @@ import { useSignIn } from "@/session/use-sign-in";
 
 const VerifyScreen = () => {
   const { pendingEmail } = useSession();
-  const { signUp } = useSignIn();
-
-  const handleVerified = () => {
-    signUp("email");
-  };
+  const { signUpWithEmail } = useSignIn();
 
   if (pendingEmail === null) {
     return <Redirect href="/email" />;
   }
+
+  const handleVerified = () => {
+    signUpWithEmail(pendingEmail);
+  };
 
   return <VerifyEmailForm email={pendingEmail} onVerified={handleVerified} />;
 };

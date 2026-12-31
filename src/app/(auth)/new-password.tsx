@@ -23,15 +23,15 @@ const NewPasswordScreen = () => {
     mode: "onTouched",
   });
 
-  const handleSubmitPress = () => {
-    void handleSubmit(() => {
-      signIn();
-    })();
-  };
-
   if (pendingEmail === null) {
     return <Redirect href="/reset-password" />;
   }
+
+  const handleSubmitPress = () => {
+    void handleSubmit(() => {
+      signIn(pendingEmail);
+    })();
+  };
 
   return (
     <Screen header={<ScreenHeader title={t("auth.reset.newTitle")} />}>

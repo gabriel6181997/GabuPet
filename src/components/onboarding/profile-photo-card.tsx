@@ -7,6 +7,7 @@ import { ErrorMessage } from "@/components/ui/error-message";
 import { Icon } from "@/components/ui/icon";
 import { Paragraph } from "@/components/ui/paragraph";
 import { usePhotoPicker } from "@/hooks/use-photo-picker";
+import { getProviderName } from "@/session/provider-names";
 import { type Account } from "@/session/session-provider";
 
 type PhotoButtonProps = {
@@ -39,11 +40,6 @@ const PhotoButton = (props: PhotoButtonProps) => {
     </Pressable>
   );
 };
-
-const providerNames = { line: "LINE", apple: "Apple", google: "Google", email: "" } as const satisfies Record<
-  Account["provider"],
-  string
->;
 
 type ProfilePhotoCardProps = {
   account: Account;
@@ -90,7 +86,7 @@ export const ProfilePhotoCard = (props: ProfilePhotoCardProps) => {
         <View className="flex-1 gap-1">
           <Text className="font-rounded-black text-[15px] leading-[22px] text-foreground">
             {accountPhoto
-              ? t("onboarding.name.photoQuestion", { provider: providerNames[props.account.provider] })
+              ? t("onboarding.name.photoQuestion", { provider: getProviderName(props.account.provider) })
               : t("onboarding.name.photoQuestionNoAccount")}
           </Text>
           <Paragraph text={t("onboarding.name.photoNote")} variant="note" />
