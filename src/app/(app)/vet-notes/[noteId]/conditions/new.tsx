@@ -1,22 +1,42 @@
-import { router } from "expo-router";
+import { randomUUID } from "expo-crypto";
+import { router, useLocalSearchParams } from "expo-router";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
-import { PlaceholderScreen } from "@/components/ui/placeholder-screen";
+import { NotFound } from "@/components/ui/not-found";
+import { ConditionForm } from "@/components/vet-notes/condition-form";
+import { useToday } from "@/hooks/use-today";
+import { useRecords } from "@/records/records-provider";
+import { type ConditionFormValues, createConditionForm } from "@/records/vet-notes/condition-form-schema";
+import { useVetNote } from "@/records/vet-notes/use-vet-note";
 
-const VetNotesNoteidConditionsNewScreen = () => {
+const NewConditionScreen = () => {
+  const { t } = useTranslation();
+  const { noteId } = useLocalSearchParams<{ noteId: string }>();
+  const today = useToday();
+  const { conditions } = useRecords();
+  const { detail } = useVetNote(noteId);
+  const [defaultValues] = useState(() => {
+    return createConditionForm(today, new Date());
+  });
+
+  if (!detail) {
+    return <NotFound />;
+  }
+
+  const handleSave = (values: ConditionFormValues) => {
+    conditions.add({ ...values, id: randomUUID(), petId: detail.note.petId, vetNoteId: noteId });
+    router.dismissTo({ pathname: "/vet-notes/[noteId]", params: { noteId } });
+  };
+
   return (
-    <PlaceholderScreen
-      number="22b"
-      title="体調を記録"
-      actions={[
-        {
-          label: "保存",
-          onPress: () => {
-            router.back();
-          },
-        },
-      ]}
+    <ConditionForm
+      defaultValues={defaultValues}
+      note={detail.note}
+      title={t("vetNote.condition.log")}
+      onSave={handleSave}
     />
   );
 };
 
-export default VetNotesNoteidConditionsNewScreen;
+export default NewConditionScreen;

@@ -35,3 +35,22 @@ export const optionalText = () => {
       return text === "" ? null : text;
     });
 };
+
+/** 任意の数字の欄。空のときは null にし、入れたときは 0 より大きいことを確かめる */
+export const optionalPositiveNumber = (max: number) => {
+  return z.string().transform((text, context) => {
+    if (text === "") {
+      return null;
+    }
+
+    const value = Number(text);
+
+    if (!(value > 0 && value <= max)) {
+      context.addIssue({ code: "custom", message: "validation.weight" });
+
+      return z.NEVER;
+    }
+
+    return value;
+  });
+};

@@ -25,7 +25,7 @@ export const WeightRow = (props: WeightRowProps) => {
     >
       <View className="flex-1 flex-row flex-wrap items-center gap-x-2 gap-y-1">
         <Text className="font-rounded-bold text-sm text-foreground-sub">{formatDate(record.measuredOn)}</Text>
-        {record.vetNoteId !== null && (
+        {record.vetVisitId !== null && (
           <View className="flex-row items-center gap-1 rounded-full bg-vet-note-soft px-2 py-0.5">
             <Icon name="stethoscope" size={12} colorClassName="accent-vet-note" />
             <Text className="font-rounded-bold text-[11px] text-vet-note">{t("weight.fromVetVisit")}</Text>

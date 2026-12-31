@@ -10,9 +10,8 @@ import { Screen } from "@/components/ui/screen";
 import { SectionTitle } from "@/components/ui/section-title";
 import { useToday } from "@/hooks/use-today";
 import { useSelectedPet } from "@/pets/pet-provider";
-import { getRecentWeight, getRecordsSummary, getUpcomingItems } from "@/records/overview";
+import { getRecentCondition, getRecentWeight, getRecordsSummary, getUpcomingItems } from "@/records/overview";
 import { usePetRecords } from "@/records/use-pet-records";
-import { getSampleConditions } from "@/sample-data/records";
 
 const HomeScreen = () => {
   const { t } = useTranslation();
@@ -20,7 +19,7 @@ const HomeScreen = () => {
   const today = useToday();
   const petRecords = usePetRecords();
   const upcoming = getUpcomingItems(petRecords, today);
-  const recent = [...getRecentWeight(petRecords), ...getSampleConditions(selectedPet.id)];
+  const recent = [...getRecentWeight(petRecords), ...getRecentCondition(petRecords)];
   const summary = getRecordsSummary(petRecords, today);
 
   return (

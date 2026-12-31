@@ -1,24 +1,25 @@
-import { type Control, useController } from "react-hook-form";
+import { type Control, type FieldPathByValue, type FieldValues, useController } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
 import { FormTextField } from "@/components/form/form-text-field";
+import { getRecentClinics } from "@/records/recent-clinics";
 import { usePetRecords } from "@/records/use-pet-records";
-import { type VaccineFormInput, type VaccineFormValues } from "@/records/vaccines/vaccine-form-schema";
-import { getRecentClinics } from "@/records/vaccines/vaccine-list";
 
-type ClinicFieldProps = {
-  control: Control<VaccineFormInput, unknown, VaccineFormValues>;
+type ClinicFieldProps<T extends FieldValues, V> = {
+  /** V は、入力チェックを通したあとの値の型 */
+  control: Control<T, unknown, V>;
+  name: FieldPathByValue<T, string>;
   labelBadge?: string;
 };
 
 /** 動物病院の名前。前に入力した病院を押すと、そのまま入る */
-export const ClinicField = (props: ClinicFieldProps) => {
+export const ClinicField = <T extends FieldValues, V>(props: ClinicFieldProps<T, V>) => {
   const { t } = useTranslation();
-  const { field } = useController({ control: props.control, name: "clinicName" });
-  const { vaccines } = usePetRecords();
+  const { field } = useController({ control: props.control, name: props.name });
+  const petRecords = usePetRecords();
   // もう入っている名前は、押しても変わらないので出さない
-  const clinics = getRecentClinics(vaccines).filter((clinic) => {
+  const clinics = getRecentClinics(petRecords).filter((clinic) => {
     return clinic !== field.value;
   });
 
@@ -28,7 +29,7 @@ export const ClinicField = (props: ClinicFieldProps) => {
         control={props.control}
         label={t("common.vetClinicOptional")}
         labelBadge={props.labelBadge}
-        name="clinicName"
+        name={props.name}
       />
       {clinics.length > 0 && (
         <View className="flex-row flex-wrap items-center gap-1.5">

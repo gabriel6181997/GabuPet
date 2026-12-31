@@ -8,6 +8,7 @@
 | -------------------------------- | -------------------------------------------------------------------------- |
 | アプリの土台                     | Expo（SDK 58）・React Native・Expo Router・TypeScript                      |
 | スタイリング                     | Uniwind（Tailwind CSS v4）                                                 |
+| 入力フォーム                     | React Hook Form・Zod                                                       |
 | ログイン・データベース・ファイル | Supabase（`@supabase/supabase-js`）                                        |
 | ソーシャルログイン               | `expo-auth-session`・`expo-web-browser`・`expo-apple-authentication`       |
 | グラフ                           | `react-native-gifted-charts`（`react-native-svg`・`expo-linear-gradient`） |

@@ -26,6 +26,9 @@ const shapes = {
   plus: <Path d="M12 5v14M5 12h14" />,
   minus: <Path d="M5 12h14" />,
   check: <Path d="M20 6 9 17l-5-5" />,
+  circle: <Circle cx={12} cy={12} r={8} />,
+  square: <Rect x={4} y={4} width={16} height={16} rx={4} />,
+  triangle: <Path d="M12 5 20 19H4z" />,
   close: <Path d="M18 6 6 18M6 6l12 12" />,
   chevronLeft: <Path d="m15 18-6-6 6-6" />,
   chevronRight: <Path d="m9 18 6-6-6-6" />,
@@ -47,6 +50,12 @@ const shapes = {
     <>
       <Circle cx={12} cy={12} r={9} />
       <Path d="M12 11v5M12 7.5h.01" />
+    </>
+  ),
+  question: (
+    <>
+      <Circle cx={12} cy={12} r={9} />
+      <Path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01" />
     </>
   ),
   alert: (

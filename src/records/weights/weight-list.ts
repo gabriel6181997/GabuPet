@@ -1,4 +1,4 @@
-import { type DateString } from "@/utils/date";
+import { addMonths, type DateString } from "@/utils/date";
 
 import { type WeightRecord } from "../models";
 
@@ -33,4 +33,14 @@ export const findPreviousWeight = (records: readonly WeightRecord[], measuredOn:
       return record.measuredOn <= measuredOn;
     })
     .at(-1);
+};
+
+/** 直近の何か月かで、いちばん古い記録からどれだけ変わったか。比べる記録がないときは null */
+export const getWeightChange = (records: readonly WeightRecord[], today: DateString, months: number) => {
+  const from = addMonths(today, -months);
+  const recent = sortWeights(records).filter((record) => {
+    return record.measuredOn >= from;
+  });
+
+  return recent.length < 2 ? null : recent[recent.length - 1].weightKg - recent[0].weightKg;
 };

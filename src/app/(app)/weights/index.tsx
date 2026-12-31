@@ -21,11 +21,11 @@ const handleAddPress = () => {
 const WeightsScreen = () => {
   const { t } = useTranslation();
   const { formatDate, formatNumber, formatDiff } = useFormatters();
-  const { weights } = usePetRecords();
+  const { weights, vetVisits } = usePetRecords();
   const entries = getWeightEntries(weights);
   const latest = entries.at(0);
   const hasVetVisitRecord = weights.some((record) => {
-    return record.vetNoteId !== null;
+    return record.vetVisitId !== null;
   });
 
   return (
@@ -58,10 +58,14 @@ const WeightsScreen = () => {
             {entries.map((entry, index) => {
               // 通院メモから作った体重は、元の通院メモで直す
               const handlePress = () => {
-                if (entry.record.vetNoteId === null) {
-                  router.push({ pathname: "/weights/[weightId]", params: { weightId: entry.record.id } });
+                const visit = vetVisits.find((other) => {
+                  return other.id === entry.record.vetVisitId;
+                });
+
+                if (visit) {
+                  router.push({ pathname: "/vet-notes/[noteId]", params: { noteId: visit.vetNoteId } });
                 } else {
-                  router.push({ pathname: "/vet-notes/[noteId]", params: { noteId: entry.record.vetNoteId } });
+                  router.push({ pathname: "/weights/[weightId]", params: { weightId: entry.record.id } });
                 }
               };
 

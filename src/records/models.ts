@@ -2,7 +2,7 @@ import { type ImageSourcePropType } from "react-native";
 
 import { type DateString } from "@/utils/date";
 
-import { type GroomingKind, type TreatmentSlot, type VaccineType } from "./types";
+import { type ConditionLevel, type DayPeriod, type GroomingKind, type TreatmentSlot, type VaccineType } from "./types";
 
 /** どの記録も、どのペットのものかを持つ */
 export type PetRecord = { id: string; petId: string };
@@ -11,8 +11,8 @@ export type WeightRecord = PetRecord & {
   weightKg: number;
   measuredOn: DateString;
   notes: string | null;
-  /** 通院メモから作った体重のときの、元のカルテ。体重の画面からは直さず、カルテを開く */
-  vetNoteId: string | null;
+  /** 通院メモから作った体重のときの、元の通院メモ。体重の画面からは直さず、カルテを開く */
+  vetVisitId: string | null;
 };
 
 export type GroomingRecord = PetRecord & {
@@ -75,6 +75,40 @@ export type VaccineRecord = PetRecord & {
   notes: string | null;
 };
 
+/** 1つの気になることごとのカルテ。体調の記録と通院メモは、vetNoteId でつなぐ */
+export type VetNote = PetRecord & {
+  /** 一番気になること（通院の理由） */
+  mainConcern: string;
+  /** 先生に聞きたいこと */
+  questions: readonly string[];
+  createdOn: DateString;
+};
+
+export type ConditionLog = PetRecord & {
+  vetNoteId: string;
+  loggedOn: DateString;
+  period: DayPeriod;
+  energy: ConditionLevel;
+  appetite: ConditionLevel;
+  notes: string | null;
+};
+
+export type VetVisitTest = { name: string; result: string | null };
+
+export type VetVisit = PetRecord & {
+  vetNoteId: string;
+  visitedOn: DateString;
+  clinicName: string | null;
+  /** 体重の記録にも追加したときは、vetVisitId でつないだ体重の記録も同じ値にする */
+  weightKg: number | null;
+  temperatureC: number | null;
+  tests: readonly VetVisitTest[];
+  /** 先生から聞いたこと */
+  vetSaid: string | null;
+  nextVisitOn: DateString | null;
+  isReminderEnabled: boolean;
+};
+
 /** すべてのペットの記録。どれも追加した順に並ぶ */
 export type AllRecords = {
   weights: readonly WeightRecord[];
@@ -82,4 +116,7 @@ export type AllRecords = {
   preventives: readonly Preventive[];
   treatments: readonly Treatment[];
   vaccines: readonly VaccineRecord[];
+  vetNotes: readonly VetNote[];
+  conditions: readonly ConditionLog[];
+  vetVisits: readonly VetVisit[];
 };

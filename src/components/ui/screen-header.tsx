@@ -12,6 +12,7 @@ type ScreenHeaderProps = {
   onActionPress?: () => void;
   hasBackButton?: boolean;
   onBackPress?: () => void;
+  isWhite?: boolean;
 };
 
 /** 戻るボタンのある画面のヘッダー */
@@ -21,7 +22,7 @@ export const ScreenHeader = (props: ScreenHeaderProps) => {
 
   return (
     <View
-      className={`flex-row items-center gap-1 bg-background pt-safe-offset-2 pr-5 pb-2.5 ${hasBackButton ? "pl-2" : "pl-6"}`}
+      className={`flex-row items-center gap-1 ${props.isWhite ? "bg-surface" : "bg-background"} pt-safe-offset-2 pr-5 pb-2.5 ${hasBackButton ? "pl-2" : "pl-6"}`}
     >
       {hasBackButton && (
         <Pressable

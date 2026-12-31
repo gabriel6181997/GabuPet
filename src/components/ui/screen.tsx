@@ -5,12 +5,14 @@ type ScreenProps = PropsWithChildren<{
   header: ReactNode;
   /** 下のタブで開く画面か。下の余白はタブバーが持つので、二重につけない */
   isTab?: boolean;
+  /** 背景を白にする。人に見せる画面で使い、ヘッダーもそろえる */
+  isWhite?: boolean;
 }>;
 
 /** ヘッダーと、スクロールする中身の枠。キーボードが出ても入力欄が隠れないようにする */
 export const Screen = (props: ScreenProps) => {
   return (
-    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-background">
+    <KeyboardAvoidingView behavior="padding" className={`flex-1 ${props.isWhite ? "bg-surface" : "bg-background"}`}>
       {props.header}
       <ScrollView
         className="flex-1"
