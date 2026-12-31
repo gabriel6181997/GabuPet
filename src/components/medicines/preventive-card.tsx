@@ -28,7 +28,7 @@ export const PreventiveCard = (props: PreventiveCardProps) => {
   const { getDueLabel, isDueSoon } = useRecordLabels();
   const { getPreventiveDescription } = useMedicineLabels();
   const { season } = props.preventive;
-  const { lastGivenOn, nextDueOn, isGivenToday, isUndoable, isOffSeason } = getPreventiveStatus(
+  const { lastGivenOn, nextDueOn, isGivenToday, isUndoable, isOffSeason, isMissedBeforeBreak } = getPreventiveStatus(
     props.preventive,
     today,
   );
@@ -51,15 +51,16 @@ export const PreventiveCard = (props: PreventiveCardProps) => {
         last={isGivenToday ? t("common.today") : formatRecentDate(lastGivenOn, today)}
         next={formatRecentDate(nextDueOn, today)}
       />
-      {/* お休み中でも、今日の分を押し間違えたときに取り消せるように、ボタンを残す */}
-      {isOffSeason && season && !isGivenToday ? (
+      {isOffSeason && season && !isGivenToday && (
         <View className="flex-row items-center justify-center gap-1.5 rounded-[14px] bg-surface-muted px-3 py-3">
           <Icon name="info" size={16} colorClassName="accent-foreground-sub" />
           <Text className="shrink font-rounded-bold text-[13px] text-foreground-sub">
             {t("medicine.offSeasonNote", { month: formatMonth(season.startMonth) })}
           </Text>
         </View>
-      ) : (
+      )}
+      {/* お休み中でも、押し間違いを取り消すときと、お休みの前につけ忘れた分をつけるときは、ボタンを出す */}
+      {(!isOffSeason || isGivenToday || isMissedBeforeBreak) && (
         <TodayButton
           isDisabled={isGivenToday && !isUndoable}
           isDone={isGivenToday}

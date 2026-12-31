@@ -57,7 +57,8 @@ export const PreventiveForm = (props: PreventiveFormProps) => {
   });
   const isEditing = props.onDelete !== undefined;
   const nextDueOn =
-    givenOn && getNextPreventiveDate(givenOn, toIntervalMonths(interval), toSeason(seasonStartMonth, seasonEndMonth));
+    givenOn &&
+    getNextPreventiveDate(givenOn, toIntervalMonths(interval), toSeason(seasonStartMonth, seasonEndMonth), today);
 
   const getNamePlaceholder = () => {
     if (category === "heartworm") {
