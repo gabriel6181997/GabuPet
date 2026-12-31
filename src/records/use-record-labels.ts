@@ -25,6 +25,9 @@ const groomingKeys = {
   teeth: "grooming.teethBrushing",
 } as const satisfies Record<GroomingKind, string>;
 
+// 予定日までこの日数以内になったら、色を変えて目立たせる
+const SOON_DAYS = 3;
+
 /** 記録の値を、画面に出す文にする */
 export const useRecordLabels = () => {
   const { t } = useTranslation();
@@ -74,6 +77,9 @@ export const useRecordLabels = () => {
       }
 
       return days === 0 ? t("records.dueTodayNamed", { name }) : t("records.dueInDaysNamed", { name, count: days });
+    },
+    isDueSoon: (dueOn: DateString) => {
+      return getDaysBetween(today, dueOn) <= SOON_DAYS;
     },
     getDaysLeft: (endOn: DateString) => {
       return getDaysBetween(today, endOn);

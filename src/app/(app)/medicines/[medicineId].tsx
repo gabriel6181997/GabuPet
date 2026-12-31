@@ -1,22 +1,75 @@
-import { router } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
+import { useTranslation } from "react-i18next";
 
-import { PlaceholderScreen } from "@/components/ui/placeholder-screen";
+import { PreventiveForm } from "@/components/medicines/preventive-form";
+import { TreatmentForm } from "@/components/medicines/treatment-form";
+import { NotFound } from "@/components/ui/not-found";
+import { type PreventiveFormValues, toPreventive, toPreventiveForm } from "@/records/medicines/preventive-form-schema";
+import { toTreatment, toTreatmentForm, type TreatmentFormValues } from "@/records/medicines/treatment-form-schema";
+import { useRecords } from "@/records/records-provider";
+import { useRecordEditor } from "@/records/use-record-editor";
 
-const MedicinesMedicineidScreen = () => {
-  return (
-    <PlaceholderScreen
-      number="16・17"
-      title="お薬を編集"
-      actions={[
-        {
-          label: "保存",
-          onPress: () => {
-            router.back();
-          },
-        },
-      ]}
-    />
-  );
+/** 予防薬と治療薬は ID が重ならないので、見つかったほうの編集を出す */
+const EditMedicineScreen = () => {
+  const { t } = useTranslation();
+  const { medicineId } = useLocalSearchParams<{ medicineId: string }>();
+  const { preventives, treatments } = useRecords();
+  const preventiveEditor = useRecordEditor(preventives, medicineId, {
+    pathname: "/medicines",
+    params: { tab: "preventive" },
+  });
+  const treatmentEditor = useRecordEditor(treatments, medicineId, {
+    pathname: "/medicines",
+    params: { tab: "treatment" },
+  });
+  const preventive = preventiveEditor.record;
+  const treatment = treatmentEditor.record;
+
+  if (preventive) {
+    // 直せるのは、いちばん新しい「あげた日」だけ
+    const olderDates = preventive.givenDates.slice(0, -1);
+
+    const handleSave = (values: PreventiveFormValues) => {
+      preventiveEditor.saveRecord(toPreventive(preventive, olderDates, values));
+    };
+
+    const handleDelete = () => {
+      preventiveEditor.deleteRecord();
+    };
+
+    return (
+      <PreventiveForm
+        key={preventive.id}
+        defaultValues={toPreventiveForm(preventive)}
+        previousGivenOn={olderDates.at(-1) ?? null}
+        title={t("medicine.editPreventive")}
+        onDelete={handleDelete}
+        onSave={handleSave}
+      />
+    );
+  }
+
+  if (treatment) {
+    const handleSave = (values: TreatmentFormValues) => {
+      treatmentEditor.saveRecord(toTreatment(treatment, values));
+    };
+
+    const handleDelete = () => {
+      treatmentEditor.deleteRecord();
+    };
+
+    return (
+      <TreatmentForm
+        key={treatment.id}
+        defaultValues={toTreatmentForm(treatment)}
+        title={t("medicine.editTreatment")}
+        onDelete={handleDelete}
+        onSave={handleSave}
+      />
+    );
+  }
+
+  return <NotFound />;
 };
 
-export default MedicinesMedicineidScreen;
+export default EditMedicineScreen;

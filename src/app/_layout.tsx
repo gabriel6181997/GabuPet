@@ -12,6 +12,7 @@ import { useStackScreenOptions } from "@/hooks/use-stack-screen-options";
 import { LanguageProvider } from "@/i18n/language-provider";
 import { BreedPickerProvider } from "@/pets/breed-picker-provider";
 import { PetProvider } from "@/pets/pet-provider";
+import { RecordsProvider } from "@/records/records-provider";
 import { SessionProvider, type SessionStage, useSession } from "@/session/session-provider";
 
 SplashScreen.preventAutoHideAsync();
@@ -79,9 +80,11 @@ const RootContent = () => {
     <SafeAreaListener onChange={handleSafeAreaChange}>
       <SessionProvider>
         <PetProvider>
-          <BreedPickerProvider>
-            <RootNavigator />
-          </BreedPickerProvider>
+          <RecordsProvider>
+            <BreedPickerProvider>
+              <RootNavigator />
+            </BreedPickerProvider>
+          </RecordsProvider>
         </PetProvider>
       </SessionProvider>
     </SafeAreaListener>

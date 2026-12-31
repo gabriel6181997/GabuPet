@@ -3,13 +3,18 @@ import { useTranslation } from "react-i18next";
 
 import { RecordRow } from "@/components/records/record-row";
 import { useFormatters } from "@/i18n/use-formatters";
+import { groomingIcons } from "@/records/record-styles";
 import { type UpcomingItem } from "@/records/types";
 import { useRecordLabels } from "@/records/use-record-labels";
 
 type UpcomingRowProps = { item: UpcomingItem };
 
-const handleMedicinePress = () => {
-  router.push("/medicines");
+const handlePreventivePress = () => {
+  router.push({ pathname: "/medicines", params: { tab: "preventive" } });
+};
+
+const handleTreatmentPress = () => {
+  router.push({ pathname: "/medicines", params: { tab: "treatment" } });
 };
 
 const handleVaccinePress = () => {
@@ -32,12 +37,12 @@ export const UpcomingRow = (props: UpcomingRowProps) => {
     case "treatment":
       return (
         <RecordRow
-          description={t("medicine.treatmentSummary", { dose: item.dose })}
+          description={t("medicine.treatmentSummary", { dose: t("medicine.perDose", { dose: item.dose }) })}
           title={labels.getNameWithSlot(item.name, item.slot)}
           trailing={labels.getDueTimeLabel(item.dueOn, item.time)}
           trailingClassName="text-medicine"
           type="medicine"
-          onPress={handleMedicinePress}
+          onPress={handleTreatmentPress}
         />
       );
     case "preventive":
@@ -46,9 +51,9 @@ export const UpcomingRow = (props: UpcomingRowProps) => {
           description={t("medicine.preventiveSummary", { interval: labels.getIntervalLabel(item.intervalMonths) })}
           title={item.name}
           trailing={dueLabel}
-          trailingClassName="text-primary"
+          trailingClassName={labels.isDueSoon(item.dueOn) ? "text-primary" : "text-medicine"}
           type="medicine"
-          onPress={handleMedicinePress}
+          onPress={handlePreventivePress}
         />
       );
     case "vaccine":
@@ -66,7 +71,7 @@ export const UpcomingRow = (props: UpcomingRowProps) => {
       return (
         <RecordRow
           description={t("grooming.lastDone", { date: formatShortDate(item.lastDoneOn) })}
-          icon="paw"
+          icon={groomingIcons[item.kind]}
           title={labels.getGroomingLabel(item.kind)}
           trailing={dueLabel}
           trailingClassName="text-grooming"

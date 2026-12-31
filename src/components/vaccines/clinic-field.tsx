@@ -1,0 +1,57 @@
+import { type Control, useController } from "react-hook-form";
+import { useTranslation } from "react-i18next";
+import { Pressable, Text, View } from "react-native";
+
+import { FormTextField } from "@/components/form/form-text-field";
+import { usePetRecords } from "@/records/use-pet-records";
+import { type VaccineFormInput, type VaccineFormValues } from "@/records/vaccines/vaccine-form-schema";
+import { getRecentClinics } from "@/records/vaccines/vaccine-list";
+
+type ClinicFieldProps = {
+  control: Control<VaccineFormInput, unknown, VaccineFormValues>;
+  labelBadge?: string;
+};
+
+/** 動物病院の名前。前に入力した病院を押すと、そのまま入る */
+export const ClinicField = (props: ClinicFieldProps) => {
+  const { t } = useTranslation();
+  const { field } = useController({ control: props.control, name: "clinicName" });
+  const { vaccines } = usePetRecords();
+  // もう入っている名前は、押しても変わらないので出さない
+  const clinics = getRecentClinics(vaccines).filter((clinic) => {
+    return clinic !== field.value;
+  });
+
+  return (
+    <View className="gap-2">
+      <FormTextField
+        control={props.control}
+        label={t("common.vetClinicOptional")}
+        labelBadge={props.labelBadge}
+        name="clinicName"
+      />
+      {clinics.length > 0 && (
+        <View className="flex-row flex-wrap items-center gap-1.5">
+          <Text className="font-rounded-bold text-xs text-foreground-muted">{t("common.recentClinics")}</Text>
+          {clinics.map((clinic) => {
+            const handlePress = () => {
+              field.onChange(clinic);
+            };
+
+            return (
+              <Pressable
+                key={clinic}
+                accessibilityRole="button"
+                className="min-h-8 justify-center rounded-full bg-surface-muted px-3 active:opacity-60"
+                hitSlop={6}
+                onPress={handlePress}
+              >
+                <Text className="font-rounded-bold text-xs text-foreground-sub">{clinic}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
+    </View>
+  );
+};

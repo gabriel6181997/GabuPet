@@ -25,12 +25,9 @@ export type RecordsSummary = {
   vaccine: { lastOn: DateString; nextDueOn: DateString | null } | null;
   medicine: { preventiveCount: number; treatmentCount: number; treatmentEndOn: DateString | null } | null;
   weight: { latestKg: number; diffKg: number | null } | null;
-  /** 予定日が近い順 */
-  grooming: { kind: GroomingKind; dueOn: DateString }[] | null;
-};
-
-export type PetRecords = {
-  upcoming: UpcomingItem[];
-  recent: RecentItem[];
-  summary: RecordsSummary;
+  grooming: {
+    last: { kind: GroomingKind; doneOn: DateString };
+    /** 予定日が近い順。どの項目にも次回の予定日がないときは空 */
+    next: { kind: GroomingKind; dueOn: DateString }[];
+  } | null;
 };

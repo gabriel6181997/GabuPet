@@ -8,13 +8,20 @@ import { UpcomingRow } from "@/components/records/upcoming-row";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Screen } from "@/components/ui/screen";
 import { SectionTitle } from "@/components/ui/section-title";
+import { useToday } from "@/hooks/use-today";
 import { useSelectedPet } from "@/pets/pet-provider";
-import { getSampleRecords } from "@/sample-data/pet-records";
+import { getRecentWeight, getRecordsSummary, getUpcomingItems } from "@/records/overview";
+import { usePetRecords } from "@/records/use-pet-records";
+import { getSampleConditions } from "@/sample-data/records";
 
 const HomeScreen = () => {
   const { t } = useTranslation();
   const selectedPet = useSelectedPet();
-  const { upcoming, recent, summary } = getSampleRecords(selectedPet.id);
+  const today = useToday();
+  const petRecords = usePetRecords();
+  const upcoming = getUpcomingItems(petRecords, today);
+  const recent = [...getRecentWeight(petRecords), ...getSampleConditions(selectedPet.id)];
+  const summary = getRecordsSummary(petRecords, today);
 
   return (
     <Screen header={<HomeHeader pet={selectedPet} />} isTab>

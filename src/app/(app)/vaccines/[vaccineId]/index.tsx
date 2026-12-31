@@ -1,23 +1,53 @@
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
+import { useTranslation } from "react-i18next";
+import { type ImageSourcePropType } from "react-native";
 
-import { PlaceholderScreen } from "@/components/ui/placeholder-screen";
+import { NotFound } from "@/components/ui/not-found";
+import { CertificatePhotoField } from "@/components/vaccines/certificate-photo-field";
+import { VaccineForm } from "@/components/vaccines/vaccine-form";
+import { useRecords } from "@/records/records-provider";
+import { useRecordEditor } from "@/records/use-record-editor";
+import { toVaccineForm, toVaccineRecord, type VaccineFormValues } from "@/records/vaccines/vaccine-form-schema";
 
-const VaccinesVaccineidScreen = () => {
+const EditVaccineScreen = () => {
+  const { t } = useTranslation();
+  const { vaccineId } = useLocalSearchParams<{ vaccineId: string }>();
+  const { vaccines } = useRecords();
+  const { record, saveRecord, deleteRecord } = useRecordEditor(vaccines, vaccineId, "/vaccines");
+
+  if (!record) {
+    return <NotFound />;
+  }
+
+  const handleSave = (values: VaccineFormValues) => {
+    saveRecord(toVaccineRecord(record, values));
+  };
+
+  const handleDelete = () => {
+    deleteRecord();
+  };
+
+  // 証明書の画面（13b）からも変えられるので、「変更を保存」を待たずにその場で保存する
+  const handlePhotoChange = (certificatePhoto: ImageSourcePropType | null) => {
+    vaccines.update({ ...record, certificatePhoto });
+  };
+
+  const handleZoom = () => {
+    router.push({ pathname: "/vaccines/[vaccineId]/certificate", params: { vaccineId: record.id } });
+  };
+
   return (
-    <PlaceholderScreen
-      number="13・13d"
-      title="ワクチンの記録（編集）"
-      actions={[
-        { label: "証明書の写真", href: "/vaccines/1/certificate" },
-        {
-          label: "保存",
-          onPress: () => {
-            router.back();
-          },
-        },
-      ]}
+    <VaccineForm
+      key={record.id}
+      defaultValues={toVaccineForm(record)}
+      photoField={
+        <CertificatePhotoField photo={record.certificatePhoto} onChange={handlePhotoChange} onZoom={handleZoom} />
+      }
+      title={t("vaccine.recordTitle")}
+      onDelete={handleDelete}
+      onSave={handleSave}
     />
   );
 };
 
-export default VaccinesVaccineidScreen;
+export default EditVaccineScreen;

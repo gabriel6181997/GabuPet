@@ -4,9 +4,11 @@ import { useTranslation } from "react-i18next";
 import { RecordSummaryCard } from "@/components/records/record-summary-card";
 import { Screen } from "@/components/ui/screen";
 import { TabScreenHeader } from "@/components/ui/tab-screen-header";
+import { useToday } from "@/hooks/use-today";
 import { useSelectedPet } from "@/pets/pet-provider";
+import { getRecordsSummary } from "@/records/overview";
+import { usePetRecords } from "@/records/use-pet-records";
 import { useRecordStats } from "@/records/use-record-stats";
-import { getSampleRecords } from "@/sample-data/pet-records";
 
 const cards = [
   { type: "vaccine", titleKey: "vaccine.title", href: "/vaccines" },
@@ -18,7 +20,9 @@ const cards = [
 const RecordsScreen = () => {
   const { t } = useTranslation();
   const selectedPet = useSelectedPet();
-  const stats = useRecordStats(getSampleRecords(selectedPet.id).summary);
+  const today = useToday();
+  const petRecords = usePetRecords();
+  const stats = useRecordStats(getRecordsSummary(petRecords, today));
 
   return (
     <Screen

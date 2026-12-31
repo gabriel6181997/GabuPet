@@ -40,7 +40,11 @@
     "itemCount_other": "{{count}} items",
     "kg": "{{value}} kg",
     "kgDiff": "{{diff}} kg",
-    "noRecords": "No entries yet"
+    "noRecords": "No entries yet",
+    "clearField": "Clear {{label}}",
+    "dateRange": "{{from}} – {{to}}",
+    "separator": " · ",
+    "notSet": "None"
   },
   "tabs": {
     "home": "Home",
@@ -255,8 +259,11 @@
       "onCertificate_other": "On certificate: {{name}} (protects against {{count}} diseases)",
       "retake": "Retake",
       "aiNotice": "The photo is sent to an AI service to read it. It’s saved with this record, but the owner’s name or address on it isn’t saved as scanned data.",
-      "saveThis": "Save"
-    }
+      "saveThis": "Save",
+      "reading": "Reading the certificate…",
+      "cameraDeniedTitle": "Camera access is off"
+    },
+    "deletePhotoTitle": "Delete this photo?"
   },
   "medicine": {
     "title": "Medicine",
@@ -318,7 +325,16 @@
     "lastWithInterval": "{{interval}} · Last {{date}}",
     "editPreventive": "Edit preventive",
     "editTreatment": "Edit treatment",
-    "noItems": "No medicines yet"
+    "noItems": "No medicines yet",
+    "perDose": "{{dose}}",
+    "noonTime": "Noon dose",
+    "bedtimeTime": "Bedtime dose",
+    "lastGivenDate": "Last given",
+    "lastGivenHint": "Forgot to tap “Given today”? Tap it in the list first, then correct the date here.",
+    "slotAt": "{{slot}} {{time}}",
+    "slotJoiner": ", ",
+    "startingFrom": "From {{date}}",
+    "lastDay": "Last day"
   },
   "weight": {
     "title": "Weight",
@@ -337,7 +353,10 @@
     "increase": "Increase by 0.05 kg",
     "inMonths": "{{diff}} kg in {{months}} months",
     "chartLabel": "Weight over the last {{months}} months",
-    "editTitle": "Edit weight"
+    "editTitle": "Edit weight",
+    "notesPlaceholder": "e.g. measured at the vet",
+    "noRecordsInRange": "No entries in this period",
+    "chartLabelAll": "Weight over time"
   },
   "grooming": {
     "title": "Grooming",
@@ -842,6 +861,7 @@
     "endDate": "Choose a date on or after the start date",
     "season": "Choose both months",
     "weight": "Enter a number above 0",
-    "groomingDate": "Already logged for this date"
+    "groomingDate": "Already logged for this date",
+    "nextDueDate": "Choose a date after this record’s date"
   }
 }

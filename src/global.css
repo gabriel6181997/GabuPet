@@ -39,6 +39,9 @@
   --color-dog: #237359;
   --color-dog-soft: #ddf3ea;
 
+  /* 証明書の写真のまわり */
+  --color-certificate: #5e504a;
+
   /* ログインのボタンの色（各社の決まりの色） */
   --color-line: #06c755;
   --color-apple: #2b2420;

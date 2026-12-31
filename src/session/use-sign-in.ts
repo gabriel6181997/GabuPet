@@ -1,6 +1,8 @@
 import { usePets } from "@/pets/pet-provider";
+import { useRecords } from "@/records/records-provider";
 import { sampleAccounts, sampleOwner } from "@/sample-data/account";
 import { samplePets } from "@/sample-data/pets";
+import { emptyRecords, sampleRecords } from "@/sample-data/records";
 
 import { type Account, useSession } from "./session-provider";
 
@@ -9,14 +11,17 @@ import { type Account, useSession } from "./session-provider";
 export const useSignIn = () => {
   const { startOnboarding, resumeSession } = useSession();
   const { setPets } = usePets();
+  const { setRecords } = useRecords();
 
   const signUp = (provider: Account["provider"]) => {
     setPets([]);
+    setRecords(emptyRecords);
     startOnboarding(sampleAccounts[provider]);
   };
 
   const signIn = () => {
     setPets(samplePets);
+    setRecords(sampleRecords);
     resumeSession(sampleOwner);
   };
 

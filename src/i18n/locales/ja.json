@@ -37,7 +37,11 @@
     "itemCount_other": "{{count}}件",
     "kg": "{{value}}kg",
     "kgDiff": "{{diff}}kg",
-    "noRecords": "まだ記録がありません"
+    "noRecords": "まだ記録がありません",
+    "clearField": "{{label}}を消す",
+    "dateRange": "{{from}}〜{{to}}",
+    "separator": "・",
+    "notSet": "なし"
   },
   "tabs": {
     "home": "ホーム",
@@ -246,8 +250,11 @@
       "onCertificate_other": "証明書の記載：{{name}}（{{count}}種の病気の予防）",
       "retake": "撮り直す",
       "aiNotice": "証明書の画像は読み取りのためにAIに送られます。写真はこの記録と一緒に保存し、写っている飼い主の氏名や住所は読み取り結果として保存しません。",
-      "saveThis": "この内容で保存"
-    }
+      "saveThis": "この内容で保存",
+      "reading": "証明書を読み取っています…",
+      "cameraDeniedTitle": "カメラを使えません"
+    },
+    "deletePhotoTitle": "写真を削除しますか？"
   },
   "medicine": {
     "title": "お薬",
@@ -309,7 +316,16 @@
     "lastWithInterval": "{{interval}}・前回 {{date}}",
     "editPreventive": "予防薬を編集",
     "editTreatment": "治療薬を編集",
-    "noItems": "登録中のお薬はありません"
+    "noItems": "登録中のお薬はありません",
+    "perDose": "1回{{dose}}",
+    "noonTime": "昼の時間",
+    "bedtimeTime": "寝る前の時間",
+    "lastGivenDate": "前回あげた日",
+    "lastGivenHint": "「今日あげた」を押し忘れたときは、先に一覧で「今日あげた」を押してから、ここで日付を直してください",
+    "slotAt": "{{slot}}{{time}}",
+    "slotJoiner": "と",
+    "startingFrom": "{{date}}から",
+    "lastDay": "今日まで"
   },
   "weight": {
     "title": "体重",
@@ -328,7 +344,10 @@
     "increase": "0.05kg増やす",
     "inMonths": "{{months}}か月で {{diff}}kg",
     "chartLabel": "直近{{months}}か月の体重の推移",
-    "editTitle": "体重を編集"
+    "editTitle": "体重を編集",
+    "notesPlaceholder": "例：動物病院で測定",
+    "noRecordsInRange": "この期間の記録はありません",
+    "chartLabelAll": "これまでの体重の推移"
   },
   "grooming": {
     "title": "お手入れ",
@@ -833,6 +852,7 @@
     "endDate": "開始日以降の日付を選んでください",
     "season": "始めの月と終わりの月を両方選んでください",
     "weight": "0より大きい数字を入れてください",
-    "groomingDate": "この日の記録はもうあります"
+    "groomingDate": "この日の記録はもうあります",
+    "nextDueDate": "この記録の日付より後の日を選んでください"
   }
 }

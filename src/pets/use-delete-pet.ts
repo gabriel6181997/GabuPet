@@ -1,5 +1,6 @@
 import { router } from "expo-router";
 
+import { useRecords } from "@/records/records-provider";
 import { useSession } from "@/session/session-provider";
 
 import { usePets } from "./pet-provider";
@@ -7,6 +8,7 @@ import { usePets } from "./pet-provider";
 /** ペットを削除して、ほかのペットのホームへ移る。最後の1匹だったときは、ペットの登録へ移る */
 export const useDeletePet = () => {
   const { pets, removePet } = usePets();
+  const { removePetRecords } = useRecords();
   const { setStage } = useSession();
 
   return (petId: string) => {
@@ -19,5 +21,6 @@ export const useDeletePet = () => {
     }
 
     removePet(petId);
+    removePetRecords(petId);
   };
 };
