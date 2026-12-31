@@ -6,8 +6,8 @@ import { useTranslation } from "react-i18next";
 import { FormDateField } from "@/components/form/form-date-field";
 import { FormTextField } from "@/components/form/form-text-field";
 import { FormToggleRow } from "@/components/form/form-toggle-row";
+import { ClinicField } from "@/components/records/clinic-field";
 import { RecordFormScreen } from "@/components/records/record-form-screen";
-import { ClinicField } from "@/components/vaccines/clinic-field";
 import { VaccinePetBar } from "@/components/vaccines/vaccine-pet-bar";
 import { VaccineTypeFields } from "@/components/vaccines/vaccine-type-fields";
 import { useHasFormErrors } from "@/hooks/use-has-form-errors";
@@ -77,7 +77,7 @@ export const VaccineForm = (props: VaccineFormProps) => {
     form.clearErrors("combination");
   };
 
-  const clinicField = <ClinicField control={control} labelBadge={getBadge("clinicName")} />;
+  const clinicField = <ClinicField control={control} labelBadge={getBadge("clinicName")} name="clinicName" />;
 
   return (
     <RecordFormScreen

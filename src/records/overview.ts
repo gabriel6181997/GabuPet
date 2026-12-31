@@ -6,6 +6,7 @@ import { getNextDose, isTreatmentCompleted } from "./medicines/treatment-schedul
 import { type AllRecords } from "./models";
 import { type RecentItem, type RecordsSummary, type UpcomingItem } from "./types";
 import { getUpcomingVaccines, sortVaccines } from "./vaccines/vaccine-list";
+import { sortConditions } from "./vet-notes/vet-note-list";
 import { getWeightEntries } from "./weights/weight-list";
 
 const getLatestGroomings = (records: AllRecords) => {
@@ -77,6 +78,27 @@ export const getRecentWeight = (records: AllRecords): RecentItem[] => {
           weightKg: latest.record.weightKg,
           diffKg: latest.diffKg,
           measuredOn: latest.record.measuredOn,
+        },
+      ]
+    : [];
+};
+
+/** ホームの「最近の記録」に出す、いちばん新しい体調の記録 */
+export const getRecentCondition = (records: AllRecords): RecentItem[] => {
+  const latest = sortConditions(records.conditions).at(0);
+  const note = records.vetNotes.find((other) => {
+    return other.id === latest?.vetNoteId;
+  });
+
+  return latest && note
+    ? [
+        {
+          id: latest.id,
+          type: "condition",
+          notes: latest.notes,
+          loggedOn: latest.loggedOn,
+          vetNoteId: note.id,
+          mainConcern: note.mainConcern,
         },
       ]
     : [];

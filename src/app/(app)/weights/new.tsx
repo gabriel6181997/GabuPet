@@ -22,7 +22,7 @@ const NewWeightScreen = () => {
   });
 
   const handleSave = (values: WeightFormValues) => {
-    weights.add({ ...values, id: randomUUID(), petId: pet.id, vetNoteId: null });
+    weights.add({ ...values, id: randomUUID(), petId: pet.id, vetVisitId: null });
     router.dismissTo("/weights");
   };
 

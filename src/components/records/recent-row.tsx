@@ -43,7 +43,7 @@ export const RecentRow = (props: RecentRowProps) => {
   return (
     <RecordRow
       description={t("vetNote.noteLabelQuoted", { date: formatShortDate(item.loggedOn), title: item.mainConcern })}
-      title={item.notes}
+      title={item.notes ?? t("vetNote.condition.title")}
       type="vetNote"
       onPress={handleConditionPress}
     />

@@ -1,6 +1,5 @@
 import certificatePhoto from "@/assets/images/sample/certificate.png";
 import { type AllRecords } from "@/records/models";
-import { type RecentItem } from "@/records/types";
 import { addDays, addMonths, toDateString } from "@/utils/date";
 
 // Supabase につなぐまでの見本データ。いつ開いてもデザインカンプと同じ「あと○日」になるように、今日から数える
@@ -8,6 +7,9 @@ const today = toDateString(new Date());
 
 const CAT_ID = "sample-cat";
 const DOG_ID = "sample-dog";
+
+/** 定期健診の日。体重の記録につなぐので、今日から数えず、下の catWeights にある日にする */
+const CHECKUP_DATE = "2026-10-30";
 
 /** [測った日, 体重]。実際の記録。点が多いときのグラフを確かめるため、これだけは今日から数えず、本当の日付のままにしている */
 const catWeights = [
@@ -103,7 +105,7 @@ export const sampleRecords: AllRecords = {
         measuredOn,
         notes: null,
         // 通院メモから作った体重の見え方を確かめるために、1件だけ通院メモにつなぐ
-        vetNoteId: measuredOn === "2026-10-30" ? "1" : null,
+        vetVisitId: measuredOn === CHECKUP_DATE ? "visit-cat-checkup" : null,
       };
     }),
     ...dogWeights.map(([daysAgo, weightKg], index) => {
@@ -113,7 +115,7 @@ export const sampleRecords: AllRecords = {
         weightKg,
         measuredOn: addDays(today, -daysAgo),
         notes: null,
-        vetNoteId: null,
+        vetVisitId: null,
       };
     }),
   ],
@@ -285,6 +287,101 @@ export const sampleRecords: AllRecords = {
       notes: null,
     },
   ],
+  // 犬のカルテは、0件のときの表示を確かめるために空にしている
+  vetNotes: [
+    {
+      id: "note-cat-checkup",
+      petId: CAT_ID,
+      mainConcern: "定期健診（歯石が気になる）",
+      questions: ["歯石は取ったほうがいい？", "歯みがきは毎日必要？"],
+      createdOn: addDays(CHECKUP_DATE, -2),
+    },
+    {
+      id: "note-cat-eye",
+      petId: CAT_ID,
+      mainConcern: "右目の目やにが多い",
+      questions: [],
+      createdOn: addDays(today, -27),
+    },
+    {
+      id: "note-cat-vomiting",
+      petId: CAT_ID,
+      mainConcern: "吐く回数が増えている",
+      questions: ["吐く回数が週に何回を超えたら受診すべき？", "早食い防止の器にしたほうがいい？"],
+      createdOn: addDays(today, -10),
+    },
+  ],
+  conditions: [
+    {
+      id: "condition-cat-1",
+      petId: CAT_ID,
+      vetNoteId: "note-cat-checkup",
+      loggedOn: addDays(CHECKUP_DATE, -2),
+      period: "pm",
+      energy: "good",
+      appetite: "good",
+      notes: "ドライフードを噛むときに少し気にしている",
+    },
+    {
+      id: "condition-cat-2",
+      petId: CAT_ID,
+      vetNoteId: "note-cat-vomiting",
+      loggedOn: addDays(today, -10),
+      period: "am",
+      energy: "good",
+      appetite: "good",
+      notes: "朝ごはんの後にフードを吐いた",
+    },
+    {
+      id: "condition-cat-3",
+      petId: CAT_ID,
+      vetNoteId: "note-cat-vomiting",
+      loggedOn: addDays(today, -8),
+      period: "pm",
+      energy: "good",
+      appetite: "fair",
+      notes: "夜ごはんを半分残した",
+    },
+    {
+      id: "condition-cat-4",
+      petId: CAT_ID,
+      vetNoteId: "note-cat-vomiting",
+      loggedOn: addDays(today, -6),
+      period: "am",
+      energy: "fair",
+      appetite: "fair",
+      notes: "また吐いた。毛玉まじり",
+    },
+  ],
+  vetVisits: [
+    {
+      id: "visit-cat-checkup",
+      petId: CAT_ID,
+      vetNoteId: "note-cat-checkup",
+      visitedOn: CHECKUP_DATE,
+      clinicName: "さくら動物病院",
+      weightKg: 2.94,
+      temperatureC: 38.6,
+      tests: [{ name: "血液検査", result: "異常なし" }],
+      vetSaid:
+        "体重は適正。歯石が少しついているので、歯みがきを続ける。歯石取りは今は不要で、半年後の健診でまた確認する。",
+      nextVisitOn: addMonths(CHECKUP_DATE, 6),
+      isReminderEnabled: true,
+    },
+    {
+      id: "visit-cat-eye",
+      petId: CAT_ID,
+      vetNoteId: "note-cat-eye",
+      visitedOn: addDays(today, -26),
+      clinicName: null,
+      weightKg: null,
+      temperatureC: null,
+      tests: [],
+      vetSaid: "軽い結膜炎。目薬を1日2回、1週間",
+      nextVisitOn: null,
+      isReminderEnabled: true,
+    },
+  ],
 };
 
 export const emptyRecords: AllRecords = {
@@ -293,22 +390,7 @@ export const emptyRecords: AllRecords = {
   preventives: [],
   treatments: [],
   vaccines: [],
-};
-
-/** 体調の記録はカルテの画面で作るので、それまでは見本の1件を出す */
-export const getSampleConditions = (petId: string): RecentItem[] => {
-  if (petId !== CAT_ID) {
-    return [];
-  }
-
-  return [
-    {
-      id: "condition-1",
-      type: "condition",
-      notes: "また吐いた（毛玉まじり）",
-      loggedOn: addDays(today, -6),
-      vetNoteId: "1",
-      mainConcern: "吐く回数が増えている",
-    },
-  ];
+  vetNotes: [],
+  conditions: [],
+  vetVisits: [],
 };

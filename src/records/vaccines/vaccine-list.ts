@@ -44,12 +44,3 @@ export const groupVaccinesByYear = (records: readonly VaccineRecord[]) => {
     return { year, records: yearRecords };
   });
 };
-
-/** 前に入力した動物病院。新しい順で、同じ名前は1つにまとめる */
-export const getRecentClinics = (records: readonly VaccineRecord[]) => {
-  const names = sortVaccines(records).flatMap((record) => {
-    return record.clinicName === null ? [] : [record.clinicName];
-  });
-
-  return [...new Set(names)].slice(0, 5);
-};
