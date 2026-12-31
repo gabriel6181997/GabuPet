@@ -34,6 +34,7 @@ const EditVetNoteScreen = () => {
   return (
     <VetNoteForm
       defaultValues={defaultValues}
+      isAddingQuestion={hasNewQuestion !== undefined}
       submitLabel={t("common.saveChanges")}
       title={t("vetNote.editTitle")}
       onSave={handleSave}

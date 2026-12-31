@@ -19,6 +19,8 @@ type VetNoteFormProps = {
   defaultValues: VetNoteFormInput;
   /** 新しく作るときだけ、カルテの説明を出す */
   isNew?: boolean;
+  /** 質問を書き足すために開いたとき。最後の質問の欄にカーソルを置く */
+  isAddingQuestion?: boolean;
   onSave: (values: VetNoteFormValues) => void;
 };
 
@@ -45,7 +47,10 @@ export const VetNoteForm = (props: VetNoteFormProps) => {
         name="mainConcern"
         placeholder={t("vetNote.mainConcernPlaceholder")}
       />
-      <QuestionFields control={form.control} />
+      <QuestionFields
+        autoFocusIndex={props.isAddingQuestion ? props.defaultValues.questions.length - 1 : undefined}
+        control={form.control}
+      />
       {props.isNew && <Paragraph text={t("vetNote.addLater")} variant="note" />}
     </RecordFormScreen>
   );

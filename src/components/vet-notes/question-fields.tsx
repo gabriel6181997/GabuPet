@@ -11,6 +11,8 @@ type VetNoteControl = Control<VetNoteFormInput, unknown, VetNoteFormValues>;
 type QuestionFieldProps = {
   control: VetNoteControl;
   index: number;
+  /** 画面を開いたときに、カーソルを置いておくか */
+  isAutoFocused: boolean;
   onRemove: () => void;
 };
 
@@ -35,6 +37,7 @@ const QuestionField = (props: QuestionFieldProps) => {
     <View className="flex-row items-center rounded-[14px] border-[1.5px] border-border bg-surface">
       <TextInput
         ref={handleInputRef}
+        autoFocus={props.isAutoFocused}
         accessibilityLabel={`${t("vetNote.questions")} ${props.index + 1}`}
         className="h-12 flex-1 pl-3.5 font-rounded-medium text-sm text-foreground outline-none"
         value={field.value}
@@ -53,7 +56,11 @@ const QuestionField = (props: QuestionFieldProps) => {
   );
 };
 
-type QuestionFieldsProps = { control: VetNoteControl };
+type QuestionFieldsProps = {
+  control: VetNoteControl;
+  /** 画面を開いたときにカーソルを置く欄の番号 */
+  autoFocusIndex?: number;
+};
 
 /** 先生に聞きたいこと。いくつでも増やせる */
 export const QuestionFields = (props: QuestionFieldsProps) => {
@@ -72,7 +79,15 @@ export const QuestionFields = (props: QuestionFieldsProps) => {
           remove(index);
         };
 
-        return <QuestionField key={item.id} control={props.control} index={index} onRemove={handleRemove} />;
+        return (
+          <QuestionField
+            key={item.id}
+            control={props.control}
+            index={index}
+            isAutoFocused={index === props.autoFocusIndex}
+            onRemove={handleRemove}
+          />
+        );
       })}
       <AddButton isDashed label={t("vetNote.addQuestion")} tone="question" onPress={handleAddPress} />
     </View>
