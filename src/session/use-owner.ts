@@ -7,7 +7,7 @@ import { type Owner, useSession } from "./session-provider";
 
 /** 飼い主の保存。どれも、うまくいけば null、失敗したら画面に出す文のキーを返す */
 export const useOwner = () => {
-  const { account, saveOwner } = useSession();
+  const { account, owner, saveOwner } = useSession();
   const userId = account?.userId ?? null;
 
   const save = async (
@@ -19,6 +19,11 @@ export const useOwner = () => {
       saveOwner(null, values);
 
       return null;
+    }
+
+    // 画像だけが送れて、そのあとで失敗することがある。先に updatedAt を空にして、次に開いたときに読み直す
+    if (owner !== null) {
+      saveOwner(userId, { updatedAt: null });
     }
 
     try {
