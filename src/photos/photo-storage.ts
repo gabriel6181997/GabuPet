@@ -2,9 +2,9 @@ import { supabase } from "@/supabase/client";
 import { createRequestError } from "@/supabase/request-error";
 import { decodeBase64, encodeBase64 } from "@/utils/base64";
 
-type PhotoLocation = {
+export type PhotoLocation = {
   /** 写真の置き場所（Storage のバケット） */
-  bucket: "avatars";
+  bucket: "avatars" | "pets";
   path: string;
 };
 
@@ -48,4 +48,45 @@ export const deletePhoto = async (location: PhotoLocation) => {
   if (error) {
     throw toRequestError(error);
   }
+};
+
+/** フォルダーの中の写真を、下のフォルダーも含めてすべて消す */
+export const deletePhotoFolder = async (bucket: PhotoLocation["bucket"], folder: string): Promise<void> => {
+  const storage = supabase.storage.from(bucket);
+  // 一度に消せる数（1000）までを読む。消したあとに残りを読み直すので、それより多くても消し切れる
+  const { data, error } = await storage.list(folder, { limit: 1000 });
+
+  if (error) {
+    throw toRequestError(error);
+  }
+
+  const photoPaths: string[] = [];
+
+  for (const entry of data) {
+    const path = `${folder}/${entry.name}`;
+
+    // フォルダーには ID がない
+    if (entry.id === null) {
+      await deletePhotoFolder(bucket, path);
+    } else {
+      photoPaths.push(path);
+    }
+  }
+
+  if (photoPaths.length === 0) {
+    return;
+  }
+
+  const removed = await storage.remove(photoPaths);
+
+  if (removed.error) {
+    throw toRequestError(removed.error);
+  }
+
+  // 消す権限がないと、エラーにならずに 0件になる。消えたつもりで先へ進めないようにする
+  if (removed.data.length < photoPaths.length) {
+    throw createRequestError(false, "消せない写真があります");
+  }
+
+  await deletePhotoFolder(bucket, folder);
 };

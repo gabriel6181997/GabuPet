@@ -1,8 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { getMissingConsents, legalVersions } from "@/legal/legal-versions";
+import { getPhotoUri } from "@/photos/save-photo";
 
-import { getPhotoUri } from "./profile-api";
 import { type Owner } from "./session-provider";
 
 const ownerKey = "owner";
