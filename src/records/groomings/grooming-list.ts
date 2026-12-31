@@ -32,3 +32,25 @@ export const createTodayGrooming = (previous: GroomingRecord, today: DateString)
     notes: null,
   };
 };
+
+/** 「今日お手入れした」を押してできる内容と違うか。フォームで入れた内容は、押すだけでは元に戻せない */
+export const hasEnteredDetails = (records: readonly GroomingRecord[], record: GroomingRecord) => {
+  const previous = findLatestGrooming(
+    records.filter((other) => {
+      return other.id !== record.id;
+    }),
+    record.kind,
+  );
+
+  if (!previous) {
+    return true;
+  }
+
+  const created = createTodayGrooming(previous, record.doneOn);
+
+  return (
+    record.notes !== created.notes ||
+    record.nextDueOn !== created.nextDueOn ||
+    record.isReminderEnabled !== created.isReminderEnabled
+  );
+};
