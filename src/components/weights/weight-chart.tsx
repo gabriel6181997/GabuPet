@@ -54,6 +54,9 @@ export const WeightChart = (props: WeightChartProps) => {
     // 1年を超えると同じ「月/日」が何度も出るので、「年/月」にする
     const formatLabel = totalDays > MAX_MONTH_DAY_RANGE ? formatYearMonth : formatMonthDay;
 
+    // 丸の直径より点の間隔（平均）が狭いと、丸が重なって白い帯に見えるので、線と最新の点だけにする
+    const isCrowded = plotWidth / Math.max(points.length - 1, 1) < POINT_RADIUS * 2;
+
     // 全部の点に x を渡したときだけ、日付の間隔どおりに並ぶ（1つでも欠けると等間隔になる）
     const data = points.map((point, index) => {
       return {
@@ -72,13 +75,14 @@ export const WeightChart = (props: WeightChartProps) => {
             </View>
           ) : null;
         },
+        hideDataPoint: isCrowded && index !== points.length - 1,
         dataPointRadius: index === points.length - 1 ? LATEST_POINT_RADIUS : POINT_RADIUS,
       };
     });
     // 最新の点のほかは、小さい白い点を重ねて白抜きの丸に見せる。
     // 点を自作する customDataPoint は x に対応しておらず、点が線からずれるので使わない
     const pointHoles = data.map((item, index) => {
-      return { value: item.value, x: item.x, hideDataPoint: index === data.length - 1 };
+      return { value: item.value, x: item.x, hideDataPoint: isCrowded || index === data.length - 1 };
     });
 
     return (
