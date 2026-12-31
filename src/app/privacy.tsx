@@ -1,7 +1,11 @@
-import { PlaceholderScreen } from "@/components/ui/placeholder-screen";
+import { useTranslation } from "react-i18next";
+
+import { LegalScreen } from "@/components/legal/legal-screen";
 
 const PrivacyScreen = () => {
-  return <PlaceholderScreen number="30" title="プライバシーポリシー" actions={[]} />;
+  const { t } = useTranslation();
+
+  return <LegalScreen kind="privacy" title={t("settings.privacy")} />;
 };
 
 export default PrivacyScreen;
