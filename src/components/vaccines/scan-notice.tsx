@@ -17,7 +17,7 @@ export const ScanNotice = (props: ScanNoticeProps) => {
 
   // 1つも読み取れなかったときも、手で入力してもらう
   if (props.status === "failed" || (!isReading && props.count === 0)) {
-    return <ErrorMessage message={t("vaccine.scan.failed")} />;
+    return <ErrorMessage message={t("error.scan")} />;
   }
 
   return (

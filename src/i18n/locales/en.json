@@ -261,9 +261,7 @@
       "aiNotice": "The photo is sent to an AI service to read it. It’s saved with this record, but the owner’s name or address on it isn’t saved as scanned data.",
       "saveThis": "Save",
       "reading": "Reading the certificate…",
-      "failed": "We couldn’t read it. Enter the details yourself or retake the photo.",
-      "cameraDeniedTitle": "Camera access is off",
-      "cameraDeniedBody": "Turn on camera access for GabuPet in your phone’s settings."
+      "cameraDeniedTitle": "Camera access is off"
     },
     "deletePhotoTitle": "Delete this photo?"
   },

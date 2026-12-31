@@ -19,7 +19,7 @@ export const CameraDeniedDialog = (props: CameraDeniedDialogProps) => {
 
   return (
     <ConfirmDialog
-      body={t("vaccine.scan.cameraDeniedBody")}
+      body={t("error.photoPermission")}
       confirmLabel={t("dialog.openSettings")}
       icon="camera"
       isVisible={props.isVisible}

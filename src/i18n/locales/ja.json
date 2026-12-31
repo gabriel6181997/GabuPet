@@ -252,9 +252,7 @@
       "aiNotice": "証明書の画像は読み取りのためにAIに送られます。写真はこの記録と一緒に保存し、写っている飼い主の氏名や住所は読み取り結果として保存しません。",
       "saveThis": "この内容で保存",
       "reading": "証明書を読み取っています…",
-      "failed": "読み取れませんでした。手で入力するか、撮り直してください。",
-      "cameraDeniedTitle": "カメラを使えません",
-      "cameraDeniedBody": "スマホの設定でGabuPetのカメラをオンにしてください。"
+      "cameraDeniedTitle": "カメラを使えません"
     },
     "deletePhotoTitle": "写真を削除しますか？"
   },
