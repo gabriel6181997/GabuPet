@@ -15,6 +15,7 @@ import {
 } from "./models";
 import { removePetQueries } from "./record-queries";
 import { type RecordCollection, useMemoryCollection } from "./use-record-collection";
+import { useWeightCollection } from "./weights/use-weight-collection";
 
 type RecordsContextValue = {
   weights: RecordCollection<WeightRecord>;
@@ -32,13 +33,13 @@ type RecordsContextValue = {
 const RecordsContext = createContext<RecordsContextValue | null>(null);
 
 /**
- * ペットの記録を持つ。今はどれも、アプリを開き直すと消える仮の状態。
+ * ペットの記録を持つ。サーバーに保存するのは体重だけで、ほかはアプリを開き直すと消える仮の状態。
  * Supabase につなぐ種類は、useMemoryCollection を useServerCollection に替え、collections と setRecords から外す
  */
 export const RecordsProvider = (props: PropsWithChildren) => {
   const { account } = useSession();
   const userId = account?.userId ?? null;
-  const weights = useMemoryCollection<WeightRecord>();
+  const weights = useWeightCollection();
   const groomings = useMemoryCollection<GroomingRecord>();
   const preventives = useMemoryCollection<Preventive>();
   const treatments = useMemoryCollection<Treatment>();
