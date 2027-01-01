@@ -21,6 +21,8 @@ export type Account = {
   provider: SocialProvider | "email";
   /** LINE からは受け取らないので、null になる */
   email: string | null;
+  /** email がない人に、登録をすすめるアドレス。連携した Google から受け取る。まだ登録されていない */
+  suggestedEmail: string | null;
   /** このアカウントでログインに使える、LINE・Apple・Google */
   linkedProviders: readonly SocialProvider[];
   /** 名前がわからないときは空の文字 */

@@ -4,6 +4,7 @@ import { type AuthError, isAuthRetryableFetchError } from "@supabase/supabase-js
 export type AuthErrorKey =
   | "auth.passwordRule"
   | "error.code"
+  | "error.emailInUse"
   | "error.invalidCredentials"
   | "error.link"
   | "error.linkInUse"
