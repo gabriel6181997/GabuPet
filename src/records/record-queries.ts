@@ -18,3 +18,16 @@ export const removePetQueries = (userId: string, petId: string) => {
   void queryClient.cancelQueries({ queryKey });
   queryClient.removeQueries({ queryKey });
 };
+
+/** 今いるペットのほかの記録を、端末の写しから消す。ほかの端末で削除したペットの記録を残さないため */
+export const keepPetQueries = (userId: string, petIds: readonly string[]) => {
+  const queries = queryClient.getQueryCache().findAll({ queryKey: [recordsKey, userId] });
+
+  queries.forEach((query) => {
+    const petId = query.queryKey[2];
+
+    if (typeof petId === "string" && !petIds.includes(petId)) {
+      removePetQueries(userId, petId);
+    }
+  });
+};
