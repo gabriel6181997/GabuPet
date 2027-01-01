@@ -5,7 +5,15 @@ import { getLatestDate, parseTimestamp } from "@/utils/time";
 type UpdatedRow = { updated_at: string };
 
 /** サーバーにつないだ記録の表。つないだら足す */
-const recordTables = ["weights", "groomings"];
+const recordTables = [
+  "weights",
+  "groomings",
+  "preventives",
+  "preventive_doses",
+  "treatments",
+  "treatment_schedules",
+  "treatment_doses",
+];
 
 /**
  * 自分のデータを、サーバーに最後に保存した日時。まだ何も保存していなければ null。

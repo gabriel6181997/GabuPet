@@ -28,14 +28,18 @@ export const TreatmentCard = (props: TreatmentCardProps) => {
   const today = useToday();
   const { getDaysLeft } = useRecordLabels();
   const { getTreatmentDescription } = useMedicineLabels();
-  const { isSaving, errorKey, save } = useInlineSave();
   const [savingSlot, setSavingSlot] = useState<TreatmentSlot | null>(null);
   const treatment = props.treatment;
   const hasStarted = treatment.startOn <= today;
   const daysLeft = hasStarted && treatment.endOn !== null ? getDaysLeft(treatment.endOn) : null;
-  const hasGivenToday = treatment.schedules.some((schedule) => {
-    return findDose(treatment, schedule.slot, today) !== undefined;
-  });
+  const givenSlots = treatment.schedules
+    .map((schedule) => {
+      return schedule.slot;
+    })
+    .filter((slot) => {
+      return findDose(treatment, slot, today) !== undefined;
+    });
+  const { isSaving, errorKey, save } = useInlineSave(givenSlots.join());
 
   return (
     <Card>
@@ -75,7 +79,7 @@ export const TreatmentCard = (props: TreatmentCardProps) => {
             );
           })}
           {errorKey !== null && <ErrorMessage message={t(errorKey)} />}
-          {hasGivenToday && (
+          {givenSlots.length > 0 && (
             <Text className="font-rounded-medium text-[11px] text-foreground-muted">{t("medicine.undoHint")}</Text>
           )}
         </>
