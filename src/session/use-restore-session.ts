@@ -8,9 +8,10 @@ import { fetchPets } from "@/pets/pets-api";
 import { authStorageKey, supabase } from "@/supabase/client";
 import { isOfflineError } from "@/supabase/request-error";
 
+import { fetchChangedAccount } from "./fetch-changed-account";
 import { fetchSession, loadStoredSession, type SessionData } from "./load-session";
 import { fetchOwner } from "./profile-api";
-import { type Owner, useSession } from "./session-provider";
+import { type Account, type Owner, useSession } from "./session-provider";
 import { useSignIn } from "./use-sign-in";
 import { useClearSession } from "./use-sign-out";
 
@@ -40,7 +41,7 @@ const loadStoredUser = async (): Promise<User | null> => {
  * 電波がなくてもすぐ開けるように、保存した状態を先に使う。使えなくなっていたら、あとから SIGNED_OUT が届く
  */
 export const useRestoreSession = () => {
-  const { account, owner, saveOwner, restartOnboarding } = useSession();
+  const { account, owner, saveOwner, replaceAccount, restartOnboarding } = useSession();
   const { pets, openPets } = usePets();
   const { start } = useSignIn();
   const clearSession = useClearSession();
@@ -57,6 +58,11 @@ export const useRestoreSession = () => {
   const handleLoaded = useEffectEvent((data: SessionData) => {
     start(data);
     setStatus("done");
+  });
+
+  /** ほかの端末で変えた連携とメールアドレスを反映する */
+  const handleAccountFetched = useEffectEvent((stored: Account, fetched: Account) => {
+    replaceAccount(stored, fetched);
   });
 
   /** ほかの端末で変えた名前と画像を反映する。読んでいる間にここで変えていたら、そちらを残す */
@@ -100,6 +106,15 @@ export const useRestoreSession = () => {
       return !isActive || hasSignedOut.current;
     };
 
+    /** 端末に保存したログインの状態から作ったアカウントは、古いことがある */
+    const syncAccount = async (stored: Account) => {
+      const changed = await fetchChangedAccount(stored);
+
+      if (changed && !isCanceled()) {
+        handleAccountFetched(stored, changed);
+      }
+    };
+
     const restore = async () => {
       const user = await loadStoredUser();
 
@@ -121,6 +136,7 @@ export const useRestoreSession = () => {
 
       if (stored) {
         handleLoaded(stored);
+        void syncAccount(stored.session.account);
 
         // 読めなくても、端末の写しで使える
         const [fetchedOwner, fetchedPets] = await Promise.all([
@@ -154,6 +170,7 @@ export const useRestoreSession = () => {
 
         if (!isCanceled()) {
           handleLoaded(data);
+          void syncAccount(data.session.account);
         }
       } catch (error) {
         console.warn("ログインした人のデータを読み込めませんでした", error);

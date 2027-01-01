@@ -20,6 +20,7 @@ import { type SocialProvider, useSession } from "@/session/session-provider";
 import { useLinkProvider } from "@/session/use-link-provider";
 import { useOwner } from "@/session/use-owner";
 import { useSignOut } from "@/session/use-sign-out";
+import { useSyncAccount } from "@/session/use-sync-account";
 
 const AccountScreen = () => {
   const { t } = useTranslation();
@@ -27,6 +28,8 @@ const AccountScreen = () => {
   const { link, pendingProvider, error, clearError } = useLinkProvider();
   const { changePhoto } = useOwner();
   const signOut = useSignOut();
+
+  useSyncAccount();
 
   const [unlinkingProvider, setUnlinkingProvider] = useState<SocialProvider | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);

@@ -77,6 +77,8 @@ type SessionContextValue = {
   saveOwner: (userId: string, values: Partial<Owner>) => void;
   /** メールアドレスや連携を変えたとき。保存している間にログアウトしていたら、何もしない */
   updateAccount: (account: Account) => void;
+  /** サーバーから読み直したとき。読んでいる間にここで変えていたら、そちらを残す */
+  replaceAccount: (previous: Account, next: Account) => void;
   /** 規約に同意し直したとき。登録の途中の人は、登録の続きへ戻る */
   finishConsent: () => void;
   finishOnboarding: () => void;
@@ -143,6 +145,12 @@ export const SessionProvider = (props: PropsWithChildren) => {
     });
   };
 
+  const replaceAccount = (previous: Account, next: Account) => {
+    setSession((current) => {
+      return current?.account === previous ? { ...current, account: next } : current;
+    });
+  };
+
   const finishConsent = () => {
     updateSession({ hasConsent: true });
   };
@@ -180,6 +188,7 @@ export const SessionProvider = (props: PropsWithChildren) => {
         openSession,
         saveOwner,
         updateAccount,
+        replaceAccount,
         finishConsent,
         finishOnboarding,
         restartOnboarding,
