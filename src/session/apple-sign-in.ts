@@ -24,7 +24,8 @@ const readParam = (url: string, name: string) => {
  * 戻り先の URL はほかのアプリに横取りされることがあるので、ログインの情報ではなく、このアプリだけが使えるコードを受け取る
  */
 export const signInWithApple = async (): Promise<SocialSignInResult> => {
-  const redirectTo = createURL("");
+  // "/" を付けて gabupet:/// にする。gabupet:// だと Supabase が gabupet: に縮めて返し、アプリが戻ってきたことに気づけない
+  const redirectTo = createURL("/");
   const { data, error } = await browserSignInClient.auth.signInWithOAuth({
     provider: "apple",
     options: { redirectTo, skipBrowserRedirect: true },

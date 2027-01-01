@@ -73,6 +73,7 @@ GabuPet/
 - Apple でのログインは、iPhone は `apple-sign-in.ios.ts`（iPhone の画面）、Android と Web版は `apple-sign-in.ts`（ブラウザ）に分かれている。片方を直したら、もう片方も見る
 - Apple が名前を教えてくれるのは、iPhone での最初の1回だけ。受け取ったらすぐ `full-name-api.ts` でサーバーに保存する
 - ブラウザを開くログインには `browserSignInClient`（PKCE）を使う。`supabase` を使うと、戻り先の URL にログインの情報がそのまま入る
+- ブラウザを開くログインの戻り先は `createURL("/")`（`gabupet:///`）にし、`config.jsonc` の `additional_redirect_urls` とクラウドの両方に入れる。Expo Go には戻れないので、実機では開発用ビルドで試す
 - どこから始めるかは、サーバーの飼い主・ペット・同意の記録から決める（`src/session/load-session.ts`）。登録が終わったかどうかは、ペットが1匹でもいるかで決める。通知の許可に答えたことは端末にしか残らないので、機種を変えた人にはもう一度聞く
 - 飼い主とペットは端末にも写しを残し、アプリを開いたときは写しを先に使う。どちらかの写しがないときだけ、サーバーを待つ
 - 人ごとのデータを端末に残すときは、ログアウトで消す（`SessionProvider` の `signOut`）
