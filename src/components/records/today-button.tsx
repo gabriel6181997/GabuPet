@@ -1,4 +1,4 @@
-import { Pressable, Text } from "react-native";
+import { ActivityIndicator, Pressable, Text } from "react-native";
 
 import { Icon } from "@/components/ui/icon";
 
@@ -8,6 +8,8 @@ type TodayButtonProps = {
   isDone: boolean;
   tone: "medicine" | "grooming";
   isDisabled?: boolean;
+  /** 保存中。くるくるを出し、二重に押せないようにする */
+  isLoading?: boolean;
   onPress: () => void;
 };
 
@@ -26,16 +28,26 @@ const tones = {
 export const TodayButton = (props: TodayButtonProps) => {
   const style = tones[props.tone][props.isDone ? "done" : "idle"];
 
+  const isLoading = props.isLoading ?? false;
+  const isDisabled = (props.isDisabled ?? false) || isLoading;
+
   return (
     <Pressable
+      accessibilityLabel={props.label}
       accessibilityRole="button"
-      accessibilityState={{ selected: props.isDone, disabled: props.isDisabled }}
+      accessibilityState={{ selected: props.isDone, disabled: isDisabled, busy: isLoading }}
       className={`min-h-11 flex-row items-center justify-center gap-1.5 rounded-[14px] border-[1.5px] px-3 py-2 active:opacity-70 ${style.container}`}
-      disabled={props.isDisabled}
+      disabled={isDisabled}
       onPress={props.onPress}
     >
-      <Icon name="check" size={18} colorClassName={style.accent} />
-      <Text className={`font-rounded-bold text-sm ${style.text}`}>{props.label}</Text>
+      {isLoading ? (
+        <ActivityIndicator colorClassName={style.accent} />
+      ) : (
+        <>
+          <Icon name="check" size={18} colorClassName={style.accent} />
+          <Text className={`font-rounded-bold text-sm ${style.text}`}>{props.label}</Text>
+        </>
+      )}
     </Pressable>
   );
 };

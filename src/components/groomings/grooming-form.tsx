@@ -7,7 +7,6 @@ import { FormDateField } from "@/components/form/form-date-field";
 import { FormTextField } from "@/components/form/form-text-field";
 import { FormToggleRow } from "@/components/form/form-toggle-row";
 import { RecordFormScreen } from "@/components/records/record-form-screen";
-import { useHasFormErrors } from "@/hooks/use-has-form-errors";
 import { useToday } from "@/hooks/use-today";
 import { useReminderTimeText } from "@/notifications/use-reminder-time-text";
 import {
@@ -18,15 +17,17 @@ import {
 import { groomingKinds } from "@/records/groomings/grooming-list";
 import { usePetRecords } from "@/records/use-pet-records";
 import { useRecordLabels } from "@/records/use-record-labels";
+import { type DeleteErrorKey, type SaveErrorKey } from "@/supabase/request-error";
 import { addDays } from "@/utils/date";
+import { submitForm } from "@/utils/submit-form";
 
 type GroomingFormProps = {
   title: string;
   defaultValues: GroomingFormInput;
   /** 編集している記録。同じ日の記録があるかを確かめるときに、自分を除く */
   recordId?: string;
-  onSave: (values: GroomingFormValues) => void;
-  onDelete?: () => void;
+  onSave: (values: GroomingFormValues) => Promise<SaveErrorKey | null>;
+  onDelete?: () => Promise<DeleteErrorKey | null>;
 };
 
 /** お手入れの記録と編集（35） */
@@ -44,15 +45,14 @@ export const GroomingForm = (props: GroomingFormProps) => {
     defaultValues: props.defaultValues,
     mode: "onTouched",
   });
-  const hasErrors = useHasFormErrors(form.control);
   const doneOn = useWatch({ control: form.control, name: "doneOn" });
 
   const handleSubmit = () => {
-    void form.handleSubmit(props.onSave)();
+    submitForm(form, props.onSave);
   };
 
   return (
-    <RecordFormScreen hasErrors={hasErrors} title={props.title} onDelete={props.onDelete} onSubmit={handleSubmit}>
+    <RecordFormScreen control={form.control} title={props.title} onDelete={props.onDelete} onSubmit={handleSubmit}>
       <FormChipGroup
         control={form.control}
         deps={["doneOn"]}

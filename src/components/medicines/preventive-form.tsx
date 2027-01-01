@@ -10,7 +10,6 @@ import { FormToggleRow } from "@/components/form/form-toggle-row";
 import { SeasonFields } from "@/components/medicines/season-fields";
 import { RecordFormScreen } from "@/components/records/record-form-screen";
 import { ReadOnlyField } from "@/components/ui/read-only-field";
-import { useHasFormErrors } from "@/hooks/use-has-form-errors";
 import { useToday } from "@/hooks/use-today";
 import { useFormatters } from "@/i18n/use-formatters";
 import { useReminderTimeText } from "@/notifications/use-reminder-time-text";
@@ -23,7 +22,9 @@ import {
 } from "@/records/medicines/preventive-form-schema";
 import { getNextPreventiveDate } from "@/records/medicines/preventive-schedule";
 import { useMedicineLabels } from "@/records/medicines/use-medicine-labels";
+import { type DeleteErrorKey, type SaveErrorKey } from "@/supabase/request-error";
 import { addDays, type DateString } from "@/utils/date";
+import { submitForm } from "@/utils/submit-form";
 
 type PreventiveFormProps = {
   title: string;
@@ -32,8 +33,8 @@ type PreventiveFormProps = {
   previousGivenOn?: DateString | null;
   /** 予防薬・治療薬の切り替え。追加のときだけ出す */
   header?: ReactNode;
-  onSave: (values: PreventiveFormValues) => void;
-  onDelete?: () => void;
+  onSave: (values: PreventiveFormValues) => Promise<SaveErrorKey | null>;
+  onDelete?: () => Promise<DeleteErrorKey | null>;
 };
 
 const categories = ["heartworm", "flea_tick", "deworming", "other"] as const;
@@ -52,7 +53,6 @@ export const PreventiveForm = (props: PreventiveFormProps) => {
     mode: "onTouched",
   });
   const control = form.control;
-  const hasErrors = useHasFormErrors(control);
   const [category, givenOn, interval, seasonStartMonth, seasonEndMonth] = useWatch({
     control,
     name: ["category", "givenOn", "interval", "seasonStartMonth", "seasonEndMonth"],
@@ -71,11 +71,11 @@ export const PreventiveForm = (props: PreventiveFormProps) => {
   };
 
   const handleSubmit = () => {
-    void form.handleSubmit(props.onSave)();
+    submitForm(form, props.onSave);
   };
 
   return (
-    <RecordFormScreen hasErrors={hasErrors} title={props.title} onDelete={props.onDelete} onSubmit={handleSubmit}>
+    <RecordFormScreen control={control} title={props.title} onDelete={props.onDelete} onSubmit={handleSubmit}>
       {props.header}
       <FormChipGroup
         control={control}

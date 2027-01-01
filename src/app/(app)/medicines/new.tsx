@@ -1,4 +1,3 @@
-import { randomUUID } from "expo-crypto";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 
@@ -15,23 +14,32 @@ import {
 import { createTreatmentForm, toTreatment, type TreatmentFormValues } from "@/records/medicines/treatment-form-schema";
 import { useMedicineTab } from "@/records/medicines/use-medicine-tab";
 import { useRecords } from "@/records/records-provider";
+import { useRecordCreator } from "@/records/use-record-creator";
+
+const handlePreventiveAdded = () => {
+  router.dismissTo({ pathname: "/medicines", params: { tab: "preventive" } });
+};
+
+const handleTreatmentAdded = () => {
+  router.dismissTo({ pathname: "/medicines", params: { tab: "treatment" } });
+};
 
 const NewMedicineScreen = () => {
   const { t } = useTranslation();
   const today = useToday();
   const pet = useSelectedPet();
   const { preventives, treatments } = useRecords();
+  const preventiveCreator = useRecordCreator(preventives, handlePreventiveAdded);
+  const treatmentCreator = useRecordCreator(treatments, handleTreatmentAdded);
   const { tab, handleTabChange } = useMedicineTab();
   const tabs = <MedicineTabs value={tab} onChange={handleTabChange} />;
 
   const handlePreventiveSave = (values: PreventiveFormValues) => {
-    preventives.add(toPreventive({ id: randomUUID(), petId: pet.id }, [], values));
-    router.dismissTo({ pathname: "/medicines", params: { tab: "preventive" } });
+    return preventiveCreator.addRecord(toPreventive({ id: preventiveCreator.recordId, petId: pet.id }, [], values));
   };
 
   const handleTreatmentSave = (values: TreatmentFormValues) => {
-    treatments.add(toTreatment({ id: randomUUID(), petId: pet.id, doses: [] }, values));
-    router.dismissTo({ pathname: "/medicines", params: { tab: "treatment" } });
+    return treatmentCreator.addRecord(toTreatment({ id: treatmentCreator.recordId, petId: pet.id, doses: [] }, values));
   };
 
   return tab === "preventive" ? (

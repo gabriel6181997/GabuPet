@@ -1705,6 +1705,40 @@
     "@tailwindcss/oxide-win32-arm64-msvc" "4.3.3"
     "@tailwindcss/oxide-win32-x64-msvc" "4.3.3"
 
+"@tanstack/query-async-storage-persister@^5.109.0":
+  version "5.109.0"
+  resolved "https://registry.yarnpkg.com/@tanstack/query-async-storage-persister/-/query-async-storage-persister-5.109.0.tgz#8a0c225c69b1f3f19bfab6cdba0bec25c040cad8"
+  integrity sha512-G6gyN0aETExuyb33s2YzTBLM+Upga+It2+yDyuLcE3rT0PeRpCLsm3buQc4PhNfidKZuVN8lBKpmRPfCr25GAA==
+  dependencies:
+    "@tanstack/query-core" "5.109.0"
+    "@tanstack/query-persist-client-core" "5.109.0"
+
+"@tanstack/query-core@5.109.0":
+  version "5.109.0"
+  resolved "https://registry.yarnpkg.com/@tanstack/query-core/-/query-core-5.109.0.tgz#d74da7f6abb4a2fd6db22da808184b7e08db9e3e"
+  integrity sha512-D4HU6uqb2+PQfew0sr2nPJNrN3r10DNohrrlRoqaPXu8UznIt0VlIpfVRAlihfnmt3J0clIc/inD5qja5c2Weg==
+
+"@tanstack/query-persist-client-core@5.109.0":
+  version "5.109.0"
+  resolved "https://registry.yarnpkg.com/@tanstack/query-persist-client-core/-/query-persist-client-core-5.109.0.tgz#68f5b72bdfa5926750fe04682ef7b63d6955393a"
+  integrity sha512-cZppOZ2tHLUyCcHFX0jlPI+brMmmFF5fx3+R0hJn3UEmyg9jUvpef/qIhjBv2obtbh+UdU7iMepAmQimd/fkBw==
+  dependencies:
+    "@tanstack/query-core" "5.109.0"
+
+"@tanstack/react-query-persist-client@^5.109.0":
+  version "5.109.0"
+  resolved "https://registry.yarnpkg.com/@tanstack/react-query-persist-client/-/react-query-persist-client-5.109.0.tgz#19e0daca3ab43e808fefdc7868a60bd9c15fa9ed"
+  integrity sha512-32lZAwJPVxD6SJT3sXWhKRVCd4a424ncLIEvwwYIjJd2omGx/yFoCTe5AX/ZQyWtefLCr8IAhdtNiTkCvBqytw==
+  dependencies:
+    "@tanstack/query-persist-client-core" "5.109.0"
+
+"@tanstack/react-query@^5.109.0":
+  version "5.109.0"
+  resolved "https://registry.yarnpkg.com/@tanstack/react-query/-/react-query-5.109.0.tgz#c52412f98200006ba125d2b2c7da73012da8243e"
+  integrity sha512-qjyRLMe2kAm2yfoKdj+epKcQ/OcFggVDvDAr1MHxrOnoRKTx9oHqdynnVXjuIG8NsP861td1QvwD4OTesUSdwg==
+  dependencies:
+    "@tanstack/query-core" "5.109.0"
+
 "@tybys/wasm-util@^0.10.2":
   version "0.10.5"
   resolved "https://registry.yarnpkg.com/@tybys/wasm-util/-/wasm-util-0.10.5.tgz#b3404a492dfbd65ba1c41c6f0a21f5e2d19b9053"
@@ -3473,6 +3507,11 @@ expo-modules-macros@0.33.0:
     "@expo/modules-macros-linux-x64" "0.33.0"
     "@expo/modules-macros-win32-arm64" "0.33.0"
     "@expo/modules-macros-win32-x64" "0.33.0"
+
+expo-network@~58.0.6:
+  version "58.0.6"
+  resolved "https://registry.yarnpkg.com/expo-network/-/expo-network-58.0.6.tgz#cbca70f442b471461924cb4953e9ea34521e3cd4"
+  integrity sha512-4Kh1ogvxetDiR9IJwHUCYUoY7iQ4uvDQlcNWH33UqFgc4EVCOvijTh1P2ntdWza3aaskXnGzk510yyu7SRGVmQ==
 
 expo-notifications@~58.1.12:
   version "58.1.12"

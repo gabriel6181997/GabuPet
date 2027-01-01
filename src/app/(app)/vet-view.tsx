@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Text } from "react-native";
 
+import { RecordsGate } from "@/components/records/records-gate";
 import { Screen } from "@/components/ui/screen";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { ConditionTable } from "@/components/vet-notes/condition-table";
@@ -16,6 +17,17 @@ import { usePetRecords } from "@/records/use-pet-records";
 import { findCurrentVetNote, getVetNoteDetails } from "@/records/vet-notes/vet-note-list";
 import { useSession } from "@/session/session-provider";
 
+// 獣医師に見せるので、1つでも読めていなければ、「記録なし」と出さずに待つ
+const vetViewKinds = [
+  "vaccines",
+  "weights",
+  "preventives",
+  "treatments",
+  "vetNotes",
+  "conditions",
+  "vetVisits",
+] as const;
+
 const VetViewScreen = () => {
   const { t } = useTranslation();
   const today = useToday();
@@ -27,19 +39,21 @@ const VetViewScreen = () => {
   return (
     <Screen header={<ScreenHeader isWhite title={t("vetView.title")} />} isWhite>
       <PetProfileCard ownerName={owner?.name ?? null} pet={pet} />
-      <HealthTiles vaccines={petRecords.vaccines} weights={petRecords.weights} />
-      <SectionCard title={t("vetView.thisVisit")} tone="vetNote">
-        {current === null ? (
-          <Text className="font-rounded-medium text-[13px] text-foreground-muted">{t("vetView.noNote")}</Text>
-        ) : (
-          <>
-            <MainConcern text={current.note.mainConcern} />
-            <ConditionTable conditions={current.conditions} />
-          </>
-        )}
-      </SectionCard>
-      {current !== null && current.note.questions.length > 0 && <QuestionCard questions={current.note.questions} />}
-      <MedicineSummaryCard preventives={petRecords.preventives} treatments={petRecords.treatments} />
+      <RecordsGate kinds={vetViewKinds}>
+        <HealthTiles vaccines={petRecords.vaccines} weights={petRecords.weights} />
+        <SectionCard title={t("vetView.thisVisit")} tone="vetNote">
+          {current === null ? (
+            <Text className="font-rounded-medium text-[13px] text-foreground-muted">{t("vetView.noNote")}</Text>
+          ) : (
+            <>
+              <MainConcern text={current.note.mainConcern} />
+              <ConditionTable conditions={current.conditions} />
+            </>
+          )}
+        </SectionCard>
+        {current !== null && current.note.questions.length > 0 && <QuestionCard questions={current.note.questions} />}
+        <MedicineSummaryCard preventives={petRecords.preventives} treatments={petRecords.treatments} />
+      </RecordsGate>
     </Screen>
   );
 };

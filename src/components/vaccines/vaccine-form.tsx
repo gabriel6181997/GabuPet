@@ -10,7 +10,6 @@ import { ClinicField } from "@/components/records/clinic-field";
 import { RecordFormScreen } from "@/components/records/record-form-screen";
 import { VaccinePetBar } from "@/components/vaccines/vaccine-pet-bar";
 import { VaccineTypeFields } from "@/components/vaccines/vaccine-type-fields";
-import { useHasFormErrors } from "@/hooks/use-has-form-errors";
 import { useToday } from "@/hooks/use-today";
 import { useReminderTimeText } from "@/notifications/use-reminder-time-text";
 import { useSelectedPet } from "@/pets/pet-provider";
@@ -21,7 +20,9 @@ import {
   type VaccineFormValues,
 } from "@/records/vaccines/vaccine-form-schema";
 import { getCombinationCount } from "@/records/vaccines/vaccine-types";
+import { type DeleteErrorKey, type SaveErrorKey } from "@/supabase/request-error";
 import { addDays } from "@/utils/date";
+import { submitForm } from "@/utils/submit-form";
 
 type VaccineFormProps = {
   title: string;
@@ -34,8 +35,8 @@ type VaccineFormProps = {
   reading?: CertificateReading | null;
   submitLabel?: string;
   footer?: ReactNode;
-  onSave: (values: VaccineFormValues) => void;
-  onDelete?: () => void;
+  onSave: (values: VaccineFormValues) => Promise<SaveErrorKey | null>;
+  onDelete?: () => Promise<DeleteErrorKey | null>;
 };
 
 /** ワクチンの記録（12）・読み取り結果の確認（12c）・編集（13） */
@@ -50,7 +51,6 @@ export const VaccineForm = (props: VaccineFormProps) => {
     mode: "onTouched",
   });
   const control = form.control;
-  const hasErrors = useHasFormErrors(control);
   const administeredOn = useWatch({ control, name: "administeredOn" });
   const reading = props.reading;
   const isScan = reading !== undefined;
@@ -71,7 +71,7 @@ export const VaccineForm = (props: VaccineFormProps) => {
   };
 
   const handleSubmit = () => {
-    void form.handleSubmit(props.onSave)();
+    submitForm(form, props.onSave);
   };
 
   // 狂犬病に変えると「何種混合か」の欄が消えるので、その欄のエラーも消す
@@ -84,7 +84,7 @@ export const VaccineForm = (props: VaccineFormProps) => {
   return (
     <RecordFormScreen
       footer={props.footer}
-      hasErrors={hasErrors}
+      control={control}
       submitLabel={props.submitLabel}
       title={props.title}
       onDelete={props.onDelete}

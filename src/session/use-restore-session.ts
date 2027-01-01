@@ -5,6 +5,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { type Pet } from "@/pets/pet";
 import { usePets } from "@/pets/pet-provider";
 import { fetchPets } from "@/pets/pets-api";
+import { keepPetQueries } from "@/records/record-queries";
 import { authStorageKey, supabase } from "@/supabase/client";
 import { isOfflineError } from "@/supabase/request-error";
 
@@ -79,6 +80,12 @@ export const useRestoreSession = () => {
     }
 
     openPets(userId, fetched);
+    keepPetQueries(
+      userId,
+      fetched.map((pet) => {
+        return pet.id;
+      }),
+    );
 
     // ほかの端末で、最後のペットを削除していたとき
     if (fetched.length === 0) {

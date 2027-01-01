@@ -9,19 +9,20 @@ import { ClinicField } from "@/components/records/clinic-field";
 import { RecordFormScreen } from "@/components/records/record-form-screen";
 import { NoteLabel } from "@/components/vet-notes/note-label";
 import { VisitTestFields } from "@/components/vet-notes/visit-test-fields";
-import { useHasFormErrors } from "@/hooks/use-has-form-errors";
 import { useToday } from "@/hooks/use-today";
 import { useReminderTimeText } from "@/notifications/use-reminder-time-text";
 import { type VetNote } from "@/records/models";
 import { type VisitFormInput, visitFormSchema, type VisitFormValues } from "@/records/vet-notes/visit-form-schema";
+import { type DeleteErrorKey, type SaveErrorKey } from "@/supabase/request-error";
 import { addDays } from "@/utils/date";
+import { submitForm } from "@/utils/submit-form";
 
 type VisitFormProps = {
   title: string;
   note: VetNote;
   defaultValues: VisitFormInput;
-  onSave: (values: VisitFormValues) => void;
-  onDelete?: () => void;
+  onSave: (values: VisitFormValues) => Promise<SaveErrorKey | null>;
+  onDelete?: () => Promise<DeleteErrorKey | null>;
 };
 
 /** 通院メモの記録と編集（22c） */
@@ -35,15 +36,14 @@ export const VisitForm = (props: VisitFormProps) => {
     mode: "onTouched",
   });
   const control = form.control;
-  const hasErrors = useHasFormErrors(control);
   const visitedOn = useWatch({ control, name: "visitedOn" });
 
   const handleSubmit = () => {
-    void form.handleSubmit(props.onSave)();
+    submitForm(form, props.onSave);
   };
 
   return (
-    <RecordFormScreen hasErrors={hasErrors} title={props.title} onDelete={props.onDelete} onSubmit={handleSubmit}>
+    <RecordFormScreen control={control} title={props.title} onDelete={props.onDelete} onSubmit={handleSubmit}>
       <NoteLabel note={props.note} />
       <FormDateField
         control={control}

@@ -4,8 +4,11 @@ import { getLatestDate, parseTimestamp } from "@/utils/time";
 
 type UpdatedRow = { updated_at: string };
 
-/** 自分のデータを、サーバーに最後に保存した日時。まだ何も保存していなければ null。記録をつないだら、その表も足す */
-export const fetchLastSavedAt = async (userId: string) => {
+/**
+ * 自分のデータを、サーバーに最後に保存した日時。まだ何も保存していなければ null。記録をつないだら、その表も足す。
+ * 記録の表は、必ずペットで絞る。絞らないと、ほかの人の行まで1つずつ調べることになって遅い
+ */
+export const fetchLastSavedAt = async (userId: string, petIds: readonly string[]): Promise<string | null> => {
   const results = await Promise.all([
     supabase.from("profiles").select("updated_at").eq("id", userId).overrideTypes<UpdatedRow[], { merge: false }>(),
     supabase
@@ -14,9 +17,16 @@ export const fetchLastSavedAt = async (userId: string) => {
       .order("updated_at", { ascending: false })
       .limit(1)
       .overrideTypes<UpdatedRow[], { merge: false }>(),
+    supabase
+      .from("weights")
+      .select("updated_at")
+      .in("pet_id", petIds)
+      .order("updated_at", { ascending: false })
+      .limit(1)
+      .overrideTypes<UpdatedRow[], { merge: false }>(),
   ]);
 
-  return getLatestDate(
+  const latest = getLatestDate(
     results.flatMap(({ data, error, status }) => {
       if (error) {
         throw createRequestError(status === 0, error);
@@ -27,4 +37,6 @@ export const fetchLastSavedAt = async (userId: string) => {
       });
     }),
   );
+
+  return latest && latest.toISOString();
 };

@@ -35,7 +35,7 @@ export const PreventiveList = () => {
     };
 
     const handleTodayPress = () => {
-      collection.update(toggleGivenToday(preventive, today));
+      return collection.update(toggleGivenToday(preventive, today));
     };
 
     return (

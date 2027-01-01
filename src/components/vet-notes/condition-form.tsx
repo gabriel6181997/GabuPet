@@ -8,7 +8,6 @@ import { FormTextField } from "@/components/form/form-text-field";
 import { RecordFormScreen } from "@/components/records/record-form-screen";
 import { ConditionLevelField } from "@/components/vet-notes/condition-level-field";
 import { NoteLabel } from "@/components/vet-notes/note-label";
-import { useHasFormErrors } from "@/hooks/use-has-form-errors";
 import { useToday } from "@/hooks/use-today";
 import { type VetNote } from "@/records/models";
 import {
@@ -16,13 +15,15 @@ import {
   conditionFormSchema,
   type ConditionFormValues,
 } from "@/records/vet-notes/condition-form-schema";
+import { type DeleteErrorKey, type SaveErrorKey } from "@/supabase/request-error";
+import { submitForm } from "@/utils/submit-form";
 
 type ConditionFormProps = {
   title: string;
   note: VetNote;
   defaultValues: ConditionFormInput;
-  onSave: (values: ConditionFormValues) => void;
-  onDelete?: () => void;
+  onSave: (values: ConditionFormValues) => Promise<SaveErrorKey | null>;
+  onDelete?: () => Promise<DeleteErrorKey | null>;
 };
 
 /** 体調の記録と編集（22b） */
@@ -34,14 +35,13 @@ export const ConditionForm = (props: ConditionFormProps) => {
     defaultValues: props.defaultValues,
     mode: "onTouched",
   });
-  const hasErrors = useHasFormErrors(form.control);
 
   const handleSubmit = () => {
-    void form.handleSubmit(props.onSave)();
+    submitForm(form, props.onSave);
   };
 
   return (
-    <RecordFormScreen hasErrors={hasErrors} title={props.title} onDelete={props.onDelete} onSubmit={handleSubmit}>
+    <RecordFormScreen control={form.control} title={props.title} onDelete={props.onDelete} onSubmit={handleSubmit}>
       <NoteLabel note={props.note} />
       <FormDateField control={form.control} label={t("common.date")} maximumDate={today} name="loggedOn" />
       <FormChipGroup

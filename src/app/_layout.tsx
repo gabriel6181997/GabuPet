@@ -1,5 +1,7 @@
 import "../global.css";
 
+import { useIsRestoring } from "@tanstack/react-query";
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { useFonts } from "expo-font";
 import { SplashScreen, Stack } from "expo-router";
 import { maybeCompleteAuthSession } from "expo-web-browser";
@@ -15,6 +17,8 @@ import { LanguageProvider } from "@/i18n/language-provider";
 import { NotificationSettingsProvider } from "@/notifications/notification-settings-provider";
 import { BreedPickerProvider } from "@/pets/breed-picker-provider";
 import { PetProvider } from "@/pets/pet-provider";
+import { queryClient } from "@/query/query-client";
+import { copyOptions } from "@/query/query-copy";
 import { RecordsProvider } from "@/records/records-provider";
 import { SessionProvider, type SessionStage, useSession } from "@/session/session-provider";
 import { useRestoreSession } from "@/session/use-restore-session";
@@ -43,21 +47,24 @@ const entryRoutes = {
 const RootNavigator = () => {
   const { stage } = useSession();
   const { status, retry } = useRestoreSession();
+  // 端末に残した記録の写しを読み終わるまで待つ。待たないと、写しがあっても一瞬「読み込み中」になる
+  const isRestoringCopy = useIsRestoring();
+  const isReading = status === "reading" || isRestoringCopy;
   const entryRoute = entryRoutes[stage];
   const screenOptions = useStackScreenOptions();
 
   useEffect(() => {
-    if (status !== "reading") {
+    if (!isReading) {
       SplashScreen.hideAsync();
     }
-  }, [status]);
+  }, [isReading]);
 
   const handleRetry = () => {
     retry();
   };
 
   // どこから始めるかが決まるまで、ログインしている人にログイン画面が見えないようにする
-  if (status === "reading") {
+  if (isReading) {
     return null;
   }
 
@@ -100,17 +107,19 @@ const RootContent = () => {
 
   return (
     <SafeAreaListener onChange={handleSafeAreaChange}>
-      <SessionProvider>
-        <PetProvider>
-          <RecordsProvider>
-            <NotificationSettingsProvider>
-              <BreedPickerProvider>
-                <RootNavigator />
-              </BreedPickerProvider>
-            </NotificationSettingsProvider>
-          </RecordsProvider>
-        </PetProvider>
-      </SessionProvider>
+      <PersistQueryClientProvider client={queryClient} persistOptions={copyOptions}>
+        <SessionProvider>
+          <PetProvider>
+            <RecordsProvider>
+              <NotificationSettingsProvider>
+                <BreedPickerProvider>
+                  <RootNavigator />
+                </BreedPickerProvider>
+              </NotificationSettingsProvider>
+            </RecordsProvider>
+          </PetProvider>
+        </SessionProvider>
+      </PersistQueryClientProvider>
     </SafeAreaListener>
   );
 };

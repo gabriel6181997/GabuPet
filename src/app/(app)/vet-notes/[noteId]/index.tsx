@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import { RecordsGate } from "@/components/records/records-gate";
 import { NotFound } from "@/components/ui/not-found";
 import { Paragraph } from "@/components/ui/paragraph";
 import { Screen } from "@/components/ui/screen";
@@ -14,17 +15,26 @@ import { MainConcern } from "@/components/vet-notes/main-concern";
 import { QuestionCard } from "@/components/vet-notes/question-card";
 import { SectionCard } from "@/components/vet-notes/section-card";
 import { VisitCard } from "@/components/vet-notes/visit-card";
+import { useRecordsStatus } from "@/records/use-records-status";
 import { useVetNote } from "@/records/vet-notes/use-vet-note";
 import { useVetNoteLabels } from "@/records/vet-notes/use-vet-note-labels";
+
+// 体調や通院メモだけ読めなかったときに、「記録なし」と出さないように、3つともそろうのを待つ
+const noteKinds = ["vetNotes", "conditions", "vetVisits"] as const;
 
 const VetNoteScreen = () => {
   const { t } = useTranslation();
   const { noteId, isNew } = useLocalSearchParams<{ noteId: string; isNew?: string }>();
   const { detail, deleteVetNote } = useVetNote(noteId);
+  const { status } = useRecordsStatus(noteKinds);
   const { getPeriodSummary } = useVetNoteLabels();
 
-  if (!detail) {
-    return <NotFound />;
+  if (!detail || status !== "ready") {
+    return (
+      <RecordsGate kinds={noteKinds} screenTitle={t("vetNote.title")}>
+        <NotFound />
+      </RecordsGate>
+    );
   }
 
   const { note, conditions, visits } = detail;
@@ -54,7 +64,7 @@ const VetNoteScreen = () => {
   };
 
   const handleDelete = () => {
-    deleteVetNote();
+    return deleteVetNote();
   };
 
   return (

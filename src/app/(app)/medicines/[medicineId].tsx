@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { PreventiveForm } from "@/components/medicines/preventive-form";
 import { TreatmentForm } from "@/components/medicines/treatment-form";
+import { RecordsGate } from "@/components/records/records-gate";
 import { NotFound } from "@/components/ui/not-found";
 import { type PreventiveFormValues, toPreventive, toPreventiveForm } from "@/records/medicines/preventive-form-schema";
 import { toTreatment, toTreatmentForm, type TreatmentFormValues } from "@/records/medicines/treatment-form-schema";
@@ -30,11 +31,11 @@ const EditMedicineScreen = () => {
     const olderDates = preventive.givenDates.slice(0, -1);
 
     const handleSave = (values: PreventiveFormValues) => {
-      preventiveEditor.saveRecord(toPreventive(preventive, olderDates, values));
+      return preventiveEditor.saveRecord(toPreventive(preventive, olderDates, values));
     };
 
     const handleDelete = () => {
-      preventiveEditor.deleteRecord();
+      return preventiveEditor.deleteRecord();
     };
 
     return (
@@ -51,11 +52,11 @@ const EditMedicineScreen = () => {
 
   if (treatment) {
     const handleSave = (values: TreatmentFormValues) => {
-      treatmentEditor.saveRecord(toTreatment(treatment, values));
+      return treatmentEditor.saveRecord(toTreatment(treatment, values));
     };
 
     const handleDelete = () => {
-      treatmentEditor.deleteRecord();
+      return treatmentEditor.deleteRecord();
     };
 
     return (
@@ -69,7 +70,11 @@ const EditMedicineScreen = () => {
     );
   }
 
-  return <NotFound />;
+  return (
+    <RecordsGate kinds={["preventives", "treatments"]} screenTitle={t("medicine.title")}>
+      <NotFound />
+    </RecordsGate>
+  );
 };
 
 export default EditMedicineScreen;

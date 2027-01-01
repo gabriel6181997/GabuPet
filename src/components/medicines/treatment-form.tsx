@@ -10,7 +10,6 @@ import { FormTextField } from "@/components/form/form-text-field";
 import { FormToggleRow } from "@/components/form/form-toggle-row";
 import { TreatmentTimes } from "@/components/medicines/treatment-times";
 import { RecordFormScreen } from "@/components/records/record-form-screen";
-import { useHasFormErrors } from "@/hooks/use-has-form-errors";
 import { useToday } from "@/hooks/use-today";
 import { useFormatters } from "@/i18n/use-formatters";
 import {
@@ -20,15 +19,17 @@ import {
 } from "@/records/medicines/treatment-form-schema";
 import { treatmentSlots } from "@/records/medicines/treatment-schedule";
 import { useMedicineLabels } from "@/records/medicines/use-medicine-labels";
+import { type DeleteErrorKey, type SaveErrorKey } from "@/supabase/request-error";
 import { type DateString } from "@/utils/date";
+import { submitForm } from "@/utils/submit-form";
 
 type TreatmentFormProps = {
   title: string;
   defaultValues: TreatmentFormInput;
   /** 予防薬・治療薬の切り替え。追加のときだけ出す */
   header?: ReactNode;
-  onSave: (values: TreatmentFormValues) => void;
-  onDelete?: () => void;
+  onSave: (values: TreatmentFormValues) => Promise<SaveErrorKey | null>;
+  onDelete?: () => Promise<DeleteErrorKey | null>;
 };
 
 /** 治療薬の追加と編集（17） */
@@ -43,7 +44,6 @@ export const TreatmentForm = (props: TreatmentFormProps) => {
     mode: "onTouched",
   });
   const control = form.control;
-  const hasErrors = useHasFormErrors(control);
   const [slots, times, startOn] = useWatch({ control, name: ["slots", "times", "startOn"] });
   // 朝8:00・夜20:00
   const reminderTimes = slots
@@ -58,11 +58,11 @@ export const TreatmentForm = (props: TreatmentFormProps) => {
   };
 
   const handleSubmit = () => {
-    void form.handleSubmit(props.onSave)();
+    submitForm(form, props.onSave);
   };
 
   return (
-    <RecordFormScreen hasErrors={hasErrors} title={props.title} onDelete={props.onDelete} onSubmit={handleSubmit}>
+    <RecordFormScreen control={control} title={props.title} onDelete={props.onDelete} onSubmit={handleSubmit}>
       {props.header}
       <FormTextField control={control} label={t("medicine.name")} name="name" />
       <FormTextField control={control} hint={t("medicine.doseHint")} label={t("medicine.dose")} name="dose" />

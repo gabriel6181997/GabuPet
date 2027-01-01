@@ -4,9 +4,11 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { GroomingCard } from "@/components/groomings/grooming-card";
+import { RecordsGate } from "@/components/records/records-gate";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Screen } from "@/components/ui/screen";
 import { ScreenHeader } from "@/components/ui/screen-header";
+import { useDeleteDialog } from "@/hooks/use-delete-dialog";
 import { useToday } from "@/hooks/use-today";
 import {
   createTodayGrooming,
@@ -28,17 +30,9 @@ const GroomingScreen = () => {
   const { groomings } = usePetRecords();
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  const handleDeleteCancel = () => {
-    setDeletingId(null);
-  };
-
-  const handleDeleteConfirm = () => {
-    if (deletingId !== null) {
-      collection.remove(deletingId);
-    }
-
-    setDeletingId(null);
-  };
+  const deleteDialog = useDeleteDialog(async () => {
+    return deletingId === null ? null : collection.remove(deletingId);
+  });
 
   return (
     <Screen
@@ -50,51 +44,58 @@ const GroomingScreen = () => {
         />
       }
     >
-      {groomingKinds.map((kind) => {
-        const latest = findLatestGrooming(groomings, kind) ?? null;
+      <RecordsGate kinds={["groomings"]}>
+        {groomingKinds.map((kind) => {
+          const latest = findLatestGrooming(groomings, kind) ?? null;
 
-        const handleKindPress = () => {
-          router.push({ pathname: "/grooming/new", params: { kind } });
-        };
+          const handleKindPress = () => {
+            router.push({ pathname: "/grooming/new", params: { kind } });
+          };
 
-        const handleLastPress = () => {
-          if (latest) {
-            router.push({ pathname: "/grooming/[groomingId]", params: { groomingId: latest.id } });
-          }
-        };
+          const handleLastPress = () => {
+            if (latest) {
+              router.push({ pathname: "/grooming/[groomingId]", params: { groomingId: latest.id } });
+            }
+          };
 
-        // もう一度押したときは、今日の分を取り消す。フォームで入れた内容があれば、消す前に確かめる
-        const handleTodayPress = () => {
-          if (latest?.doneOn === today) {
+          // もう一度押したときは、今日の分を取り消す。フォームで入れた内容があれば、消す前に確かめる
+          const handleTodayPress = async () => {
+            if (!latest) {
+              return null;
+            }
+
+            if (latest.doneOn !== today) {
+              return collection.add({ ...createTodayGrooming(latest, today), id: randomUUID() });
+            }
+
             if (hasEnteredDetails(groomings, latest)) {
               setDeletingId(latest.id);
-            } else {
-              collection.remove(latest.id);
-            }
-          } else if (latest) {
-            collection.add({ ...createTodayGrooming(latest, today), id: randomUUID() });
-          }
-        };
+              deleteDialog.open();
 
-        return (
-          <GroomingCard
-            key={kind}
-            kind={kind}
-            latest={latest}
-            onAddPress={handleKindPress}
-            onLastPress={handleLastPress}
-            onTodayPress={handleTodayPress}
-          />
-        );
-      })}
+              return null;
+            }
+
+            return collection.remove(latest.id);
+          };
+
+          return (
+            <GroomingCard
+              key={kind}
+              kind={kind}
+              latest={latest}
+              onAddPress={handleKindPress}
+              onLastPress={handleLastPress}
+              onTodayPress={handleTodayPress}
+            />
+          );
+        })}
+      </RecordsGate>
       <ConfirmDialog
+        {...deleteDialog.dialogProps}
         body={t("common.cannotUndo")}
         confirmLabel={t("common.delete")}
-        isVisible={deletingId !== null}
         title={t("dialog.deleteRecordTitle")}
         tone="danger"
-        onCancel={handleDeleteCancel}
-        onConfirm={handleDeleteConfirm}
       />
     </Screen>
   );

@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { type ImageSourcePropType } from "react-native";
 
+import { RecordsGate } from "@/components/records/records-gate";
 import { NotFound } from "@/components/ui/not-found";
 import { CertificatePhotoField } from "@/components/vaccines/certificate-photo-field";
 import { VaccineForm } from "@/components/vaccines/vaccine-form";
@@ -16,20 +17,24 @@ const EditVaccineScreen = () => {
   const { record, saveRecord, deleteRecord } = useRecordEditor(vaccines, vaccineId, "/vaccines");
 
   if (!record) {
-    return <NotFound />;
+    return (
+      <RecordsGate kinds={["vaccines"]} screenTitle={t("vaccine.recordTitle")}>
+        <NotFound />
+      </RecordsGate>
+    );
   }
 
   const handleSave = (values: VaccineFormValues) => {
-    saveRecord(toVaccineRecord(record, values));
+    return saveRecord(toVaccineRecord(record, values));
   };
 
   const handleDelete = () => {
-    deleteRecord();
+    return deleteRecord();
   };
 
   // 証明書の画面（13b）からも変えられるので、「変更を保存」を待たずにその場で保存する
   const handlePhotoChange = (certificatePhoto: ImageSourcePropType | null) => {
-    vaccines.update({ ...record, certificatePhoto });
+    return vaccines.update({ ...record, certificatePhoto });
   };
 
   const handleZoom = () => {

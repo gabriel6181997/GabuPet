@@ -1,5 +1,7 @@
 import { createContext, type PropsWithChildren, use } from "react";
 
+import { useSession } from "@/session/session-provider";
+
 import {
   type AllRecords,
   type ConditionLog,
@@ -11,7 +13,9 @@ import {
   type VetVisit,
   type WeightRecord,
 } from "./models";
-import { type RecordCollection, useRecordCollection } from "./use-record-collection";
+import { removePetQueries } from "./record-queries";
+import { type RecordCollection, useMemoryCollection } from "./use-record-collection";
+import { useWeightCollection } from "./weights/use-weight-collection";
 
 type RecordsContextValue = {
   weights: RecordCollection<WeightRecord>;
@@ -28,16 +32,21 @@ type RecordsContextValue = {
 
 const RecordsContext = createContext<RecordsContextValue | null>(null);
 
-/** ペットの記録を持つ。Supabase につなぐまでの仮の状態で、アプリを開き直すと消える */
+/**
+ * ペットの記録を持つ。サーバーに保存するのは体重だけで、ほかはアプリを開き直すと消える仮の状態。
+ * Supabase につなぐ種類は、useMemoryCollection を useServerCollection に替え、collections と setRecords から外す
+ */
 export const RecordsProvider = (props: PropsWithChildren) => {
-  const weights = useRecordCollection<WeightRecord>();
-  const groomings = useRecordCollection<GroomingRecord>();
-  const preventives = useRecordCollection<Preventive>();
-  const treatments = useRecordCollection<Treatment>();
-  const vaccines = useRecordCollection<VaccineRecord>();
-  const vetNotes = useRecordCollection<VetNote>();
-  const conditions = useRecordCollection<ConditionLog>();
-  const vetVisits = useRecordCollection<VetVisit>();
+  const { account } = useSession();
+  const userId = account?.userId ?? null;
+  const weights = useWeightCollection();
+  const groomings = useMemoryCollection<GroomingRecord>();
+  const preventives = useMemoryCollection<Preventive>();
+  const treatments = useMemoryCollection<Treatment>();
+  const vaccines = useMemoryCollection<VaccineRecord>();
+  const vetNotes = useMemoryCollection<VetNote>();
+  const conditions = useMemoryCollection<ConditionLog>();
+  const vetVisits = useMemoryCollection<VetVisit>();
   const collections = { weights, groomings, preventives, treatments, vaccines, vetNotes, conditions, vetVisits };
 
   const setRecords = (records: AllRecords) => {
@@ -54,6 +63,10 @@ export const RecordsProvider = (props: PropsWithChildren) => {
   const removePetRecords = (petId: string) => {
     for (const collection of Object.values(collections)) {
       collection.removeByPet(petId);
+    }
+
+    if (userId !== null) {
+      removePetQueries(userId, petId);
     }
   };
 
