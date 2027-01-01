@@ -16,7 +16,7 @@ export type SocialProvider = "line" | "apple" | "google";
 
 /** ログインに使ったアカウント。名前と画像は、名前の画面に最初から入れておく */
 export type Account = {
-  /** Supabase の利用者の ID。まだつないでいない LINE・Apple・Google では null */
+  /** Supabase の利用者の ID。まだつないでいない LINE・Google では null */
   userId: string | null;
   provider: SocialProvider | "email";
   /** LINE からは受け取らないので、null になる */

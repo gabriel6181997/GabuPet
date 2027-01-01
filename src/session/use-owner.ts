@@ -14,7 +14,7 @@ export const useOwner = () => {
     values: Partial<Owner>,
     send: (userId: string) => Promise<Partial<Owner>>,
   ): Promise<SaveErrorKey | null> => {
-    // LINE・Apple・Google は、まだつないでいない。サーバーに利用者がいないので、アプリの中だけで持つ
+    // LINE・Google は、まだつないでいない。サーバーに利用者がいないので、アプリの中だけで持つ
     if (userId === null) {
       saveOwner(null, values);
 

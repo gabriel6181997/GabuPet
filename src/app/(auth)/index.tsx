@@ -6,8 +6,9 @@ import { ConsentCheck } from "@/components/auth/consent-check";
 import { SignInHero } from "@/components/auth/sign-in-hero";
 import { SocialButton } from "@/components/auth/social-button";
 import { Button } from "@/components/ui/button";
+import { ErrorMessage } from "@/components/ui/error-message";
 import { type SocialProvider, useSession } from "@/session/session-provider";
-import { useSignIn } from "@/session/use-sign-in";
+import { useSocialSignIn } from "@/session/use-social-sign-in";
 
 const socialProviders = [
   { provider: "line", labelKey: "auth.continueWithLine" },
@@ -21,7 +22,7 @@ const handleEmailPress = () => {
 
 const SignInScreen = () => {
   const { t } = useTranslation();
-  const { signUp } = useSignIn();
+  const { signIn, pendingProvider, errorKey } = useSocialSignIn();
   const { hasAgreed, setHasAgreed } = useSession();
 
   const handleAgreeChange = (isChecked: boolean) => {
@@ -29,7 +30,7 @@ const SignInScreen = () => {
   };
 
   const handleSocialPress = (provider: SocialProvider) => {
-    signUp(provider);
+    void signIn(provider);
   };
 
   return (
@@ -43,11 +44,13 @@ const SignInScreen = () => {
         <SignInHero />
         <View className="gap-2.5">
           <ConsentCheck isChecked={hasAgreed} onChange={handleAgreeChange} />
+          {errorKey !== null && <ErrorMessage message={t(errorKey)} />}
           {socialProviders.map((item) => {
             return (
               <SocialButton
                 key={item.provider}
-                isDisabled={!hasAgreed}
+                isDisabled={!hasAgreed || pendingProvider !== null}
+                isLoading={pendingProvider === item.provider}
                 label={t(item.labelKey)}
                 provider={item.provider}
                 onPress={handleSocialPress}
@@ -55,7 +58,7 @@ const SignInScreen = () => {
             );
           })}
           <Button
-            isDisabled={!hasAgreed}
+            isDisabled={!hasAgreed || pendingProvider !== null}
             label={t("auth.continueWithEmail")}
             variant="text"
             onPress={handleEmailPress}

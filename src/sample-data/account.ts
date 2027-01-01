@@ -1,10 +1,13 @@
 import accountPhoto from "@/assets/images/sample/account.png";
 import { type Account, type SocialProvider } from "@/session/session-provider";
 
-// LINE・Apple・Google につなぐまでの見本データ。Apple のアカウントからは画像を、LINE からはメールアドレスを受け取れない
+/** まだつないでいないサービス */
+export type SampleProvider = Exclude<SocialProvider, "apple">;
+
+// LINE・Google につなぐまでの見本データ。LINE からはメールアドレスを受け取れない
 const sampleEmail = "gabriel@example.com";
 
-export const sampleAccounts: Record<SocialProvider, Account> = {
+export const sampleAccounts: Record<SampleProvider, Account> = {
   line: {
     userId: null,
     provider: "line",
@@ -12,14 +15,6 @@ export const sampleAccounts: Record<SocialProvider, Account> = {
     photo: accountPhoto,
     email: null,
     linkedProviders: ["line"],
-  },
-  apple: {
-    userId: null,
-    provider: "apple",
-    name: "ガブリエル",
-    photo: null,
-    email: sampleEmail,
-    linkedProviders: ["apple"],
   },
   google: {
     userId: null,

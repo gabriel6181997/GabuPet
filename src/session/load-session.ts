@@ -5,6 +5,7 @@ import { type Pet } from "@/pets/pet";
 import { fetchPets } from "@/pets/pets-api";
 import { loadStoredPets } from "@/pets/pets-storage";
 
+import { getFullName } from "./full-name-api";
 import { fetchOwner } from "./profile-api";
 import { type Account, type Owner, type Session } from "./session-provider";
 import { loadNotificationsAnswer, loadStoredOwner } from "./session-storage";
@@ -15,8 +16,19 @@ export type SessionData = {
   pets: readonly Pet[];
 };
 
-const toEmailAccount = (user: User): Account => {
-  return { userId: user.id, provider: "email", email: user.email ?? null, linkedProviders: [], name: "", photo: null };
+/** ログインに使ったアカウント。Apple からは画像を受け取れない */
+const toAccount = (user: User): Account => {
+  const isAppleLinked = user.app_metadata.providers?.includes("apple") ?? false;
+
+  return {
+    userId: user.id,
+    // 最初に登録したときの方法。あとから別の方法を足しても変わらない
+    provider: user.app_metadata.provider === "apple" ? "apple" : "email",
+    email: user.email ?? null,
+    linkedProviders: isAppleLinked ? ["apple"] : [],
+    name: getFullName(user),
+    photo: null,
+  };
 };
 
 const createSessionData = async (
@@ -29,7 +41,7 @@ const createSessionData = async (
 
   return {
     session: {
-      account: toEmailAccount(user),
+      account: toAccount(user),
       owner,
       hasConsent,
       hasAnsweredNotifications,
