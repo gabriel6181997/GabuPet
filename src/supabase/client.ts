@@ -1,3 +1,5 @@
+import "./install-crypto";
+
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createClient } from "@supabase/supabase-js";
 import { AppState, Platform } from "react-native";
@@ -24,6 +26,20 @@ export const supabase = createClient(url, publishableKey, {
 export const verificationClient = createClient(url, publishableKey, {
   auth: {
     storageKey: "supabaseVerification",
+    persistSession: false,
+    autoRefreshToken: false,
+    detectSessionInUrl: false,
+  },
+});
+
+/**
+ * ブラウザを開いてログインするときだけに使う。ログインの状態は端末に保存しない。
+ * pkce にすると、戻り先の URL にはログインの情報ではなく、ログインを始めたアプリだけが使えるコードが入る
+ */
+export const browserSignInClient = createClient(url, publishableKey, {
+  auth: {
+    storageKey: "supabaseBrowserSignIn",
+    flowType: "pkce",
     persistSession: false,
     autoRefreshToken: false,
     detectSessionInUrl: false,

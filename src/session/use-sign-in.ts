@@ -4,12 +4,12 @@ import { recordConsent } from "@/legal/consent-api";
 import { usePets } from "@/pets/pet-provider";
 import { emptyRecords } from "@/records/empty-records";
 import { useRecords } from "@/records/records-provider";
-import { sampleAccounts } from "@/sample-data/account";
+import { sampleAccounts, type SampleProvider } from "@/sample-data/account";
 import { isOfflineError } from "@/supabase/request-error";
 
 import { type AuthErrorKey } from "./auth-error";
 import { fetchSession, type SessionData } from "./load-session";
-import { type SocialProvider, useSession } from "./session-provider";
+import { useSession } from "./session-provider";
 
 /** ログインした人を、続きの画面から始める */
 export const useSignIn = () => {
@@ -24,8 +24,8 @@ export const useSignIn = () => {
     openSession(data.session);
   };
 
-  // LINE・Apple・Google は、まだつないでいない。はじめての人としてログインしたことにして進む
-  const signUp = (provider: SocialProvider) => {
+  // LINE・Google は、まだつないでいない。はじめての人としてログインしたことにして進む
+  const signUp = (provider: SampleProvider) => {
     start({
       session: {
         account: sampleAccounts[provider],
