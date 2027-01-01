@@ -8,7 +8,7 @@ AI エージェントがこのプロジェクトを理解し、直したり機�
 
 - 日本語と英語に対応する。端末の言語が日本語なら日本語、それ以外は英語にする
 - 画面の仕様とルートの決定は、Notion の「GabuPetの画面一覧と遷移（第1弾）」にある
-- **今は Supabase につなぐ途中の段階。** つないだのは、ログイン（メールアドレス・LINE・Apple・Google）・飼い主の名前とプロフィール画像・規約への同意・ペットまで。記録はメモリーに持つだけなので、アプリを開き直すと消える。メールアドレスの変更・通知の設定・退会・証明書の読み取り・お問い合わせも仮の動き
+- **今は Supabase につなぐ途中の段階。** つないだのは、ログイン（メールアドレス・LINE・Apple・Google）とその連携・メールアドレスの変更・飼い主の名前とプロフィール画像・規約への同意・ペットまで。記録はメモリーに持つだけなので、アプリを開き直すと消える。通知の設定・退会・証明書の読み取り・お問い合わせも仮の動き
 
 ## 技術スタック
 
@@ -73,11 +73,16 @@ GabuPet/
 - Apple でのログインは、iPhone は `apple-sign-in.ios.ts`（iPhone の画面）、Android と Web版は `apple-sign-in.ts`（ブラウザ）に分かれている。片方を直したら、もう片方も見る
 - LINE・Google でのログインは、どの端末でもブラウザを開く（`browser-sign-in.ts`）。Android と Web版の Apple と同じ処理を使う。秘密の鍵は Supabase の画面にだけ置くので、Macの中の Supabase では試せない
 - LINE は Supabase に用意がないので、Supabase の画面の Custom Providers に `custom:line` として足した。「Manual configuration」を選び、「Allow users without email」をオンにする。`config.jsonc` には書けないので、本番でも画面で設定する
-- LINE からはメールアドレスを受け取らない。`account.email` は null になるので、メールアドレスがない人でも動くようにする
+- LINE からはメールアドレスを受け取らない。`account.email` は null になるので、メールアドレスがない人でも動くようにする。あとから Google を連携しても、Supabase は Google のアドレスを入れず、null のまま
 - Apple が名前を教えてくれるのは、iPhone での最初の1回だけ。受け取ったらすぐ `account-metadata-api.ts` でサーバーに保存する
 - ブラウザを開くログインには `browserSignInClient`（PKCE）を使う。`supabase` を使うと、戻り先の URL にログインの情報がそのまま入る
 - ブラウザを開くログインの戻り先は `createURL("/")`（`gabupet:///`）にし、`config.jsonc` の `additional_redirect_urls` とクラウドの両方に入れる。いつもの Expo Go（`exp://192.168…`）には戻れない。実機では開発用ビルドか、`npx expo start --tunnel` の Expo Go で試す。トンネルのときは、表示された `exps://〇〇.on.expo.app/**` をクラウドに一時的に足し、終わったら消す
 - iPhone の LINE ログインだけは、Safari で開く（`open-sign-in-page.ts` の `openSignInPageInSafari`）。アプリの中のページからは LINE アプリが自動で開かず、「ログインできませんでした」と出る。結果は Safari からアプリに届き、`src/app/+native-intent.ts` がそのときの画面の移動を止める
+- アカウントの画面の「連携する」は `link-provider.ts`（iPhone の Apple だけ `apple-sign-in.ios.ts`）。Supabase の `enable_manual_linking` をオンにしないと動かないので、本番でもオンにする。連携は、アプリに戻ってくる前にサーバーで終わるので、コードは使わず、利用者を読み直す
+- メールアドレスの変更は `use-email-change.ts`。新しいアドレスに届くコードだけで変わるように、Supabase の `double_confirm_changes` はオフにし、前のアドレスには変わったことを知らせる。コードの再送は `updateUser` で行う（`resend` は今のアドレスで人を探すので、メールアドレスがない人には届かない）
+- メールアドレスがない人が Google を連携したら、そのアドレスを `account.suggestedEmail` に入れ、アカウントの画面で候補として出す。登録されるのは、コードを確かめてから
+- アカウントの画面の「最終保存」は、自分の行の `updated_at` のうち一番新しいもの（`last-saved-api.ts`）。今見ているのは飼い主とペットだけなので、記録をつないだら、その表も足す
+- LINE・Apple・Google のページを開くボタンの進み具合とエラーは、ログインでも連携でも `useProviderFlow` を使う
 - どこから始めるかは、サーバーの飼い主・ペット・同意の記録から決める（`src/session/load-session.ts`）。登録が終わったかどうかは、ペットが1匹でもいるかで決める。通知の許可に答えたことは端末にしか残らないので、機種を変えた人にはもう一度聞く
 - 飼い主とペットは端末にも写しを残し、アプリを開いたときは写しを先に使う。どちらかの写しがないときだけ、サーバーを待つ
 - 人ごとのデータを端末に残すときは、ログアウトで消す（`SessionProvider` の `signOut`）
