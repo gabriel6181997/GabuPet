@@ -8,9 +8,9 @@ import { CryptoDigestAlgorithm, digestStringAsync, randomUUID } from "expo-crypt
 
 import { supabase } from "@/supabase/client";
 
-import { type SocialSignInResult } from "./apple-sign-in";
+import { saveFullName } from "./account-metadata-api";
 import { getAuthErrorKey } from "./auth-error";
-import { saveFullName } from "./full-name-api";
+import { type SocialSignInResult } from "./browser-sign-in";
 
 /** iPhone の Apple の画面を出す。途中でやめたときは null */
 const requestCredential = async (hashedNonce: string): Promise<AppleAuthenticationCredential | null> => {

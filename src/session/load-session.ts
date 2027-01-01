@@ -5,7 +5,8 @@ import { type Pet } from "@/pets/pet";
 import { fetchPets } from "@/pets/pets-api";
 import { loadStoredPets } from "@/pets/pets-storage";
 
-import { getFullName } from "./full-name-api";
+import { getFullName, getPhotoUrl } from "./account-metadata-api";
+import { authProviders, socialProviders } from "./auth-providers";
 import { fetchOwner } from "./profile-api";
 import { type Account, type Owner, type Session } from "./session-provider";
 import { loadNotificationsAnswer, loadStoredOwner } from "./session-storage";
@@ -16,18 +17,24 @@ export type SessionData = {
   pets: readonly Pet[];
 };
 
-/** ログインに使ったアカウント。Apple からは画像を受け取れない */
 const toAccount = (user: User): Account => {
-  const isAppleLinked = user.app_metadata.providers?.includes("apple") ?? false;
+  const { provider, providers } = user.app_metadata;
+  const photoUrl = getPhotoUrl(user);
 
   return {
     userId: user.id,
     // 最初に登録したときの方法。あとから別の方法を足しても変わらない
-    provider: user.app_metadata.provider === "apple" ? "apple" : "email",
-    email: user.email ?? null,
-    linkedProviders: isAppleLinked ? ["apple"] : [],
+    provider:
+      socialProviders.find((item) => {
+        return authProviders[item] === provider;
+      }) ?? "email",
+    // LINE の人は、空の文字になっている
+    email: user.email ? user.email : null,
+    linkedProviders: socialProviders.filter((item) => {
+      return providers?.includes(authProviders[item]) ?? false;
+    }),
     name: getFullName(user),
-    photo: null,
+    photo: photoUrl === null ? null : { uri: photoUrl },
   };
 };
 
