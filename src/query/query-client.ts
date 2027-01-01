@@ -2,6 +2,9 @@ import { focusManager, onlineManager, QueryClient } from "@tanstack/react-query"
 import { addNetworkStateListener, getNetworkStateAsync, type NetworkState, NetworkStateType } from "expo-network";
 import { AppState, Platform } from "react-native";
 
+/** 写真に付ける名前の先頭。query-copy.ts でも使う */
+export const photoKey = "photos";
+
 /** サーバーから読んだデータを持つ。アプリを開いたとき・アプリに戻ったとき・電波が戻ったときに読み直す */
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -13,6 +16,9 @@ export const queryClient = new QueryClient({
     },
   },
 });
+
+// 写真は大きいので、画面を閉じて5分たったら消す。差し替えると置き場所が変わるので、一度読んだら読み直さない
+queryClient.setQueryDefaults([photoKey], { gcTime: 5 * 60 * 1000, staleTime: Infinity });
 
 // VPN などでは、つながっていても種類が UNKNOWN になる。isConnected は false のことがあるので、種類で見分ける
 const isOnline = (state: NetworkState) => {

@@ -1,43 +1,40 @@
-import { randomUUID } from "expo-crypto";
-
-import { type SaveErrorKey, toSaveErrorKey } from "@/supabase/request-error";
+import { getSaveErrorKey, type SaveErrorKey } from "@/supabase/request-error";
 
 import { type VetVisit } from "../models";
 import { useRecords } from "../records-provider";
+import { deleteVisitWeight, saveVisitWeight } from "../weights/visit-weight-api";
 
-/** 通院メモの体重と、体重の記録をそろえる。通院メモのほうを元にする。体重の記録（weights）を読み終えてから使う */
+/** 通院メモの体重と、体重の記録をそろえる。通院メモのほうを元にする */
 export const useVisitWeight = () => {
   const { weights } = useRecords();
 
-  const findLinkedWeight = (visitId: string) => {
-    return weights.items.find((record) => {
-      return record.vetVisitId === visitId;
-    });
-  };
-
-  return {
-    hasLinkedWeight: (visitId: string) => {
-      return findLinkedWeight(visitId) !== undefined;
-    },
-    /** 通院メモを保存したときに呼ぶ */
-    syncWeight: async (visit: VetVisit, isAddedToWeights: boolean): Promise<SaveErrorKey | null> => {
-      const linked = findLinkedWeight(visit.id);
-
-      if (visit.weightKg === null || !isAddedToWeights) {
-        return linked ? toSaveErrorKey(await weights.remove(linked.id)) : null;
+  /**
+   * 通院メモを保存したあとに呼ぶ。つないだ体重があるかは、端末の写しでは判断しない（古いことがある）。
+   * wasAdded は、画面を開いたときに「体重の記録にも追加」がオンだったか。オフのまま触っていなければ、何も消さない
+   */
+  const syncWeight = async (visit: VetVisit, isAdded: boolean, wasAdded: boolean): Promise<SaveErrorKey | null> => {
+    try {
+      if (visit.weightKg !== null && isAdded) {
+        await saveVisitWeight({
+          visitId: visit.id,
+          petId: visit.petId,
+          weightKg: visit.weightKg,
+          measuredOn: visit.visitedOn,
+        });
+      } else if (wasAdded) {
+        await deleteVisitWeight(visit.id);
       }
 
-      const values = { weightKg: visit.weightKg, measuredOn: visit.visitedOn };
+      return null;
+    } catch (error) {
+      console.warn("通院メモの体重を、体重の記録に保存できませんでした", error);
 
-      return linked
-        ? weights.update({ ...linked, ...values })
-        : weights.add({ ...values, id: randomUUID(), petId: visit.petId, notes: null, vetVisitId: visit.id });
-    },
-    /** 通院メモを消すときに呼ぶ。測った体重は残し、つながりだけ外す */
-    unlinkWeight: async (visitId: string): Promise<SaveErrorKey | null> => {
-      const linked = findLinkedWeight(visitId);
-
-      return linked ? weights.update({ ...linked, vetVisitId: null }) : null;
-    },
+      return getSaveErrorKey(error);
+    } finally {
+      // 通院メモを保存しただけでも、つないだ体重はサーバーで変わっている
+      weights.reload();
+    }
   };
+
+  return { syncWeight };
 };

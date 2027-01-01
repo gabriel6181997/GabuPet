@@ -27,12 +27,12 @@ const toWeight = (row: WeightRow): WeightRecord => {
   };
 };
 
+/** 通院メモとのつながりは送らない。つなぐのは visit-weight-api.ts、外すのはデータベースが行う */
 const toValues = (record: WeightRecord) => {
   return {
     weight_kg: record.weightKg,
     measured_on: record.measuredOn,
     notes: record.notes,
-    vet_visit_id: record.vetVisitId,
   };
 };
 

@@ -27,7 +27,7 @@ export const VaccineRow = (props: VaccineRowProps) => {
           {record.clinicName === null ? date : [date, record.clinicName].join(t("common.separator"))}
         </Text>
       </View>
-      {record.certificatePhoto !== null && (
+      {record.certificatePath !== null && (
         <View className="flex-row items-center gap-1">
           <Icon name="document" size={16} colorClassName="accent-foreground-muted" />
           <Text className="font-rounded-bold text-[13px] text-foreground-muted">{t("vaccine.certificate")}</Text>

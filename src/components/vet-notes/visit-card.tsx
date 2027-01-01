@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
+import { ExpandableText } from "@/components/ui/expandable-text";
 import { Icon } from "@/components/ui/icon";
 import { SectionCard } from "@/components/vet-notes/section-card";
 import { useToday } from "@/hooks/use-today";
@@ -57,10 +58,16 @@ export const VisitCard = (props: VisitCardProps) => {
                 key={index}
                 className={`flex-row justify-between gap-2.5 py-2.5 ${index === 0 ? "" : "border-t border-dashed border-border"}`}
               >
-                <Text className="shrink font-rounded-bold text-[13px] text-foreground-sub">{test.name}</Text>
-                <Text className="shrink text-right font-rounded-black text-sm text-foreground">
-                  {test.result ?? ""}
+                <Text className="shrink font-rounded-bold text-[13px] text-foreground-sub" numberOfLines={3}>
+                  {test.name}
                 </Text>
+                <ExpandableText
+                  className="font-rounded-black text-sm text-foreground"
+                  containerClassName="max-w-[70%] shrink"
+                  isRightAligned
+                  lines={3}
+                  text={test.result ?? ""}
+                />
               </View>
             );
           })}
@@ -69,7 +76,11 @@ export const VisitCard = (props: VisitCardProps) => {
       {visit.vetSaid !== null && (
         <View className="gap-2">
           <Text className={headingClassName}>{t("vetNote.visit.vetSaid")}</Text>
-          <Text className="font-rounded-medium text-sm leading-[23px] text-foreground">{visit.vetSaid}</Text>
+          <ExpandableText
+            className="font-rounded-medium text-sm leading-[23px] text-foreground"
+            lines={6}
+            text={visit.vetSaid}
+          />
         </View>
       )}
       {visit.nextVisitOn !== null && (

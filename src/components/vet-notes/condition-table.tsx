@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
+import { ExpandableText } from "@/components/ui/expandable-text";
 import { ConditionMark } from "@/components/vet-notes/condition-mark";
 import { useFormatters } from "@/i18n/use-formatters";
 import { type ConditionLog } from "@/records/models";
@@ -82,9 +83,13 @@ export const ConditionTable = (props: ConditionTableProps) => {
                   level={condition.appetite}
                 />
               </View>
-              <Text className="flex-1 font-rounded-medium text-[13px] leading-5 text-foreground">
-                {condition.notes ?? ""}
-              </Text>
+              <ExpandableText
+                className="font-rounded-medium text-[13px] leading-5 text-foreground"
+                containerClassName="flex-1"
+                isInsideButton={isPressable}
+                lines={3}
+                text={condition.notes ?? ""}
+              />
             </Pressable>
           );
         })}

@@ -30,12 +30,12 @@ export const PreventiveCard = (props: PreventiveCardProps) => {
   const { formatMonth, formatRecentDate } = useFormatters();
   const { getDueLabel, isDueSoon } = useRecordLabels();
   const { getPreventiveDescription } = useMedicineLabels();
-  const { isSaving, errorKey, save } = useInlineSave();
   const { season } = props.preventive;
   const { lastGivenOn, nextDueOn, isGivenToday, isUndoable, isOffSeason, isMissedBeforeBreak } = getPreventiveStatus(
     props.preventive,
     today,
   );
+  const { isSaving, errorKey, save } = useInlineSave(lastGivenOn);
   const isUrgent = !isOffSeason && isDueSoon(nextDueOn);
 
   const handleTodayPress = () => {

@@ -1,26 +1,37 @@
 import { skipToken, useQuery } from "@tanstack/react-query";
 
 import { usePets } from "@/pets/pet-provider";
+import { getLoadStatus } from "@/query/load-status";
 import { queryClient } from "@/query/query-client";
 import { markSaved } from "@/session/last-saved-query";
 import { useSession } from "@/session/session-provider";
-import { getDeleteErrorKey, getSaveErrorKey, isOfflineError } from "@/supabase/request-error";
+import { getDeleteErrorKey, getSaveErrorKey } from "@/supabase/request-error";
 
 import { type PetRecord } from "./models";
+import { type RecordCollection } from "./record-collection";
 import { getRecordsKey, type RecordKind } from "./record-queries";
-import { type RecordCollection, type RecordStatus } from "./use-record-collection";
 
 /** 1種類の記録の、サーバーでの読み書き。〜-api.ts に書く */
 export type RecordTable<T extends PetRecord> = {
   kind: RecordKind;
   /** そのペットの記録をすべて読む。必ず pet_id で絞る */
   fetchByPet: (petId: string) => Promise<readonly T[]>;
-  create: (record: T) => Promise<void>;
-  update: (record: T) => Promise<void>;
+  create: (record: T) => Promise<unknown>;
+  /** previous は、直す前の記録。違う所だけを保存する */
+  update: (record: T, previous: T | null) => Promise<void>;
   remove: (recordId: string) => Promise<void>;
 };
 
 const noItems: readonly never[] = [];
+
+/** 直した項目だけを、今の記録に入れる。直している間に読み直した内容（差し替えた写真など）を、古いものに戻さないため */
+const applyEdits = <T extends PetRecord>(current: T, next: T, previous: T): T => {
+  const editedEntries = Object.entries(next).filter(([key, value]) => {
+    return JSON.stringify(value) !== JSON.stringify(previous[key as keyof T]);
+  });
+
+  return { ...current, ...Object.fromEntries(editedEntries) };
+};
 
 /** サーバーに保存する記録。選んでいるペットの分だけを持つ */
 export const useServerCollection = <T extends PetRecord>(table: RecordTable<T>): RecordCollection<T> => {
@@ -37,24 +48,6 @@ export const useServerCollection = <T extends PetRecord>(table: RecordTable<T>):
             return table.fetchByPet(petId);
           },
   });
-
-  const getStatus = (): RecordStatus => {
-    // 読み直しに失敗しても、前に読んだ記録を出す
-    if (data !== undefined) {
-      return "ready";
-    }
-
-    // 電波がないので、読み込みが始まっていない
-    if (fetchStatus === "paused") {
-      return "offline";
-    }
-
-    if (error === null || fetchStatus === "fetching") {
-      return "loading";
-    }
-
-    return isOfflineError(error) ? "offline" : "failed";
-  };
 
   /** 保存できた内容を画面に出し、サーバーからも読み直す */
   const applyChange = async (changedPetId: string | null, change: (items: readonly T[]) => readonly T[]) => {
@@ -74,7 +67,7 @@ export const useServerCollection = <T extends PetRecord>(table: RecordTable<T>):
 
   return {
     items: data ?? noItems,
-    status: getStatus(),
+    status: getLoadStatus({ data, error, fetchStatus }),
     reload: () => {
       void refetch();
     },
@@ -83,6 +76,10 @@ export const useServerCollection = <T extends PetRecord>(table: RecordTable<T>):
         await table.create(record);
       } catch (createError) {
         console.warn("記録を追加できませんでした", createError);
+
+        // 返事だけが届かなかったときや、ほかの端末で同じ日の記録をつけていたときは、もうサーバーにある。
+        // 古い表示のまま何度押しても失敗しないように、読み直す
+        void queryClient.invalidateQueries({ queryKey: getRecordsKey(userId, record.petId, table.kind) });
 
         return getSaveErrorKey(createError);
       }
@@ -99,9 +96,16 @@ export const useServerCollection = <T extends PetRecord>(table: RecordTable<T>):
 
       return null;
     },
-    update: async (record) => {
+    update: async (record, previousRecord) => {
+      const previous =
+        previousRecord ??
+        data?.find((other) => {
+          return other.id === record.id;
+        }) ??
+        null;
+
       try {
-        await table.update(record);
+        await table.update(record, previous);
       } catch (updateError) {
         console.warn("記録を保存できませんでした", updateError);
 
@@ -114,7 +118,11 @@ export const useServerCollection = <T extends PetRecord>(table: RecordTable<T>):
       markSaved(userId);
       await applyChange(record.petId, (items) => {
         return items.map((other) => {
-          return other.id === record.id ? record : other;
+          if (other.id !== record.id) {
+            return other;
+          }
+
+          return previous ? applyEdits(other, record, previous) : record;
         });
       });
 

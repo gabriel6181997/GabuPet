@@ -41,7 +41,8 @@ const NewVisitScreen = () => {
     const visit = toVetVisit({ id: recordId, petId: detail.note.petId, vetNoteId: noteId }, values);
 
     return addRecord(visit, () => {
-      return syncWeight(visit, values.isAddedToWeights);
+      // 前に押したときに体重だけ届いていて、そのあとオフにしたこともあるので、オフなら必ず消す
+      return syncWeight(visit, values.isAddedToWeights, true);
     });
   };
 

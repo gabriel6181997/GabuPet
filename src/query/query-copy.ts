@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import { type PersistQueryClientProviderProps } from "@tanstack/react-query-persist-client";
 
-import { queryClient } from "./query-client";
+import { photoKey, queryClient } from "./query-client";
 
 /** 端末に残す写しの版。記録の型（src/records/models.ts など）を変えたら上げる。古い形の写しは捨て、サーバーから読む */
 const copyVersion = "1";
@@ -15,9 +15,10 @@ export const copyOptions: PersistQueryClientProviderProps["persistOptions"] = {
   buster: copyVersion,
   maxAge: Infinity,
   dehydrateOptions: {
-    // 初めの設定では、読み直しに失敗したデータが写しから消える
+    // 初めの設定では、読み直しに失敗したデータが写しから消える。
+    // 写真は残さない。Android では、写し全体が約2MBを超えると読めなくなる
     shouldDehydrateQuery: (query) => {
-      return query.state.data !== undefined;
+      return query.state.data !== undefined && query.queryKey[0] !== photoKey;
     },
   },
 };

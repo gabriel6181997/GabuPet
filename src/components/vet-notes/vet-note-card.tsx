@@ -34,7 +34,9 @@ export const VetNoteCard = (props: VetNoteCardProps) => {
         </Text>
         <Icon name="chevronRight" size={18} colorClassName="accent-foreground-muted" />
       </View>
-      <Text className="font-rounded-black text-base text-foreground">{note.mainConcern}</Text>
+      <Text className="font-rounded-black text-base text-foreground" numberOfLines={2}>
+        {note.mainConcern}
+      </Text>
       {description !== null && (
         <Text className="font-rounded-medium text-[13px] leading-[21px] text-foreground-sub" numberOfLines={2}>
           {description}

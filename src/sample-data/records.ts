@@ -1,4 +1,3 @@
-import certificatePhoto from "@/assets/images/sample/certificate.png";
 import { type AllRecords } from "@/records/models";
 import { addDays, addMonths, toDateString } from "@/utils/date";
 
@@ -212,7 +211,7 @@ export const sampleRecords: AllRecords = {
       clinicName: "さくら動物病院",
       nextDueOn: addMonths(addDays(today, 39), -24),
       isReminderEnabled: true,
-      certificatePhoto: null,
+      certificatePath: null,
       notes: null,
     },
     {
@@ -224,7 +223,7 @@ export const sampleRecords: AllRecords = {
       clinicName: "さくら動物病院",
       nextDueOn: addMonths(addDays(today, 44), -12),
       isReminderEnabled: true,
-      certificatePhoto,
+      certificatePath: null,
       notes: null,
     },
     {
@@ -236,7 +235,7 @@ export const sampleRecords: AllRecords = {
       clinicName: "さくら動物病院",
       nextDueOn: addDays(today, 46),
       isReminderEnabled: true,
-      certificatePhoto,
+      certificatePath: null,
       notes: "接種後は少し元気がなかったが翌日には回復",
     },
     {
@@ -248,7 +247,7 @@ export const sampleRecords: AllRecords = {
       clinicName: "みなと動物病院",
       nextDueOn: addMonths(addDays(today, 67), -12),
       isReminderEnabled: true,
-      certificatePhoto: null,
+      certificatePath: null,
       notes: null,
     },
     {
@@ -260,7 +259,7 @@ export const sampleRecords: AllRecords = {
       clinicName: "みなと動物病院",
       nextDueOn: addMonths(addDays(today, 113), -12),
       isReminderEnabled: true,
-      certificatePhoto: null,
+      certificatePath: null,
       notes: null,
     },
     {
@@ -272,7 +271,7 @@ export const sampleRecords: AllRecords = {
       clinicName: "みなと動物病院",
       nextDueOn: addDays(today, 64),
       isReminderEnabled: true,
-      certificatePhoto,
+      certificatePath: null,
       notes: null,
     },
     {
@@ -284,7 +283,7 @@ export const sampleRecords: AllRecords = {
       clinicName: "みなと動物病院",
       nextDueOn: addDays(today, 108),
       isReminderEnabled: true,
-      certificatePhoto,
+      certificatePath: null,
       notes: null,
     },
   ],

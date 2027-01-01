@@ -1,5 +1,3 @@
-import { type ImageSourcePropType } from "react-native";
-
 import { type DateString } from "@/utils/date";
 
 import { type ConditionLevel, type DayPeriod, type GroomingKind, type TreatmentSlot, type VaccineType } from "./types";
@@ -71,7 +69,8 @@ export type VaccineRecord = PetRecord & {
   clinicName: string | null;
   nextDueOn: DateString | null;
   isReminderEnabled: boolean;
-  certificatePhoto: ImageSourcePropType | null;
+  /** 証明書の写真の置き場所。写真そのものは大きいので、画面に出すときに読む */
+  certificatePath: string | null;
   notes: string | null;
 };
 

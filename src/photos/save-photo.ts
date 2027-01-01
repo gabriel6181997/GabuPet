@@ -6,6 +6,9 @@ import { toJpeg } from "./to-jpeg";
 // 一番大きく出すところ（プロフィールの丸い写真）の、高精細な画面での大きさに余裕を持たせた長さ
 const profilePhotoLength = 512;
 
+// 証明書は、拡大して細かい文字まで読めるようにする。JPEG にすると、保存先の上限（5MB）より十分小さい
+const certificatePhotoLength = 2000;
+
 const toPhoto = (base64: string) => {
   return { uri: `data:image/jpeg;base64,${base64}` };
 };
@@ -15,18 +18,28 @@ export const getPhotoUri = (photo: ImageSourcePropType | null) => {
   return photo !== null && typeof photo === "object" && "uri" in photo ? (photo.uri ?? null) : null;
 };
 
-/** 飼い主やペットの写真を縮めて保存する。返した写真は、読み直さずにそのまま画面に出せる */
-export const saveProfilePhoto = async (location: PhotoLocation, photo: ImageSourcePropType) => {
+/** 写真を縮めて保存する。返した写真は、読み直さずにそのまま画面に出せる */
+const savePhoto = async (location: PhotoLocation, photo: ImageSourcePropType, maxLength: number) => {
   const uri = getPhotoUri(photo);
 
   if (uri === null) {
     throw new Error("送れない写真です");
   }
 
-  const base64 = await toJpeg(uri, profilePhotoLength);
+  const base64 = await toJpeg(uri, maxLength);
   await uploadPhoto(location, base64);
 
   return toPhoto(base64);
+};
+
+/** 飼い主やペットの写真を保存する */
+export const saveProfilePhoto = (location: PhotoLocation, photo: ImageSourcePropType) => {
+  return savePhoto(location, photo, profilePhotoLength);
+};
+
+/** ワクチン接種証明書の写真を保存する */
+export const saveCertificatePhoto = (location: PhotoLocation, photo: ImageSourcePropType) => {
+  return savePhoto(location, photo, certificatePhotoLength);
 };
 
 export const loadPhoto = async (location: PhotoLocation) => {

@@ -23,7 +23,9 @@ const EditGroomingScreen = () => {
   }
 
   const handleSave = (values: GroomingFormValues) => {
-    return saveRecord({ ...record, ...values });
+    return saveRecord((base) => {
+      return { ...base, ...values };
+    });
   };
 
   const handleDelete = () => {

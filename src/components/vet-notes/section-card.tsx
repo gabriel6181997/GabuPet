@@ -50,7 +50,11 @@ export const SectionCard = (props: SectionCardProps) => {
         <View className={`size-7.5 items-center justify-center rounded-[10px] ${tone.background}`}>
           <Icon name={tone.icon} size={15} colorClassName={tone.accent} />
         </View>
-        <Text accessibilityRole="header" className="flex-1 font-rounded-black text-sm text-foreground">
+        <Text
+          accessibilityRole="header"
+          className="flex-1 font-rounded-black text-sm text-foreground"
+          numberOfLines={3}
+        >
           {props.title}
         </Text>
         {props.actionLabel !== undefined && (

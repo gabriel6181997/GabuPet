@@ -23,15 +23,17 @@ const EditMedicineScreen = () => {
     pathname: "/medicines",
     params: { tab: "treatment" },
   });
-  const preventive = preventiveEditor.record;
-  const treatment = treatmentEditor.record;
+  const preventive = preventiveEditor.openedRecord;
+  const treatment = treatmentEditor.openedRecord;
 
   if (preventive) {
     // 直せるのは、いちばん新しい「あげた日」だけ
     const olderDates = preventive.givenDates.slice(0, -1);
 
     const handleSave = (values: PreventiveFormValues) => {
-      return preventiveEditor.saveRecord(toPreventive(preventive, olderDates, values));
+      return preventiveEditor.saveRecord((base) => {
+        return toPreventive(base, olderDates, values);
+      });
     };
 
     const handleDelete = () => {
@@ -52,7 +54,9 @@ const EditMedicineScreen = () => {
 
   if (treatment) {
     const handleSave = (values: TreatmentFormValues) => {
-      return treatmentEditor.saveRecord(toTreatment(treatment, values));
+      return treatmentEditor.saveRecord((base) => {
+        return toTreatment(base, values);
+      });
     };
 
     const handleDelete = () => {

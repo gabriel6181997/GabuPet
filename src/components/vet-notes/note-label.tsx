@@ -10,7 +10,7 @@ export const NoteLabel = (props: NoteLabelProps) => {
   const { t } = useTranslation();
 
   return (
-    <Text className="font-rounded-bold text-xs text-primary">
+    <Text className="font-rounded-bold text-xs text-primary" numberOfLines={2}>
       {t("vetNote.noteLabel", { title: props.note.mainConcern })}
     </Text>
   );
