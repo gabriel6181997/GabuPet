@@ -8,7 +8,7 @@ AI エージェントがこのプロジェクトを理解し、直したり機�
 
 - 日本語と英語に対応する。端末の言語が日本語なら日本語、それ以外は英語にする
 - 画面の仕様とルートの決定は、Notion の「GabuPetの画面一覧と遷移（第1弾）」にある
-- **今は Supabase につなぐ途中の段階。** つないだのは、ログイン（メールアドレス・LINE・Apple・Google）とその連携と解除・メールアドレスの変更・飼い主の名前とプロフィール画像・規約への同意・ペットまで。記録はメモリーに持つだけなので、アプリを開き直すと消える。通知の設定・退会・証明書の読み取り・お問い合わせも仮の動き
+- **今は Supabase につなぐ途中の段階。** つないだのは、ログイン（メールアドレス・LINE・Apple・Google）とその連携と解除・メールアドレスの変更・飼い主の名前とプロフィール画像・規約への同意・ペット・体重まで。ほかの記録はメモリーに持つだけなので、アプリを開き直すと消える。通知の設定・退会・証明書の読み取り・お問い合わせも仮の動き
 
 ## 技術スタック
 
@@ -22,6 +22,7 @@ AI エージェントがこのプロジェクトを理解し、直したり機�
 | 多言語対応       | i18next・react-i18next・expo-localization                 | 文言は `src/i18n/locales/`                                      |
 | グラフ           | react-native-gifted-charts                                |                                                                 |
 | データとログイン | Supabase                                                  | 表と RLS、ログインまで。クライアントは `src/supabase/client.ts` |
+| 読み込みと写し   | TanStack Query・AsyncStorage                              | 記録をサーバーから読み、写しを端末に残す。土台は `src/query/`   |
 | 規約の本文       | microCMS                                                  | まだつないでいない。`src/sample-data/legal/` の仮の文章を出す   |
 | コードの品質     | ESLint・Prettier（`printWidth: 120`）・Husky・lint-staged | コミットの前に自動で動く                                        |
 | パッケージ管理   | Yarn 1.x                                                  |                                                                 |
@@ -42,6 +43,7 @@ GabuPet/
 │   │   └── pets/ など    # その機能だけで使う部品
 │   ├── hooks/         # どの機能でも使うフック
 │   ├── supabase/      # Supabase につなぐクライアント
+│   ├── query/         # サーバーから読んだデータの管理と、端末に残す写し（TanStack Query）
 │   ├── session/       # ログインの処理・段階と飼い主
 │   ├── pets/          # ペットのデータ・型・入力チェック
 │   ├── records/       # 記録のデータ・型・計算・入力チェック
@@ -84,13 +86,33 @@ GabuPet/
 - 端末に保存したログインの状態には、ほかの端末で変えた連携やメールアドレスが入らない。アプリを開いたときとアカウントの画面を開いたときに、`fetch-changed-account.ts` でサーバーから読み直す。読んでいる間にその端末で変えていたら、そちらを残す（`replaceAccount`）
 - メールアドレスの変更は `use-email-change.ts`。新しいアドレスに届くコードだけで変わるように、Supabase の `double_confirm_changes` はオフにし、前のアドレスには変わったことを知らせる。コードの再送は `updateUser` で行う（`resend` は今のアドレスで人を探すので、メールアドレスがない人には届かない）
 - メールアドレスがない人が Google を連携したら、そのアドレスを `account.suggestedEmail` に入れ、アカウントの画面で候補として出す。登録されるのは、コードを確かめてから
-- アカウントの画面の「最終保存」は、自分の行の `updated_at` のうち一番新しいもの（`last-saved-api.ts`）。今見ているのは飼い主とペットだけなので、記録をつないだら、その表も足す
+- アカウントの画面の「最終保存」は、自分の行の `updated_at` のうち一番新しいもの（`last-saved-api.ts`）。今見ているのは飼い主・ペット・体重なので、ほかの記録をつないだら、その表も足す。電波がないときのために写しも残し、記録を保存したら `markSaved` で新しくする
 - LINE・Apple・Google のページを開くボタンの進み具合とエラーは、ログインでも連携でも `useProviderFlow` を使う
 - どこから始めるかは、サーバーの飼い主・ペット・同意の記録から決める（`src/session/load-session.ts`）。登録が終わったかどうかは、ペットが1匹でもいるかで決める。通知の許可に答えたことは端末にしか残らないので、機種を変えた人にはもう一度聞く
 - 飼い主とペットは端末にも写しを残し、アプリを開いたときは写しを先に使う。どちらかの写しがないときだけ、サーバーを待つ
-- 人ごとのデータを端末に残すときは、ログアウトで消す（`SessionProvider` の `signOut`）
+- 人ごとのデータを端末に残すときは、ログアウトで消す（`useClearSession`。飼い主は `SessionProvider` の `signOut`、記録は `clearQueries` が消す）
 - 規約の版は `src/legal/legal-versions.ts` に書く。版を上げると、次に開いたときに再同意の画面（36）が出る
 - 前の画面へ戻るときは `goBack`（`src/utils/go-back.ts`）を使う。通知などから直接開いて戻る先がないときも動く
+
+## 記録の読み込みと端末の写し
+
+記録は TanStack Query で読み、写しを端末にも残す。選んだ理由とほかの案は、Notion の「GabuPetの技術選定と実装方針」にある。**サーバーにつないだのは体重だけ。** ほかの記録をつなぐときは、`src/records/weights/weights-api.ts` を見本にする。
+
+- 画面では `useRecords`・`usePetRecords`・`useRecordEditor` を使い、`useQuery` を直接使わない。読み込み中や失敗は `useRecordsStatus` で見る
+- 記録をつなぐときは、`〜-api.ts` に `RecordTable` を作り、`RecordsProvider` の `useMemoryCollection` を `useServerCollection` に替える。サーバーの記録は、選んでいるペットの分だけを持つ
+- 表の読み書きには `src/supabase/table-rows-api.ts` の関数を使う。1000行を超えても最後まで読み、追加が二重にならない。読むときは必ず `pet_id` で絞り、並び順を決める
+- 通院メモから作った体重だけは、まだメモリーに持つ（`use-weight-collection.ts`）。元の通院メモがサーバーにないと保存できないため。通院メモをつないだら、このファイルを消して `useServerCollection(weightTable)` に替える
+- `add`・`update`・`remove` は、うまくいけば null、失敗したら画面に出す文のキーを返す。結果を待ってから画面を移る
+- 読めなかった記録を「記録なし」や「見つかりません」と出さない。一覧と編集の画面は、使う種類を `RecordsGate` の `kinds` に渡して包む。読み込み中・失敗・「もう一度」はその中で出る
+- 追加は `useRecordCreator`、編集と削除は `useRecordEditor` を使う。追加の ID は画面を開いている間ずっと同じなので、`RecordTable` の `create` は、同じ ID がもうあるときも成功にする（届いたのに返事だけ届かなかったときのため）
+- 保存のフォームは `submitForm` で送り、`RecordFormScreen` に `control` を渡す。保存中と失敗の文はそこで出る。一覧のカードからその場で保存するときは `useInlineSave`、削除の確認は `useDeleteDialog` を使う
+- 2種類の記録を続けて保存するとき（通院メモと体重など）は、`addRecord`・`saveRecord` の `afterSave` に2つ目を渡す。2つ目だけ失敗しても、もう一度押せばやり直せる
+- 1回に読めるのは1000行まで。一緒に読む子の表にも同じ上限がかかり、エラーなしで欠けるので、あげた記録は分けて読む
+- サーバーで保存できてから画面に出し、そのあと読み直す（`useServerCollection` の `applyChange`）。まだ読めていないときに、保存した1件だけを入れない
+- やり直しは supabase-js に任せ、TanStack Query の `retry` はオフのままにする。両方でやり直すと、エラーが出るまで30秒以上かかる
+- `gcTime` と `maxAge` は `Infinity` のままにする。`gcTime` は、約24日を超える数字にするとすぐ消える
+- 記録の型を変えたら、`src/query/query-copy.ts` の `copyVersion` を上げる。上げないと、古い形の写しを読んでしまう
+- 写しに写真を入れない。全部で1件にまとめて残すので、Android では約2MBを超えると読めなくなる
 
 ## データベース
 
@@ -179,6 +201,8 @@ Expo は SDK ごとに大きく変わります。Expo や React Native の API �
 - **通院メモを保存・削除するときは、`useVisitWeight` も呼ぶ。** 通院メモの体重と、そこから作った体重の記録がずれないようにする
 - **写真は `toJpeg`（`src/photos/to-jpeg.ts`）を通してから送る。** iPhone の写真（HEIC）は Storage で断られる。React Native では Blob や File をうまく送れないので、送るときは `uploadPhoto` を使う
 - **フォームの状態は、`form.formState` ではなく `useFormState` で読む。** `useForm` の戻り値を `form` のままで持っていると、React Compiler が変わっていないと見て、保存中やエラーの表示が更新されない
+- **何年分もたまる記録の一覧は、`FlatList` で見える分だけを作る。** `map` で全部を並べると、1,000件ほどで画面が開くまで約2秒かかる。`Screen` には `hasOwnScroll` を渡す（見本は `weight-list.tsx`）
+- **体重のグラフは、記録が混み合うと1週間か1か月ごとの平均の線になる。** そのまま線にすると、折れた角が実際の体重より外に飛び出す。まとめ方は `src/records/weights/weight-chart.ts` にある
 - **グラフの `customDataPoint` は使わない。** 日付の間隔に合わせて置いた点の位置とずれる
 - **Web版で動いても、実機で動くとは限らない。** 写真・カメラ・通知・日付の選択・キーボードは、実機でも確かめる
 
