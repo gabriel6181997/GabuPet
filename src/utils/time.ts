@@ -11,3 +11,13 @@ export const parseTime = (time: string) => {
 export const toTimeString = (date: Date) => {
   return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
 };
+
+/** データベースの日時（例：2026-12-30T08:12:34.567891+00:00）を Date にする。Date で使えるのはミリ秒までなので、残りの桁は捨てる */
+export const parseTimestamp = (timestamp: string) => {
+  return new Date(timestamp.replace(/(\.\d{3})\d+/, "$1"));
+};
+
+/** 一番新しい日時。1つもなければ null */
+export const getLatestDate = (dates: readonly Date[]) => {
+  return dates.length === 0 ? null : new Date(Math.max(...dates.map(Number)));
+};

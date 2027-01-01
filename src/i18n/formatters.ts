@@ -1,4 +1,4 @@
-import { type DateString, getDaysBetween, parseDate } from "@/utils/date";
+import { type DateString, getDaysBetween, parseDate, toDateString } from "@/utils/date";
 
 import { type Language } from "./index";
 
@@ -12,6 +12,19 @@ export const createFormatters = (language: Language) => {
   const dateFormat = new Intl.DateTimeFormat(locale, { year: "numeric", month: "short", day: "numeric" });
   const shortDateFormat = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric" });
   const timeFormat = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" });
+  const dateTimeFormat = new Intl.DateTimeFormat(locale, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+  const shortDateTimeFormat = new Intl.DateTimeFormat(locale, {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
   const monthFormat = new Intl.DateTimeFormat(locale, { month: "short" });
   const monthDayFormat = new Intl.DateTimeFormat(locale, { month: "numeric", day: "numeric" });
   const numericDateFormat = new Intl.DateTimeFormat(locale, { year: "numeric", month: "numeric", day: "numeric" });
@@ -33,6 +46,12 @@ export const createFormatters = (language: Language) => {
       const format = Math.abs(getDaysBetween(today, date)) <= MAX_DAYS_WITHOUT_YEAR ? shortDateFormat : dateFormat;
 
       return format.format(parseDate(date));
+    },
+    /** 12月28日 8:00／Dec 28, 8:00 AM。年は formatRecentDate と同じく、離れた日付にだけつける */
+    formatRecentDateTime: (dateTime: Date, today: DateString) => {
+      const days = Math.abs(getDaysBetween(today, toDateString(dateTime)));
+
+      return (days <= MAX_DAYS_WITHOUT_YEAR ? shortDateTimeFormat : dateTimeFormat).format(dateTime);
     },
     /** 12/28。グラフの目盛りなど、狭い所で使う */
     formatMonthDay: (date: DateString) => {
