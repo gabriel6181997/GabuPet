@@ -39,7 +39,11 @@ const QuestionField = (props: QuestionFieldProps) => {
         ref={handleInputRef}
         autoFocus={props.isAutoFocused}
         accessibilityLabel={`${t("vetNote.questions")} ${props.index + 1}`}
-        className="h-12 flex-1 pl-3.5 font-rounded-medium text-sm text-foreground outline-none"
+        // 長い質問も読めるように、行が増えたら欄も高くする
+        multiline
+        className="field-sizing-content max-h-40 min-h-12 flex-1 resize-none py-3.5 pl-3.5 font-rounded-medium text-sm text-foreground outline-none"
+        // 1つの欄に1つの質問を書くので、改行キーでは改行せずに閉じる
+        submitBehavior="blurAndSubmit"
         value={field.value}
         onBlur={handleBlur}
         onChangeText={handleChangeText}
