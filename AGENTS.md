@@ -209,6 +209,8 @@ Expo は SDK ごとに大きく変わります。Expo や React Native の API �
 - **写真は `toJpeg`（`src/photos/to-jpeg.ts`）を通してから送る。** iPhone の写真（HEIC）は Storage で断られる。React Native では Blob や File をうまく送れないので、送るときは `uploadPhoto` を使う
 - **フォームの状態は、`form.formState` ではなく `useFormState` で読む。** `useForm` の戻り値を `form` のままで持っていると、React Compiler が変わっていないと見て、保存中やエラーの表示が更新されない
 - **何年分もたまる記録の一覧は、`FlatList` で見える分だけを作る。** `map` で全部を並べると、1,000件ほどで画面が開くまで約2秒かかる。`Screen` には `hasOwnScroll` を渡す（見本は `weight-list.tsx`）
+- **利用者が自由に書く文章は、行数を決めて出す。** 長い文章で画面が縦に伸びないように、読む画面では `ExpandableText`（「続きを読む」で全文を出す）、一覧やホームでは `numberOfLines` を使う
+- **1行の入力欄に、行の高さが付くクラス（`text-sm` など）を使わない。** iPhone で、長い文章が折り返して枠からはみ出す。`text-[15px]` のように大きさだけを書くか、`multiline` にする
 - **体重のグラフは、記録が混み合うと1週間か1か月ごとの平均の線になる。** そのまま線にすると、折れた角が実際の体重より外に飛び出す。まとめ方は `src/records/weights/weight-chart.ts` にある
 - **グラフの `customDataPoint` は使わない。** 日付の間隔に合わせて置いた点の位置とずれる
 - **Web版で動いても、実機で動くとは限らない。** 写真・カメラ・通知・日付の選択・キーボードは、実機でも確かめる
