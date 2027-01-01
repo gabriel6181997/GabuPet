@@ -84,7 +84,7 @@ export const privacyJa: LegalDocument = {
         },
         {
           type: "paragraph",
-          text: "証明書の写真そのものを残すかどうかは、利用者が選べます。残した写真は、いつでも差し替え・削除できます。",
+          text: "読み取った証明書の写真は、保存したワクチンの記録と一緒に残します。残した写真は、いつでも差し替え・削除できます。",
         },
         {
           type: "paragraph",
