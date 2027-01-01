@@ -45,7 +45,7 @@ const ConsentScreen = () => {
     setErrorKey(null);
 
     try {
-      if (account?.userId) {
+      if (account) {
         await recordConsent(account.userId);
       }
 

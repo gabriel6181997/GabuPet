@@ -16,8 +16,8 @@ export type SocialProvider = "line" | "apple" | "google";
 
 /** ログインに使ったアカウント。名前と画像は、名前の画面に最初から入れておく */
 export type Account = {
-  /** Supabase の利用者の ID。まだつないでいない LINE・Google では null */
-  userId: string | null;
+  /** Supabase の利用者の ID */
+  userId: string;
   provider: SocialProvider | "email";
   /** LINE からは受け取らないので、null になる */
   email: string | null;
@@ -68,7 +68,7 @@ type SessionContextValue = {
   startVerification: (verification: PendingVerification) => void;
   openSession: (session: Session) => void;
   /** 変えたところだけを渡す。保存している間にログアウトしていたら、何もしない */
-  saveOwner: (userId: string | null, values: Partial<Owner>) => void;
+  saveOwner: (userId: string, values: Partial<Owner>) => void;
   updateAccount: (account: Account) => void;
   /** 規約に同意し直したとき。登録の途中の人は、登録の続きへ戻る */
   finishConsent: () => void;
@@ -122,7 +122,7 @@ export const SessionProvider = (props: PropsWithChildren) => {
     });
   };
 
-  const saveOwner = (targetUserId: string | null, values: Partial<Owner>) => {
+  const saveOwner = (targetUserId: string, values: Partial<Owner>) => {
     setSession((current) => {
       return current?.account.userId === targetUserId
         ? { ...current, owner: { ...emptyOwner, ...current.owner, ...values } }

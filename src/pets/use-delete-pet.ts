@@ -18,13 +18,15 @@ export const useDeletePet = () => {
   const userId = account?.userId ?? null;
 
   return async (petId: string, onDeleted: () => void): Promise<DeleteErrorKey | null> => {
+    // ログアウトしてから画面が閉じるまでの間。削除する人がいない
+    if (userId === null) {
+      return null;
+    }
+
     const isLastPet = pets.length === 1;
 
     try {
-      // LINE・Apple・Google は、まだつないでいない。サーバーには何もないので、アプリの中だけで消す
-      if (userId !== null) {
-        await deletePet(petId);
-      }
+      await deletePet(petId);
     } catch (error) {
       console.warn("ペットを削除できませんでした", error);
 
