@@ -360,7 +360,9 @@
     "editTitle": "Edit weight",
     "notesPlaceholder": "e.g. measured at the vet",
     "noRecordsInRange": "No entries in this period",
-    "chartLabelAll": "Weight over time"
+    "chartLabelAll": "Weight over time",
+    "weeklyAverage": "Weekly average",
+    "monthlyAverage": "Monthly average"
   },
   "grooming": {
     "title": "Grooming",

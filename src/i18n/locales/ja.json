@@ -351,7 +351,9 @@
     "editTitle": "体重を編集",
     "notesPlaceholder": "例：動物病院で測定",
     "noRecordsInRange": "この期間の記録はありません",
-    "chartLabelAll": "これまでの体重の推移"
+    "chartLabelAll": "これまでの体重の推移",
+    "weeklyAverage": "週ごとの平均",
+    "monthlyAverage": "月ごとの平均"
   },
   "grooming": {
     "title": "お手入れ",
