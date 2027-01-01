@@ -103,7 +103,8 @@
       "submit": "Verify",
       "resend": "Resend code",
       "resendIn": "Resend in {{seconds}}s",
-      "help": "Didn’t get it? Check your spam folder. Already have an account? Try signing in."
+      "help": "Didn’t get it? Check your spam folder. Already have an account? Try signing in.",
+      "helpChange": "Didn’t get it? Check your spam folder."
     },
     "reset": {
       "title": "Reset your password",
@@ -508,6 +509,7 @@
     "changeProfilePhoto": "Change profile photo",
     "name": "Your name",
     "email": "Email",
+    "suggestedEmailHint": "Not saved yet. Save to get a verification code.",
     "signInMethods": "Sign-in methods",
     "connected": "Connected",
     "connect": "Connect",
@@ -859,7 +861,10 @@
     "photoPermission": "Allow camera and photo access in your phone’s settings",
     "invalidCredentials": "Incorrect email or password",
     "signIn": "Couldn’t sign in. Please try again.",
+    "link": "Couldn’t connect. Please try again.",
+    "linkInUse": "This {{provider}} account is already used by another GabuPet account",
     "sendCode": "Couldn’t send the code. Please try again.",
+    "emailInUse": "This email is already used by another GabuPet account",
     "code": "That code is wrong or expired",
     "tooMany": "Please wait a moment and try again",
     "scan": "Couldn’t read it. Retake the photo or enter it manually.",

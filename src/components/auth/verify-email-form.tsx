@@ -14,6 +14,8 @@ import { verifySchema } from "@/session/auth-schemas";
 
 type VerifyEmailFormProps = {
   email: string;
+  /** ログインしたままメールアドレスを変えるとき。新規登録の人への案内は出さない */
+  isChange?: boolean;
   /** どちらも、うまくいけば null、失敗したら画面に出す文のキーを返す */
   onSubmit: (code: string) => Promise<AuthErrorKey | null>;
   onResend: () => Promise<AuthErrorKey | null>;
@@ -45,7 +47,7 @@ export const VerifyEmailForm = (props: VerifyEmailFormProps) => {
       <FormError control={control} />
       <Button isLoading={formState.isSubmitting} label={t("auth.verify.submit")} onPress={handleSubmitPress} />
       <ResendCode onResend={props.onResend} />
-      <Paragraph text={t("auth.verify.help")} variant="note" />
+      <Paragraph text={t(props.isChange ? "auth.verify.helpChange" : "auth.verify.help")} variant="note" />
     </Screen>
   );
 };

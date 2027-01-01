@@ -6,6 +6,7 @@ import { FormTextField } from "@/components/form/form-text-field";
 type EmailFieldProps<T extends FieldValues> = {
   control: Control<T>;
   name: FieldPathByValue<T, string>;
+  hint?: string;
 };
 
 export const EmailField = <T extends FieldValues>(props: EmailFieldProps<T>) => {
@@ -14,6 +15,7 @@ export const EmailField = <T extends FieldValues>(props: EmailFieldProps<T>) => 
   return (
     <FormTextField
       control={props.control}
+      hint={props.hint}
       inputProps={{
         autoCapitalize: "none",
         autoComplete: "email",

@@ -17,7 +17,18 @@ export type SessionData = {
   pets: readonly Pet[];
 };
 
-const toAccount = (user: User): Account => {
+/** 連携した Google のアドレス。LINE の人が Google を連携しても、Supabase は利用者のメールアドレスに入れない */
+const getGoogleEmail = (user: User) => {
+  const identity = user.identities?.find((item) => {
+    return item.provider === authProviders.google;
+  });
+  const email: unknown = identity?.identity_data?.email;
+
+  return typeof email === "string" && email !== "" ? email.toLowerCase() : null;
+};
+
+/** ログインに使ったアカウントを、アプリで使う形にする */
+export const toAccount = (user: User): Account => {
   const { provider, providers } = user.app_metadata;
   const photoUrl = getPhotoUrl(user);
 
@@ -30,6 +41,7 @@ const toAccount = (user: User): Account => {
       }) ?? "email",
     // LINE の人は、空の文字になっている
     email: user.email ? user.email : null,
+    suggestedEmail: user.email ? null : getGoogleEmail(user),
     linkedProviders: socialProviders.filter((item) => {
       return providers?.includes(authProviders[item]) ?? false;
     }),

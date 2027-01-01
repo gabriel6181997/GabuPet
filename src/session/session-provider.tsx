@@ -21,6 +21,8 @@ export type Account = {
   provider: SocialProvider | "email";
   /** LINE からは受け取らないので、null になる */
   email: string | null;
+  /** email がない人に、登録をすすめるアドレス。連携した Google から受け取る。まだ登録されていない */
+  suggestedEmail: string | null;
   /** このアカウントでログインに使える、LINE・Apple・Google */
   linkedProviders: readonly SocialProvider[];
   /** 名前がわからないときは空の文字 */
@@ -69,6 +71,7 @@ type SessionContextValue = {
   openSession: (session: Session) => void;
   /** 変えたところだけを渡す。保存している間にログアウトしていたら、何もしない */
   saveOwner: (userId: string, values: Partial<Owner>) => void;
+  /** メールアドレスや連携を変えたとき。保存している間にログアウトしていたら、何もしない */
   updateAccount: (account: Account) => void;
   /** 規約に同意し直したとき。登録の途中の人は、登録の続きへ戻る */
   finishConsent: () => void;
@@ -131,7 +134,9 @@ export const SessionProvider = (props: PropsWithChildren) => {
   };
 
   const updateAccount = (account: Account) => {
-    updateSession({ account });
+    setSession((current) => {
+      return current?.account.userId === account.userId ? { ...current, account } : current;
+    });
   };
 
   const finishConsent = () => {
