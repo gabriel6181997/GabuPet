@@ -4,7 +4,6 @@ import { recordConsent } from "@/legal/consent-api";
 import { usePets } from "@/pets/pet-provider";
 import { emptyRecords } from "@/records/empty-records";
 import { useRecords } from "@/records/records-provider";
-import { sampleAccounts, type SampleProvider } from "@/sample-data/account";
 import { isOfflineError } from "@/supabase/request-error";
 
 import { type AuthErrorKey } from "./auth-error";
@@ -22,20 +21,6 @@ export const useSignIn = () => {
     openPets(data.session.account.userId, data.pets);
     setRecords(emptyRecords);
     openSession(data.session);
-  };
-
-  // LINE・Google は、まだつないでいない。はじめての人としてログインしたことにして進む
-  const signUp = (provider: SampleProvider) => {
-    start({
-      session: {
-        account: sampleAccounts[provider],
-        owner: null,
-        hasConsent: true,
-        hasAnsweredNotifications: false,
-        isOnboarding: true,
-      },
-      pets: [],
-    });
   };
 
   /** ログインの画面から来た人を始める。うまくいけば null、失敗したら画面に出す文のキーを返す */
@@ -56,5 +41,5 @@ export const useSignIn = () => {
     }
   };
 
-  return { signUp, startSession, start };
+  return { startSession, start };
 };

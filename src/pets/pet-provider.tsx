@@ -10,19 +10,20 @@ type PetContextValue = {
   /** ペットを登録する前は null */
   selectedPet: Pet | null;
   selectPet: (petId: string) => void;
-  /** ログインした人のペットを入れる。まだつないでいない LINE・Apple・Google では、userId は null */
-  openPets: (userId: string | null, pets: readonly Pet[]) => void;
+  /** ログインした人のペットを入れる */
+  openPets: (userId: string, pets: readonly Pet[]) => void;
   /** ログアウトしたとき。端末に残した写しも消す */
   clearPets: () => void;
   // 下の3つは、保存している間にログアウトしていたら、何もしない
   /** 登録したペットを、そのまま選んだ状態にする */
-  addPet: (userId: string | null, pet: Pet) => void;
-  updatePet: (userId: string | null, petId: string, values: Partial<Pet>) => void;
-  removePet: (userId: string | null, petId: string) => void;
+  addPet: (userId: string, pet: Pet) => void;
+  updatePet: (userId: string, petId: string, values: Partial<Pet>) => void;
+  removePet: (userId: string, petId: string) => void;
 };
 
 /** だれのペットかも一緒に持つ。保存が終わる前にログアウトした人のペットを、次の人に見せないため */
 type OwnedPets = {
+  /** ログインしていないときは null */
   userId: string | null;
   items: readonly Pet[];
 };
@@ -56,7 +57,7 @@ export const PetProvider = (props: PropsWithChildren) => {
     }
   }, [ownedPets]);
 
-  const openPets = (userId: string | null, items: readonly Pet[]) => {
+  const openPets = (userId: string, items: readonly Pet[]) => {
     setOwnedPets({ userId, items });
   };
 
@@ -65,13 +66,13 @@ export const PetProvider = (props: PropsWithChildren) => {
     void removeStoredPets();
   };
 
-  const changePets = (userId: string | null, change: (items: readonly Pet[]) => readonly Pet[]) => {
+  const changePets = (userId: string, change: (items: readonly Pet[]) => readonly Pet[]) => {
     setOwnedPets((current) => {
       return current.userId === userId ? { userId, items: change(current.items) } : current;
     });
   };
 
-  const removePet = (userId: string | null, petId: string) => {
+  const removePet = (userId: string, petId: string) => {
     changePets(userId, (items) => {
       return items.filter((item) => {
         return item.id !== petId;
@@ -79,7 +80,7 @@ export const PetProvider = (props: PropsWithChildren) => {
     });
   };
 
-  const addPet = (userId: string | null, pet: Pet) => {
+  const addPet = (userId: string, pet: Pet) => {
     // サーバーから読み直したペットに、もう入っていることがある
     removePet(userId, pet.id);
     changePets(userId, (items) => {
@@ -88,7 +89,7 @@ export const PetProvider = (props: PropsWithChildren) => {
     selectPet(pet.id);
   };
 
-  const updatePet = (userId: string | null, petId: string, values: Partial<Pet>) => {
+  const updatePet = (userId: string, petId: string, values: Partial<Pet>) => {
     changePets(userId, (items) => {
       return items.map((item) => {
         return item.id === petId ? { ...item, ...values } : item;

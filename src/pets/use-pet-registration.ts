@@ -29,7 +29,11 @@ export const usePetRegistration = (onRegistered: () => void) => {
   // はじめての登録では、ペットができるとすぐ次の画面へ切り替わる。写真まで終わってから入れる
   const finish = (pet: Pet) => {
     setPhotoFailedPet(null);
-    addPet(userId, pet);
+
+    if (userId !== null) {
+      addPet(userId, pet);
+    }
+
     onRegistered();
   };
 
@@ -64,10 +68,8 @@ export const usePetRegistration = (onRegistered: () => void) => {
   const register = async (values: PetFormValues): Promise<SaveErrorKey | null> => {
     const pet = toPet(petId, values);
 
-    // LINE・Apple・Google は、まだつないでいない。サーバーに利用者がいないので、アプリの中だけで持つ
+    // ログアウトしてから画面が閉じるまでの間。保存する相手がいない
     if (userId === null) {
-      finish(pet);
-
       return null;
     }
 

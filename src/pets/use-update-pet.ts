@@ -12,10 +12,8 @@ export const useUpdatePet = () => {
   const userId = account?.userId ?? null;
 
   return async (previous: Pet, next: Pet): Promise<SaveErrorKey | null> => {
-    // LINE・Apple・Google は、まだつないでいない。サーバーに利用者がいないので、アプリの中だけで持つ
+    // ログアウトしてから画面が閉じるまでの間。保存する相手がいない
     if (userId === null) {
-      updatePet(userId, next.id, next);
-
       return null;
     }
 

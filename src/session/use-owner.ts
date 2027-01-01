@@ -10,14 +10,9 @@ export const useOwner = () => {
   const { account, owner, saveOwner } = useSession();
   const userId = account?.userId ?? null;
 
-  const save = async (
-    values: Partial<Owner>,
-    send: (userId: string) => Promise<Partial<Owner>>,
-  ): Promise<SaveErrorKey | null> => {
-    // LINE・Google は、まだつないでいない。サーバーに利用者がいないので、アプリの中だけで持つ
+  const save = async (send: (userId: string) => Promise<Partial<Owner>>): Promise<SaveErrorKey | null> => {
+    // ログアウトしてから画面が閉じるまでの間。保存する相手がいない
     if (userId === null) {
-      saveOwner(null, values);
-
       return null;
     }
 
@@ -39,19 +34,19 @@ export const useOwner = () => {
 
   /** 名前の画面で「次へ」を押したとき */
   const register = (name: string, photo: ImageSourcePropType | null) => {
-    return save({ name, photo }, (id) => {
+    return save((id) => {
       return saveProfile(id, name, photo);
     });
   };
 
   const changeName = (name: string) => {
-    return save({ name }, (id) => {
+    return save((id) => {
       return updateOwnerName(id, name);
     });
   };
 
   const changePhoto = (photo: ImageSourcePropType) => {
-    return save({ photo }, (id) => {
+    return save((id) => {
       return updateOwnerPhoto(id, photo);
     });
   };

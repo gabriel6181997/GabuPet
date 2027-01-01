@@ -4,9 +4,23 @@ import { supabase } from "@/supabase/client";
 
 /** ログインに使ったアカウントの名前。わからないときは空の文字 */
 export const getFullName = (user: User) => {
-  const fullName: unknown = user.user_metadata.full_name;
+  // LINE の名前は、full_name ではなく name に入る
+  const fullName: unknown = user.user_metadata.full_name ?? user.user_metadata.name;
 
   return typeof fullName === "string" ? fullName : "";
+};
+
+/** ログインに使ったアカウントの画像。画像がないときや、Apple のように受け取れないときは null */
+export const getPhotoUrl = (user: User) => {
+  // LINE の画像は、avatar_url ではなく picture に入る
+  const photoUrl: unknown = user.user_metadata.avatar_url ?? user.user_metadata.picture;
+
+  if (typeof photoUrl !== "string" || !photoUrl.startsWith("https://")) {
+    return null;
+  }
+
+  // Google の画像は、そのままだと96pxで届き、ぼやける。末尾の数字を変えると大きくなる
+  return photoUrl.replace(/=s\d+-c$/, "=s512-c");
 };
 
 /**
