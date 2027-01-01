@@ -6,19 +6,9 @@ import { getAuthErrorKey } from "./auth-error";
 import { authProviders } from "./auth-providers";
 import { type SocialSignInResult } from "./browser-sign-in";
 import { type SafariSignInOptions } from "./open-sign-in-page";
+import { refreshUser } from "./refresh-user";
 import { getAuthPageOptions, requestAuthCode } from "./request-auth-code";
 import { type SocialProvider } from "./session-provider";
-
-/** 連携したあとの利用者を読み直す。端末に保存したログインの状態も、新しくなる */
-const refreshUser = async (): Promise<SocialSignInResult> => {
-  const { data, error } = await supabase.auth.refreshSession();
-
-  if (error) {
-    return { errorKey: getAuthErrorKey(error, "error.link") };
-  }
-
-  return data.user ? { user: data.user } : { errorKey: "error.link" };
-};
 
 /**
  * 連携を断られたときの結果。email_exists は、メールアドレスのない人が連携しようとしたアカウントの
@@ -33,9 +23,9 @@ export const getRefusedLinkResult = async (
   }
 
   // 前に連携できたのに、途中で画面を閉じたり、ほかの端末で連携したりして、表示だけが古いことがある
-  const result = await refreshUser();
+  const result = await refreshUser("error.link");
 
-  if (result !== "canceled" && "user" in result) {
+  if ("user" in result) {
     const providers: unknown = result.user.app_metadata.providers;
 
     if (Array.isArray(providers) && providers.includes(authProviders[provider])) {
@@ -90,5 +80,5 @@ export const linkWithBrowser = async (
   }
 
   // 連携は、戻ってくる前にサーバーで終わっている。今のログインを続けるので、コードは使わない
-  return "errorCode" in result ? getRefusedLinkResult(provider, result.errorCode) : refreshUser();
+  return "errorCode" in result ? getRefusedLinkResult(provider, result.errorCode) : refreshUser("error.link");
 };

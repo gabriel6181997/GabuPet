@@ -5,7 +5,7 @@ import { type Pet } from "@/pets/pet";
 import { fetchPets } from "@/pets/pets-api";
 import { loadStoredPets } from "@/pets/pets-storage";
 
-import { getFullName, getPhotoUrl } from "./account-metadata-api";
+import { getFullName, getHasPassword, getPhotoUrl } from "./account-metadata-api";
 import { authProviders, socialProviders } from "./auth-providers";
 import { fetchOwner } from "./profile-api";
 import { type Account, type Owner, type Session } from "./session-provider";
@@ -17,34 +17,52 @@ export type SessionData = {
   pets: readonly Pet[];
 };
 
-/** 連携した Google のアドレス。LINE の人が Google を連携しても、Supabase は利用者のメールアドレスに入れない */
-const getGoogleEmail = (user: User) => {
-  const identity = user.identities?.find((item) => {
-    return item.provider === authProviders.google;
-  });
-  const email: unknown = identity?.identity_data?.email;
+/** ログイン方法ごとのメールアドレスを、足した順に並べる */
+const getIdentities = (user: User): Account["identities"] => {
+  return [...(user.identities ?? [])]
+    .sort((a, b) => {
+      return (a.created_at ?? "").localeCompare(b.created_at ?? "");
+    })
+    .map((identity) => {
+      const email: unknown = identity.identity_data?.email;
 
-  return typeof email === "string" && email !== "" ? email.toLowerCase() : null;
+      return {
+        provider: identity.provider,
+        email: typeof email === "string" && email !== "" ? email.toLowerCase() : null,
+      };
+    });
+};
+
+/** 連携した Google のアドレス。LINE の人が Google を連携しても、Supabase は利用者のメールアドレスに入れない */
+const getGoogleEmail = (identities: Account["identities"]) => {
+  return (
+    identities.find((item) => {
+      return item.provider === authProviders.google;
+    })?.email ?? null
+  );
 };
 
 /** ログインに使ったアカウントを、アプリで使う形にする */
 export const toAccount = (user: User): Account => {
   const { provider, providers } = user.app_metadata;
   const photoUrl = getPhotoUrl(user);
+  const identities = getIdentities(user);
 
   return {
     userId: user.id,
-    // 最初に登録したときの方法。あとから別の方法を足しても変わらない
+    // 最初に登録したときの方法。あとから別の方法を足しても変わらないが、解除すると、残った中で一番古い方法に変わる
     provider:
       socialProviders.find((item) => {
         return authProviders[item] === provider;
       }) ?? "email",
     // LINE の人は、空の文字になっている
     email: user.email ? user.email : null,
-    suggestedEmail: user.email ? null : getGoogleEmail(user),
+    suggestedEmail: user.email ? null : getGoogleEmail(identities),
     linkedProviders: socialProviders.filter((item) => {
       return providers?.includes(authProviders[item]) ?? false;
     }),
+    hasPassword: getHasPassword(user),
+    identities,
     name: getFullName(user),
     photo: photoUrl === null ? null : { uri: photoUrl },
   };

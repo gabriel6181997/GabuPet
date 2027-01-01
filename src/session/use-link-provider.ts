@@ -7,7 +7,7 @@ import { useProviderFlow } from "./use-provider-flow";
 /** アカウントの画面の「連携する」。ログインしているアカウントに、LINE・Apple・Google を足す */
 export const useLinkProvider = () => {
   const { updateAccount } = useSession();
-  const { start, pendingProvider, error } = useProviderFlow({
+  const { start, pendingProvider, error, clearError } = useProviderFlow({
     request: (provider, options) => {
       return provider === "apple" ? linkApple() : linkWithBrowser(provider, options);
     },
@@ -19,5 +19,5 @@ export const useLinkProvider = () => {
     fallbackErrorKey: "error.link",
   });
 
-  return { link: start, pendingProvider, error };
+  return { link: start, pendingProvider, error, clearError };
 };

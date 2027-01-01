@@ -1,6 +1,6 @@
 import { type User } from "@supabase/supabase-js";
 
-import { supabase } from "@/supabase/client";
+import { supabase, verificationClient } from "@/supabase/client";
 
 /** ログインに使ったアカウントの名前。わからないときは空の文字 */
 export const getFullName = (user: User) => {
@@ -21,6 +21,26 @@ export const getPhotoUrl = (user: User) => {
 
   // Google の画像は、そのままだと96pxで届き、ぼやける。末尾の数字を変えると大きくなる
   return photoUrl.replace(/=s\d+-c$/, "=s512-c");
+};
+
+/** パスワードを決めた人か。Supabase は教えてくれないので、savePassword が残した印を見る */
+export const getHasPassword = (user: User) => {
+  return user.user_metadata.has_password === true;
+};
+
+/** 確認コードを確かめた人のパスワードを保存し、パスワードを決めたことも残す */
+export const savePassword = async (password: string) => {
+  const metadata = { has_password: true };
+  const { error } = await verificationClient.auth.updateUser({ password, data: metadata });
+
+  if (error?.code !== "same_password") {
+    return error;
+  }
+
+  // 今と同じパスワードなら、保存できているのと同じ。印は一緒に残らないので、別に保存する
+  const { error: metadataError } = await verificationClient.auth.updateUser({ data: metadata });
+
+  return metadataError;
 };
 
 /**

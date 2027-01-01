@@ -75,5 +75,9 @@ export const useProviderFlow = (config: ProviderFlowConfig) => {
     setPendingProvider(null);
   };
 
-  return { start, pendingProvider, error };
+  const clearError = () => {
+    setError(null);
+  };
+
+  return { start, pendingProvider, error, clearError };
 };
