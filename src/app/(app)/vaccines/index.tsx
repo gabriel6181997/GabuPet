@@ -3,6 +3,7 @@ import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { Text } from "react-native";
 
+import { RecordsGate } from "@/components/records/records-gate";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Screen } from "@/components/ui/screen";
 import { ScreenHeader } from "@/components/ui/screen-header";
@@ -30,27 +31,29 @@ const VaccinesScreen = () => {
         <ScreenHeader actionLabel={t("common.addWithPlus")} title={t("vaccine.title")} onActionPress={handleAddPress} />
       }
     >
-      {pet.species === "dog" && <VaccinePetBar pet={pet} />}
-      {getUpcomingVaccines(vaccines).map(({ record, nextDueOn }) => {
-        return <NextVaccineCard key={record.id} nextDueOn={nextDueOn} record={record} />;
-      })}
-      {vaccines.length === 0 && <EmptyState actionLabel={t("grooming.addRecord")} onActionPress={handleAddPress} />}
-      {groupVaccinesByYear(vaccines).map((group) => {
-        return (
-          <Fragment key={group.year}>
-            <Text accessibilityRole="header" className="mt-1 font-rounded-black text-sm text-foreground-sub">
-              {formatYear(group.records[0].administeredOn)}
-            </Text>
-            {group.records.map((record) => {
-              const handlePress = () => {
-                router.push({ pathname: "/vaccines/[vaccineId]", params: { vaccineId: record.id } });
-              };
+      <RecordsGate kinds={["vaccines"]}>
+        {pet.species === "dog" && <VaccinePetBar pet={pet} />}
+        {getUpcomingVaccines(vaccines).map(({ record, nextDueOn }) => {
+          return <NextVaccineCard key={record.id} nextDueOn={nextDueOn} record={record} />;
+        })}
+        {vaccines.length === 0 && <EmptyState actionLabel={t("grooming.addRecord")} onActionPress={handleAddPress} />}
+        {groupVaccinesByYear(vaccines).map((group) => {
+          return (
+            <Fragment key={group.year}>
+              <Text accessibilityRole="header" className="mt-1 font-rounded-black text-sm text-foreground-sub">
+                {formatYear(group.records[0].administeredOn)}
+              </Text>
+              {group.records.map((record) => {
+                const handlePress = () => {
+                  router.push({ pathname: "/vaccines/[vaccineId]", params: { vaccineId: record.id } });
+                };
 
-              return <VaccineRow key={record.id} record={record} onPress={handlePress} />;
-            })}
-          </Fragment>
-        );
-      })}
+                return <VaccineRow key={record.id} record={record} onPress={handlePress} />;
+              })}
+            </Fragment>
+          );
+        })}
+      </RecordsGate>
     </Screen>
   );
 };

@@ -2,6 +2,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { GroomingForm } from "@/components/groomings/grooming-form";
+import { RecordsGate } from "@/components/records/records-gate";
 import { NotFound } from "@/components/ui/not-found";
 import { type GroomingFormValues, toGroomingForm } from "@/records/groomings/grooming-form-schema";
 import { useRecords } from "@/records/records-provider";
@@ -14,15 +15,19 @@ const EditGroomingScreen = () => {
   const { record, saveRecord, deleteRecord } = useRecordEditor(groomings, groomingId, "/grooming");
 
   if (!record) {
-    return <NotFound />;
+    return (
+      <RecordsGate kinds={["groomings"]} screenTitle={t("grooming.editTitle")}>
+        <NotFound />
+      </RecordsGate>
+    );
   }
 
   const handleSave = (values: GroomingFormValues) => {
-    saveRecord({ ...record, ...values });
+    return saveRecord({ ...record, ...values });
   };
 
   const handleDelete = () => {
-    deleteRecord();
+    return deleteRecord();
   };
 
   return (

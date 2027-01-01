@@ -6,20 +6,21 @@ import { FormDateField } from "@/components/form/form-date-field";
 import { FormTextField } from "@/components/form/form-text-field";
 import { RecordFormScreen } from "@/components/records/record-form-screen";
 import { WeightStepper } from "@/components/weights/weight-stepper";
-import { useHasFormErrors } from "@/hooks/use-has-form-errors";
 import { useToday } from "@/hooks/use-today";
 import { useFormatters } from "@/i18n/use-formatters";
 import { usePetRecords } from "@/records/use-pet-records";
 import { type WeightFormInput, weightFormSchema, type WeightFormValues } from "@/records/weights/weight-form-schema";
 import { findPreviousWeight } from "@/records/weights/weight-list";
+import { type DeleteErrorKey, type SaveErrorKey } from "@/supabase/request-error";
+import { submitForm } from "@/utils/submit-form";
 
 type WeightFormProps = {
   title: string;
   defaultValues: WeightFormInput;
   /** 編集している記録。前回の体重を探すときに、自分を除く */
   recordId?: string;
-  onSave: (values: WeightFormValues) => void;
-  onDelete?: () => void;
+  onSave: (values: WeightFormValues) => Promise<SaveErrorKey | null>;
+  onDelete?: () => Promise<DeleteErrorKey | null>;
 };
 
 /** 体重の記録と編集（19） */
@@ -33,7 +34,6 @@ export const WeightForm = (props: WeightFormProps) => {
     defaultValues: props.defaultValues,
     mode: "onTouched",
   });
-  const hasErrors = useHasFormErrors(form.control);
   const measuredOn = useWatch({ control: form.control, name: "measuredOn" });
   const others = weights.filter((record) => {
     return record.id !== props.recordId;
@@ -41,11 +41,11 @@ export const WeightForm = (props: WeightFormProps) => {
   const previous = findPreviousWeight(others, measuredOn ?? today);
 
   const handleSubmit = () => {
-    void form.handleSubmit(props.onSave)();
+    submitForm(form, props.onSave);
   };
 
   return (
-    <RecordFormScreen hasErrors={hasErrors} title={props.title} onDelete={props.onDelete} onSubmit={handleSubmit}>
+    <RecordFormScreen control={form.control} title={props.title} onDelete={props.onDelete} onSubmit={handleSubmit}>
       <WeightStepper
         control={form.control}
         hint={

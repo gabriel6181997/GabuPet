@@ -1,4 +1,3 @@
-import { randomUUID } from "expo-crypto";
 import { Redirect, router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { type ImageSourcePropType } from "react-native";
@@ -15,6 +14,7 @@ import { VaccinePetBar } from "@/components/vaccines/vaccine-pet-bar";
 import { usePhotoPicker } from "@/hooks/use-photo-picker";
 import { useSelectedPet } from "@/pets/pet-provider";
 import { useRecords } from "@/records/records-provider";
+import { useRecordCreator } from "@/records/use-record-creator";
 import { useCertificateScan } from "@/records/vaccines/certificate-scan-provider";
 import {
   toVaccineFormFromReading,
@@ -22,11 +22,21 @@ import {
   type VaccineFormValues,
 } from "@/records/vaccines/vaccine-form-schema";
 
+const handleAdded = () => {
+  // 「＋」から来たときは一覧が履歴になく、dismissTo だけだと記録の画面が残るので、先に1つ戻る
+  if (router.canGoBack()) {
+    router.back();
+  }
+
+  router.dismissTo("/vaccines");
+};
+
 /** 読み取り結果の確認（12c）。読み取った値は自動で保存せず、必ず確かめてもらう */
 const VaccineScanScreen = () => {
   const { t } = useTranslation();
   const pet = useSelectedPet();
   const { vaccines } = useRecords();
+  const { recordId, addRecord } = useRecordCreator(vaccines, handleAdded);
   const { scan, startScan } = useCertificateScan();
 
   const handlePick = (photo: ImageSourcePropType) => {
@@ -56,14 +66,7 @@ const VaccineScanScreen = () => {
   };
 
   const handleSave = (values: VaccineFormValues) => {
-    vaccines.add(toVaccineRecord({ id: randomUUID(), petId: pet.id, certificatePhoto: scan.photo }, values));
-
-    // 「＋」から来たときは一覧が履歴になく、dismissTo だけだと記録の画面が残るので、先に1つ戻る
-    if (router.canGoBack()) {
-      router.back();
-    }
-
-    router.dismissTo("/vaccines");
+    return addRecord(toVaccineRecord({ id: recordId, petId: pet.id, certificatePhoto: scan.photo }, values));
   };
 
   const scanHeader = (

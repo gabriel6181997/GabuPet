@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { MedicineTabs } from "@/components/medicines/medicine-tabs";
 import { PreventiveList } from "@/components/medicines/preventive-list";
 import { TreatmentList } from "@/components/medicines/treatment-list";
+import { RecordsGate } from "@/components/records/records-gate";
 import { Screen } from "@/components/ui/screen";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { useMedicineTab } from "@/records/medicines/use-medicine-tab";
@@ -27,7 +28,9 @@ const MedicinesScreen = () => {
       }
     >
       <MedicineTabs value={tab} onChange={handleTabChange} />
-      {tab === "preventive" ? <PreventiveList /> : <TreatmentList />}
+      <RecordsGate kinds={[tab === "preventive" ? "preventives" : "treatments"]}>
+        {tab === "preventive" ? <PreventiveList /> : <TreatmentList />}
+      </RecordsGate>
     </Screen>
   );
 };

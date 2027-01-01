@@ -6,13 +6,16 @@ import { LastNextTiles } from "@/components/records/last-next-tiles";
 import { RecordIcon } from "@/components/records/record-icon";
 import { TodayButton } from "@/components/records/today-button";
 import { Card } from "@/components/ui/card";
+import { ErrorMessage } from "@/components/ui/error-message";
 import { Icon } from "@/components/ui/icon";
 import { useToday } from "@/hooks/use-today";
 import { useFormatters } from "@/i18n/use-formatters";
 import { type GroomingRecord } from "@/records/models";
 import { groomingIcons } from "@/records/record-styles";
 import { type GroomingKind } from "@/records/types";
+import { useInlineSave } from "@/records/use-inline-save";
 import { useRecordLabels } from "@/records/use-record-labels";
+import { type DeleteErrorKey, type SaveErrorKey } from "@/supabase/request-error";
 
 type GroomingCardProps = {
   kind: GroomingKind;
@@ -20,7 +23,7 @@ type GroomingCardProps = {
   latest: GroomingRecord | null;
   onAddPress: () => void;
   onLastPress: () => void;
-  onTodayPress: () => void;
+  onTodayPress: () => Promise<SaveErrorKey | DeleteErrorKey | null>;
 };
 
 /** お手入れの項目ごとのカード */
@@ -29,9 +32,14 @@ export const GroomingCard = (props: GroomingCardProps) => {
   const today = useToday();
   const { formatRecentDate } = useFormatters();
   const { getDueLabel, getGroomingLabel } = useRecordLabels();
+  const { isSaving, errorKey, save } = useInlineSave();
   const latest = props.latest;
   const nextDueOn = latest?.nextDueOn ?? null;
   const isDoneToday = latest?.doneOn === today;
+
+  const handleTodayPress = () => {
+    void save(props.onTodayPress);
+  };
 
   const renderHint = (text: string) => {
     return <Text className="-mt-1 text-center font-rounded-medium text-[11px] text-foreground-muted">{text}</Text>;
@@ -79,10 +87,12 @@ export const GroomingCard = (props: GroomingCardProps) => {
           />
           <TodayButton
             isDone={isDoneToday}
+            isLoading={isSaving}
             label={isDoneToday ? t("grooming.doneTodayDone") : t("grooming.doneToday")}
             tone="grooming"
-            onPress={props.onTodayPress}
+            onPress={handleTodayPress}
           />
+          {errorKey !== null && <ErrorMessage message={t(errorKey)} />}
           {isDoneToday && renderHint(t("grooming.undoHint"))}
           {nextDueOn === null && renderHint(t("grooming.noReminderHint"))}
         </>

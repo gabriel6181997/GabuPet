@@ -4,6 +4,7 @@ import { HomeHeader } from "@/components/home/home-header";
 import { VetViewCard } from "@/components/home/vet-view-card";
 import { PetCard } from "@/components/pets/pet-card";
 import { RecentRow } from "@/components/records/recent-row";
+import { RecordsGate } from "@/components/records/records-gate";
 import { UpcomingRow } from "@/components/records/upcoming-row";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Screen } from "@/components/ui/screen";
@@ -27,18 +28,22 @@ const HomeScreen = () => {
       <PetCard latestWeightKg={summary.weight?.latestKg ?? null} pet={selectedPet} />
 
       <SectionTitle title={t("home.nextDue")} />
-      {upcoming.length === 0 && <EmptyState message={t("home.noUpcoming")} />}
-      {upcoming.map((item) => {
-        return <UpcomingRow key={item.id} item={item} />;
-      })}
+      <RecordsGate kinds={["vaccines", "preventives", "treatments", "groomings"]}>
+        {upcoming.length === 0 && <EmptyState message={t("home.noUpcoming")} />}
+        {upcoming.map((item) => {
+          return <UpcomingRow key={item.id} item={item} />;
+        })}
+      </RecordsGate>
 
       <VetViewCard />
 
       <SectionTitle title={t("home.recent")} />
-      {recent.length === 0 && <EmptyState message={t("home.noRecent")} />}
-      {recent.map((item) => {
-        return <RecentRow key={item.id} item={item} />;
-      })}
+      <RecordsGate kinds={["weights", "vetNotes", "conditions"]}>
+        {recent.length === 0 && <EmptyState message={t("home.noRecent")} />}
+        {recent.map((item) => {
+          return <RecentRow key={item.id} item={item} />;
+        })}
+      </RecordsGate>
     </Screen>
   );
 };

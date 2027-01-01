@@ -6,12 +6,13 @@ import { FormTextField } from "@/components/form/form-text-field";
 import { RecordFormScreen } from "@/components/records/record-form-screen";
 import { Paragraph } from "@/components/ui/paragraph";
 import { QuestionFields } from "@/components/vet-notes/question-fields";
-import { useHasFormErrors } from "@/hooks/use-has-form-errors";
 import {
   type VetNoteFormInput,
   vetNoteFormSchema,
   type VetNoteFormValues,
 } from "@/records/vet-notes/vet-note-form-schema";
+import { type SaveErrorKey } from "@/supabase/request-error";
+import { submitForm } from "@/utils/submit-form";
 
 type VetNoteFormProps = {
   title: string;
@@ -21,7 +22,7 @@ type VetNoteFormProps = {
   isNew?: boolean;
   /** 質問を書き足すために開いたとき。最後の質問の欄にカーソルを置く */
   isAddingQuestion?: boolean;
-  onSave: (values: VetNoteFormValues) => void;
+  onSave: (values: VetNoteFormValues) => Promise<SaveErrorKey | null>;
 };
 
 /** カルテを作る・編集（22）。カルテの削除は、カルテの画面の下から行う */
@@ -32,14 +33,18 @@ export const VetNoteForm = (props: VetNoteFormProps) => {
     defaultValues: props.defaultValues,
     mode: "onTouched",
   });
-  const hasErrors = useHasFormErrors(form.control);
 
   const handleSubmit = () => {
-    void form.handleSubmit(props.onSave)();
+    submitForm(form, props.onSave);
   };
 
   return (
-    <RecordFormScreen hasErrors={hasErrors} submitLabel={props.submitLabel} title={props.title} onSubmit={handleSubmit}>
+    <RecordFormScreen
+      control={form.control}
+      submitLabel={props.submitLabel}
+      title={props.title}
+      onSubmit={handleSubmit}
+    >
       {props.isNew && <Paragraph text={t("vetNote.createLead")} />}
       <FormTextField
         control={form.control}

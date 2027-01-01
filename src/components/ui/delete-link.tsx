@@ -6,6 +6,8 @@ type DeleteLinkProps = {
   label: string;
   /** 渡さないときはごみ箱 */
   icon?: IconName;
+  /** 保存中など、押せないとき */
+  isDisabled?: boolean;
   onPress: () => void;
 };
 
@@ -14,7 +16,9 @@ export const DeleteLink = (props: DeleteLinkProps) => {
   return (
     <Pressable
       accessibilityRole="button"
-      className="min-h-11 flex-row items-center justify-center gap-1.5 self-center px-3 active:opacity-60"
+      accessibilityState={{ disabled: props.isDisabled }}
+      className="min-h-11 flex-row items-center justify-center gap-1.5 self-center px-3 active:opacity-60 disabled:opacity-50"
+      disabled={props.isDisabled}
       onPress={props.onPress}
     >
       <Icon name={props.icon ?? "trash"} size={18} colorClassName="accent-danger" />

@@ -1,9 +1,11 @@
 import { randomUUID } from "expo-crypto";
 
+import { type SaveErrorKey, toSaveErrorKey } from "@/supabase/request-error";
+
 import { type VetVisit } from "../models";
 import { useRecords } from "../records-provider";
 
-/** 通院メモの体重と、体重の記録をそろえる。通院メモのほうを元にする */
+/** 通院メモの体重と、体重の記録をそろえる。通院メモのほうを元にする。体重の記録（weights）を読み終えてから使う */
 export const useVisitWeight = () => {
   const { weights } = useRecords();
 
@@ -18,32 +20,24 @@ export const useVisitWeight = () => {
       return findLinkedWeight(visitId) !== undefined;
     },
     /** 通院メモを保存したときに呼ぶ */
-    syncWeight: (visit: VetVisit, isAddedToWeights: boolean) => {
+    syncWeight: async (visit: VetVisit, isAddedToWeights: boolean): Promise<SaveErrorKey | null> => {
       const linked = findLinkedWeight(visit.id);
 
       if (visit.weightKg === null || !isAddedToWeights) {
-        if (linked) {
-          weights.remove(linked.id);
-        }
-
-        return;
+        return linked ? toSaveErrorKey(await weights.remove(linked.id)) : null;
       }
 
       const values = { weightKg: visit.weightKg, measuredOn: visit.visitedOn };
 
-      if (linked) {
-        weights.update({ ...linked, ...values });
-      } else {
-        weights.add({ ...values, id: randomUUID(), petId: visit.petId, notes: null, vetVisitId: visit.id });
-      }
+      return linked
+        ? weights.update({ ...linked, ...values })
+        : weights.add({ ...values, id: randomUUID(), petId: visit.petId, notes: null, vetVisitId: visit.id });
     },
     /** 通院メモを消すときに呼ぶ。測った体重は残し、つながりだけ外す */
-    unlinkWeight: (visitId: string) => {
+    unlinkWeight: async (visitId: string): Promise<SaveErrorKey | null> => {
       const linked = findLinkedWeight(visitId);
 
-      if (linked) {
-        weights.update({ ...linked, vetVisitId: null });
-      }
+      return linked ? weights.update({ ...linked, vetVisitId: null }) : null;
     },
   };
 };

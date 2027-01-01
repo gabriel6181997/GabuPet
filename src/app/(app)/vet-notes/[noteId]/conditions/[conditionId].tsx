@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import { RecordsGate } from "@/components/records/records-gate";
 import { NotFound } from "@/components/ui/not-found";
 import { ConditionForm } from "@/components/vet-notes/condition-form";
 import { useRecords } from "@/records/records-provider";
@@ -19,15 +20,19 @@ const EditConditionScreen = () => {
   });
 
   if (!detail || record?.vetNoteId !== noteId) {
-    return <NotFound />;
+    return (
+      <RecordsGate kinds={["vetNotes", "conditions"]} screenTitle={t("vetNote.condition.edit")}>
+        <NotFound />
+      </RecordsGate>
+    );
   }
 
   const handleSave = (values: ConditionFormValues) => {
-    saveRecord({ ...record, ...values });
+    return saveRecord({ ...record, ...values });
   };
 
   const handleDelete = () => {
-    deleteRecord();
+    return deleteRecord();
   };
 
   return (

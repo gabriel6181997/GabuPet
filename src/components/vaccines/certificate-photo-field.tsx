@@ -1,17 +1,20 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { type ImageSourcePropType, Pressable, Text } from "react-native";
+import { ActivityIndicator, type ImageSourcePropType, Pressable, Text } from "react-native";
 
 import { Card } from "@/components/ui/card";
+import { ErrorMessage } from "@/components/ui/error-message";
 import { FormField } from "@/components/ui/form-field";
 import { Icon } from "@/components/ui/icon";
 import { CertificateActions } from "@/components/vaccines/certificate-actions";
 import { CertificatePreview } from "@/components/vaccines/certificate-preview";
 import { PhotoSourceButtons } from "@/components/vaccines/photo-source-buttons";
+import { useInlineSave } from "@/records/use-inline-save";
+import { type SaveErrorKey, toDeleteErrorKey } from "@/supabase/request-error";
 
 type CertificatePhotoFieldProps = {
   photo: ImageSourcePropType | null;
-  onChange: (photo: ImageSourcePropType | null) => void;
+  onChange: (photo: ImageSourcePropType | null) => Promise<SaveErrorKey | null>;
   /** 写真を大きく見る。まだ保存していない記録では渡さない */
   onZoom?: () => void;
 };
@@ -20,19 +23,22 @@ type CertificatePhotoFieldProps = {
 export const CertificatePhotoField = (props: CertificatePhotoFieldProps) => {
   const { t } = useTranslation();
   const [isAttaching, setIsAttaching] = useState(false);
+  const { isSaving, errorKey, save } = useInlineSave();
   const isZoomable = props.onZoom !== undefined;
 
   const handleAttachPress = () => {
     setIsAttaching(!isAttaching);
   };
 
-  const handlePick = (photo: ImageSourcePropType) => {
+  const handleAttach = (photo: ImageSourcePropType) => {
     setIsAttaching(false);
-    props.onChange(photo);
+    void save(() => {
+      return props.onChange(photo);
+    });
   };
 
-  const handleDelete = () => {
-    props.onChange(null);
+  const handleDelete = async () => {
+    return toDeleteErrorKey(await props.onChange(null));
   };
 
   const handlePreviewPress = () => {
@@ -44,14 +50,20 @@ export const CertificatePhotoField = (props: CertificatePhotoFieldProps) => {
       <FormField label={t("vaccine.certificatePhotoOptional")}>
         <Pressable
           accessibilityRole="button"
-          accessibilityState={{ expanded: isAttaching }}
-          className="h-16 flex-row items-center justify-center gap-2 rounded-2xl border-[1.5px] border-dashed border-border bg-surface active:opacity-70"
+          accessibilityState={{ expanded: isAttaching, disabled: isSaving, busy: isSaving }}
+          className="h-16 flex-row items-center justify-center gap-2 rounded-2xl border-[1.5px] border-dashed border-border bg-surface active:opacity-70 disabled:opacity-50"
+          disabled={isSaving}
           onPress={handleAttachPress}
         >
-          <Icon name="camera" size={20} colorClassName="accent-foreground-sub" />
+          {isSaving ? (
+            <ActivityIndicator colorClassName="accent-foreground-sub" />
+          ) : (
+            <Icon name="camera" size={20} colorClassName="accent-foreground-sub" />
+          )}
           <Text className="font-rounded-bold text-sm text-foreground-sub">{t("vaccine.attachPhoto")}</Text>
         </Pressable>
-        {isAttaching && <PhotoSourceButtons onPick={handlePick} />}
+        {isAttaching && <PhotoSourceButtons onPick={handleAttach} />}
+        {errorKey !== null && <ErrorMessage message={t(errorKey)} />}
       </FormField>
     );
   }
@@ -67,7 +79,7 @@ export const CertificatePhotoField = (props: CertificatePhotoFieldProps) => {
           photo={props.photo}
           onPress={handlePreviewPress}
         />
-        <CertificateActions onDelete={handleDelete} onReplace={handlePick} />
+        <CertificateActions onDelete={handleDelete} onReplace={props.onChange} />
       </Card>
     </FormField>
   );

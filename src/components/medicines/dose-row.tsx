@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
 import { Icon } from "@/components/ui/icon";
 import { useFormatters } from "@/i18n/use-formatters";
@@ -10,6 +10,10 @@ type DoseRowProps = {
   schedule: TreatmentSchedule;
   /** 今日の分をあげた記録。まだのときは undefined */
   dose: TreatmentDose | undefined;
+  /** この行を保存しているところか */
+  isLoading: boolean;
+  /** 同じお薬のほかの行を保存している間も、押せないようにする */
+  isDisabled: boolean;
   onPress: () => void;
 };
 
@@ -35,12 +39,17 @@ export const DoseRow = (props: DoseRowProps) => {
       <Pressable
         accessibilityLabel={`${slotLabel} ${buttonLabel}`}
         accessibilityRole="button"
-        accessibilityState={{ selected: isGiven }}
-        className={`min-h-10 flex-row items-center justify-center gap-1 rounded-full border-[1.5px] px-3.5 active:opacity-70 ${isGiven ? "border-vaccine bg-surface" : "border-medicine bg-medicine"}`}
+        accessibilityState={{ selected: isGiven, disabled: props.isDisabled, busy: props.isLoading }}
+        className={`min-h-10 flex-row items-center justify-center gap-1 rounded-full border-[1.5px] px-3.5 active:opacity-70 disabled:opacity-60 ${isGiven ? "border-vaccine bg-surface" : "border-medicine bg-medicine"}`}
+        disabled={props.isDisabled}
         hitSlop={4}
         onPress={props.onPress}
       >
-        <Icon name="check" size={14} colorClassName={isGiven ? "accent-vaccine" : "accent-white"} />
+        {props.isLoading ? (
+          <ActivityIndicator colorClassName={isGiven ? "accent-vaccine" : "accent-white"} size="small" />
+        ) : (
+          <Icon name="check" size={14} colorClassName={isGiven ? "accent-vaccine" : "accent-white"} />
+        )}
         <Text className={`font-rounded-bold text-xs ${isGiven ? "text-vaccine" : "text-white"}`}>{buttonLabel}</Text>
       </Pressable>
     </View>

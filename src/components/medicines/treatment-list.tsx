@@ -52,7 +52,7 @@ export const TreatmentList = () => {
         };
 
         const handleDosePress = (slot: TreatmentSlot) => {
-          collection.update(toggleDose(treatment, slot, today, toTimeString(new Date())));
+          return collection.update(toggleDose(treatment, slot, today, toTimeString(new Date())));
         };
 
         return (

@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import { RecordsGate } from "@/components/records/records-gate";
 import { NotFound } from "@/components/ui/not-found";
 import { WeightForm } from "@/components/weights/weight-form";
 import { useRecords } from "@/records/records-provider";
@@ -14,15 +15,19 @@ const EditWeightScreen = () => {
   const { record, saveRecord, deleteRecord } = useRecordEditor(weights, weightId, "/weights");
 
   if (!record) {
-    return <NotFound />;
+    return (
+      <RecordsGate kinds={["weights"]} screenTitle={t("weight.editTitle")}>
+        <NotFound />
+      </RecordsGate>
+    );
   }
 
   const handleSave = (values: WeightFormValues) => {
-    saveRecord({ ...record, ...values });
+    return saveRecord({ ...record, ...values });
   };
 
   const handleDelete = () => {
-    deleteRecord();
+    return deleteRecord();
   };
 
   return (
