@@ -8,7 +8,7 @@ AI エージェントがこのプロジェクトを理解し、直したり機�
 
 - 日本語と英語に対応する。端末の言語が日本語なら日本語、それ以外は英語にする
 - 画面の仕様とルートの決定は、Notion の「GabuPetの画面一覧と遷移（第1弾）」にある
-- **今は Supabase につなぐ途中の段階。** つないだのは、ログイン（メールアドレス・LINE・Apple・Google）とその連携と解除・メールアドレスの変更・飼い主の名前とプロフィール画像・規約への同意・ペット・体重・お手入れ・お薬・ワクチン（証明書の写真も）まで。ほかの記録はメモリーに持つだけなので、アプリを開き直すと消える。通知の設定・退会・証明書の読み取り・お問い合わせも仮の動き
+- **今は Supabase につなぐ途中の段階。** つないだのは、ログイン（メールアドレス・LINE・Apple・Google）とその連携と解除・メールアドレスの変更・飼い主の名前とプロフィール画像・規約への同意・ペットとそのすべての記録（証明書の写真も）まで。通知の設定・退会・証明書の読み取り・お問い合わせは、まだ仮の動き
 
 ## 技術スタック
 
@@ -96,12 +96,13 @@ GabuPet/
 
 ## 記録の読み込みと端末の写し
 
-記録は TanStack Query で読み、写しを端末にも残す。選んだ理由とほかの案は、Notion の「GabuPetの技術選定と実装方針」にある。**サーバーにつないだのは体重・お手入れ・お薬・ワクチンだけ。** ほかの記録をつなぐときは、`src/records/weights/weights-api.ts` を見本にする。中に別の表を持つ記録は、`src/records/medicines/treatments-api.ts` を見本にする。
+記録は TanStack Query で読み、写しを端末にも残す。選んだ理由とほかの案は、Notion の「GabuPetの技術選定と実装方針」にある。記録の種類を増やすときは、`src/records/weights/weights-api.ts` を見本にする。中に別の表を持つ記録は、`src/records/medicines/treatments-api.ts` を見本にする。
 
 - 画面では `useRecords`・`usePetRecords`・`useRecordEditor` を使い、`useQuery` を直接使わない。読み込み中や失敗は `useRecordsStatus` で見る
-- 記録をつなぐときは、`〜-api.ts` に `RecordTable` を作り、`RecordsProvider` の `useMemoryCollection` を `useServerCollection` に替える。サーバーの記録は、選んでいるペットの分だけを持つ
+- 記録の種類を増やすときは、`〜-api.ts` に `RecordTable` を作り、`RecordsProvider` で `useServerCollection` に渡す。`recordTables`（`last-saved-api.ts`）にも表を足す。サーバーの記録は、選んでいるペットの分だけを持つ
 - 表の読み書きには `src/supabase/table-rows-api.ts` の関数を使う。1000行を超えても最後まで読み、追加が二重にならない。読むときは必ず `pet_id` で絞り、並び順を決める
-- 通院メモから作った体重だけは、まだメモリーに持つ（`use-weight-collection.ts`）。元の通院メモがサーバーにないと保存できないため。通院メモをつないだら、このファイルを消して `useServerCollection(weightTable)` に替える
+- 聞きたいことと検査の結果のように、順番を持つ子の表は、`saveOrderedRows`（`ordered-rows-api.ts`）で保存する。サーバーの今の中身と見比べるので、ほかの端末で足したものが消えない
+- カルテや通院メモを消すと、体調の記録・通院メモ・聞きたいことはデータベースが一緒に消し、体重は残してつながりだけを外す。アプリから1件ずつ消さず、消したあとに関係する記録を `reload` で読み直す
 - `add`・`update`・`remove` は、うまくいけば null、失敗したら画面に出す文のキーを返す。結果を待ってから画面を移る
 - 読めなかった記録を「記録なし」や「見つかりません」と出さない。一覧と編集の画面は、使う種類を `RecordsGate` の `kinds` に渡して包む。読み込み中・失敗・「もう一度」はその中で出る
 - 追加は `useRecordCreator`、編集と削除は `useRecordEditor` を使う。追加の ID は画面を開いている間ずっと同じなので、`RecordTable` の `create` は、同じ ID がもうあるときも成功にする（届いたのに返事だけ届かなかったときのため）
@@ -204,7 +205,7 @@ Expo は SDK ごとに大きく変わります。Expo や React Native の API �
 - **`toSorted`・`findLast` などは使わない。** Web版では動いても、実機（Hermes）で動かないことがある。ESLint でエラーになる
 - **予定のお知らせの時刻を「朝9時」と書かない。** 通知の設定で変えられるので、`useReminderTimeText` で取る
 - **ログアウトには `useSignOut` を使う。** 前の人のペットや記録が端末に残らないように、一緒に消す
-- **通院メモを保存・削除するときは、`useVisitWeight` も呼ぶ。** 通院メモの体重と、そこから作った体重の記録がずれないようにする
+- **通院メモを保存するときは、`useVisitWeight` の `syncWeight` も呼ぶ。** 通院メモの体重と、そこから作った体重の記録がずれないようにする。つないだ体重があるかは、端末の写しでは判断しない（古いと、残すはずの体重を消してしまう）
 - **写真は `toJpeg`（`src/photos/to-jpeg.ts`）を通してから送る。** iPhone の写真（HEIC）は Storage で断られる。React Native では Blob や File をうまく送れないので、送るときは `uploadPhoto` を使う
 - **フォームの状態は、`form.formState` ではなく `useFormState` で読む。** `useForm` の戻り値を `form` のままで持っていると、React Compiler が変わっていないと見て、保存中やエラーの表示が更新されない
 - **何年分もたまる記録の一覧は、`FlatList` で見える分だけを作る。** `map` で全部を並べると、1,000件ほどで画面が開くまで約2秒かかる。`Screen` には `hasOwnScroll` を渡す（見本は `weight-list.tsx`）
