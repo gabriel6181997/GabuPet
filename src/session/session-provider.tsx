@@ -69,6 +69,7 @@ type SessionContextValue = {
   openSession: (session: Session) => void;
   /** 変えたところだけを渡す。保存している間にログアウトしていたら、何もしない */
   saveOwner: (userId: string, values: Partial<Owner>) => void;
+  /** メールアドレスや連携を変えたとき。保存している間にログアウトしていたら、何もしない */
   updateAccount: (account: Account) => void;
   /** 規約に同意し直したとき。登録の途中の人は、登録の続きへ戻る */
   finishConsent: () => void;
@@ -131,7 +132,9 @@ export const SessionProvider = (props: PropsWithChildren) => {
   };
 
   const updateAccount = (account: Account) => {
-    updateSession({ account });
+    setSession((current) => {
+      return current?.account.userId === account.userId ? { ...current, account } : current;
+    });
   };
 
   const finishConsent = () => {

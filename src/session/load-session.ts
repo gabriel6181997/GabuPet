@@ -17,7 +17,8 @@ export type SessionData = {
   pets: readonly Pet[];
 };
 
-const toAccount = (user: User): Account => {
+/** ログインに使ったアカウントを、アプリで使う形にする */
+export const toAccount = (user: User): Account => {
   const { provider, providers } = user.app_metadata;
   const photoUrl = getPhotoUrl(user);
 

@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Image, type ImageSourcePropType, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Image, type ImageSourcePropType, Pressable, Text, View } from "react-native";
 
 import appleLogo from "@/assets/images/brands/apple.png";
 import googleLogo from "@/assets/images/brands/google.png";
@@ -20,6 +20,8 @@ const badgeClassName = "min-h-8 min-w-21 items-center justify-center rounded-ful
 
 type SignInMethodsProps = {
   linkedProviders: readonly SocialProvider[];
+  /** 連携している間のサービス。その間は、どのボタンも押せない */
+  pendingProvider: SocialProvider | null;
   onLink: (provider: SocialProvider) => void;
 };
 
@@ -31,6 +33,8 @@ export const SignInMethods = (props: SignInMethodsProps) => {
     <MenuList>
       {providers.map((item) => {
         const name = getProviderName(item.provider);
+        const isPending = props.pendingProvider === item.provider;
+        const isDisabled = props.pendingProvider !== null;
         const isLinked = props.linkedProviders.includes(item.provider);
 
         const handleLinkPress = () => {
@@ -59,11 +63,17 @@ export const SignInMethods = (props: SignInMethodsProps) => {
                 <Pressable
                   accessibilityLabel={`${name} ${t("account.connect")}`}
                   accessibilityRole="button"
-                  className={`${badgeClassName} border-border bg-surface active:bg-surface-muted`}
+                  accessibilityState={{ disabled: isDisabled, busy: isPending }}
+                  className={`${badgeClassName} border-border bg-surface active:bg-surface-muted ${isDisabled && !isPending ? "opacity-40" : ""}`}
+                  disabled={isDisabled}
                   hitSlop={8}
                   onPress={handleLinkPress}
                 >
-                  <Text className="font-rounded-bold text-xs text-primary">{t("account.connect")}</Text>
+                  {isPending ? (
+                    <ActivityIndicator colorClassName="accent-primary" size="small" />
+                  ) : (
+                    <Text className="font-rounded-bold text-xs text-primary">{t("account.connect")}</Text>
+                  )}
                 </Pressable>
               )
             }

@@ -2,6 +2,7 @@ import "../global.css";
 
 import { useFonts } from "expo-font";
 import { SplashScreen, Stack } from "expo-router";
+import { maybeCompleteAuthSession } from "expo-web-browser";
 import { useEffect } from "react";
 import { type EdgeInsets, SafeAreaListener } from "react-native-safe-area-context";
 import { Uniwind } from "uniwind";
@@ -19,6 +20,10 @@ import { SessionProvider, type SessionStage, useSession } from "@/session/sessio
 import { useRestoreSession } from "@/session/use-restore-session";
 
 SplashScreen.preventAutoHideAsync();
+
+// Web版で、ログインや連携のページから戻ってきたページを閉じて、元のページに結果を渡す。どの画面に戻っても動くように、ここで呼ぶ。
+// iOS・Android では何もしない
+maybeCompleteAuthSession();
 
 // p-safe などのクラスが iOS・Android でも効くように、ノッチなどの余白を Uniwind に渡す
 const handleSafeAreaChange = (data: { insets: EdgeInsets }) => {

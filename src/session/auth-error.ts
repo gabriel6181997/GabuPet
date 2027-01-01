@@ -5,6 +5,8 @@ export type AuthErrorKey =
   | "auth.passwordRule"
   | "error.code"
   | "error.invalidCredentials"
+  | "error.link"
+  | "error.linkInUse"
   | "error.offline"
   | "error.save"
   | "error.sendCode"
