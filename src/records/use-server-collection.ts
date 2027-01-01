@@ -1,14 +1,15 @@
 import { skipToken, useQuery } from "@tanstack/react-query";
 
 import { usePets } from "@/pets/pet-provider";
+import { getLoadStatus } from "@/query/load-status";
 import { queryClient } from "@/query/query-client";
 import { markSaved } from "@/session/last-saved-query";
 import { useSession } from "@/session/session-provider";
-import { getDeleteErrorKey, getSaveErrorKey, isOfflineError } from "@/supabase/request-error";
+import { getDeleteErrorKey, getSaveErrorKey } from "@/supabase/request-error";
 
 import { type PetRecord } from "./models";
 import { getRecordsKey, type RecordKind } from "./record-queries";
-import { type RecordCollection, type RecordStatus } from "./use-record-collection";
+import { type RecordCollection } from "./use-record-collection";
 
 /** 1種類の記録の、サーバーでの読み書き。〜-api.ts に書く */
 export type RecordTable<T extends PetRecord> = {
@@ -39,24 +40,6 @@ export const useServerCollection = <T extends PetRecord>(table: RecordTable<T>):
           },
   });
 
-  const getStatus = (): RecordStatus => {
-    // 読み直しに失敗しても、前に読んだ記録を出す
-    if (data !== undefined) {
-      return "ready";
-    }
-
-    // 電波がないので、読み込みが始まっていない
-    if (fetchStatus === "paused") {
-      return "offline";
-    }
-
-    if (error === null || fetchStatus === "fetching") {
-      return "loading";
-    }
-
-    return isOfflineError(error) ? "offline" : "failed";
-  };
-
   /** 保存できた内容を画面に出し、サーバーからも読み直す */
   const applyChange = async (changedPetId: string | null, change: (items: readonly T[]) => readonly T[]) => {
     const queryKey = getRecordsKey(userId, changedPetId, table.kind);
@@ -75,7 +58,7 @@ export const useServerCollection = <T extends PetRecord>(table: RecordTable<T>):
 
   return {
     items: data ?? noItems,
-    status: getStatus(),
+    status: getLoadStatus({ data, error, fetchStatus }),
     reload: () => {
       void refetch();
     },

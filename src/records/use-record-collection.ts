@@ -1,20 +1,14 @@
 import { useState } from "react";
 
+import { type LoadStatus } from "@/query/load-status";
 import { type DeleteErrorKey, type SaveErrorKey } from "@/supabase/request-error";
 
 import { type PetRecord } from "./models";
 
-/**
- * - loading：まだ何も読めていない
- * - offline・failed：読めなかった。「記録なし」とは区別して出す
- * - ready：読めた。読み直しに失敗したときも、前に読んだ記録があればこれになる
- */
-export type RecordStatus = "loading" | "offline" | "failed" | "ready";
-
 /** 1種類の記録。保存と削除は、うまくいけば null、失敗したら画面に出す文のキーを返す */
 export type RecordCollection<T extends PetRecord> = {
   items: readonly T[];
-  status: RecordStatus;
+  status: LoadStatus;
   /** 読めなかったときに、もう一度読む */
   reload: () => void;
   add: (record: T) => Promise<SaveErrorKey | null>;
