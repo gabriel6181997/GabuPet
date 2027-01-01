@@ -9,12 +9,15 @@ import { Icon } from "@/components/ui/icon";
 import { CertificateActions } from "@/components/vaccines/certificate-actions";
 import { CertificatePreview } from "@/components/vaccines/certificate-preview";
 import { PhotoSourceButtons } from "@/components/vaccines/photo-source-buttons";
+import { type StoredPhoto } from "@/photos/use-stored-photo";
 import { useInlineSave } from "@/records/use-inline-save";
-import { type SaveErrorKey, toDeleteErrorKey } from "@/supabase/request-error";
+import { type DeleteErrorKey, type SaveErrorKey } from "@/supabase/request-error";
 
 type CertificatePhotoFieldProps = {
-  photo: ImageSourcePropType | null;
-  onChange: (photo: ImageSourcePropType | null) => Promise<SaveErrorKey | null>;
+  /** 写真がない記録では null */
+  photo: StoredPhoto | null;
+  onChange: (photo: ImageSourcePropType) => Promise<SaveErrorKey | null>;
+  onDelete: () => Promise<DeleteErrorKey | null>;
   /** 写真を大きく見る。まだ保存していない記録では渡さない */
   onZoom?: () => void;
 };
@@ -35,10 +38,6 @@ export const CertificatePhotoField = (props: CertificatePhotoFieldProps) => {
     void save(() => {
       return props.onChange(photo);
     });
-  };
-
-  const handleDelete = async () => {
-    return toDeleteErrorKey(await props.onChange(null));
   };
 
   const handlePreviewPress = () => {
@@ -79,7 +78,7 @@ export const CertificatePhotoField = (props: CertificatePhotoFieldProps) => {
           photo={props.photo}
           onPress={handlePreviewPress}
         />
-        <CertificateActions onDelete={handleDelete} onReplace={props.onChange} />
+        <CertificateActions onDelete={props.onDelete} onReplace={props.onChange} />
       </Card>
     </FormField>
   );

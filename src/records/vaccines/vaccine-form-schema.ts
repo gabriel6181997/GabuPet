@@ -1,4 +1,3 @@
-import { type ImageSourcePropType } from "react-native";
 import { z } from "zod";
 
 import { type Species } from "@/pets/pet";
@@ -93,13 +92,13 @@ export const toVaccineFormFromReading = (species: Species, reading: CertificateR
 
 /** 写真はフォームの外で持つ（記録の画面でも証明書の画面でも変えられるため） */
 export const toVaccineRecord = (
-  base: { id: string; petId: string; certificatePhoto: ImageSourcePropType | null },
+  base: { id: string; petId: string; certificatePath: string | null },
   values: VaccineFormValues,
 ): VaccineRecord => {
   return {
     id: base.id,
     petId: base.petId,
-    certificatePhoto: base.certificatePhoto,
+    certificatePath: base.certificatePath,
     vaccineType: values.group === "combination" && values.combination !== null ? values.combination : "rabies",
     brandName: values.brandName,
     administeredOn: values.administeredOn,

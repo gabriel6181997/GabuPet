@@ -9,13 +9,13 @@ import { Paragraph } from "@/components/ui/paragraph";
 import { Screen } from "@/components/ui/screen";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { CertificateActions } from "@/components/vaccines/certificate-actions";
-import { ZoomablePhoto } from "@/components/vaccines/zoomable-photo";
+import { CertificateViewer } from "@/components/vaccines/certificate-viewer";
 import { useMountedRef } from "@/hooks/use-mounted-ref";
 import { useFormatters } from "@/i18n/use-formatters";
 import { type VaccineRecord } from "@/records/models";
 import { useRecords } from "@/records/records-provider";
 import { useRecordLabels } from "@/records/use-record-labels";
-import { toDeleteErrorKey } from "@/supabase/request-error";
+import { useCertificateEditor } from "@/records/vaccines/use-certificate-editor";
 import { goBack } from "@/utils/go-back";
 
 /** ワクチン接種証明書（13b）。病院やペットホテルでこの画面を見せる */
@@ -25,6 +25,7 @@ const CertificateScreen = () => {
   const { formatDate } = useFormatters();
   const { getVaccineLabel } = useRecordLabels();
   const { vaccines } = useRecords();
+  const { replacePhoto, deletePhoto } = useCertificateEditor();
   const isMountedRef = useMountedRef();
   // 写真を消してから前の画面へ戻り終わるまでの間も、同じ内容を出しておく
   const [deletedRecord, setDeletedRecord] = useState<VaccineRecord | null>(null);
@@ -34,7 +35,7 @@ const CertificateScreen = () => {
       return other.id === vaccineId;
     });
 
-  if (!record?.certificatePhoto) {
+  if (!record?.certificatePath) {
     return (
       <RecordsGate kinds={["vaccines"]} screenTitle={t("vaccine.certificateTitle")}>
         <NotFound />
@@ -44,14 +45,14 @@ const CertificateScreen = () => {
 
   const date = formatDate(record.administeredOn);
 
-  const handleReplace = (certificatePhoto: ImageSourcePropType) => {
-    return vaccines.update({ ...record, certificatePhoto });
+  const handleReplace = (photo: ImageSourcePropType) => {
+    return replacePhoto(record, photo);
   };
 
   const handleDelete = async () => {
     setDeletedRecord(record);
 
-    const errorKey = await vaccines.update({ ...record, certificatePhoto: null });
+    const errorKey = await deletePhoto(record);
 
     if (errorKey !== null) {
       setDeletedRecord(null);
@@ -59,14 +60,12 @@ const CertificateScreen = () => {
       goBack();
     }
 
-    return toDeleteErrorKey(errorKey);
+    return errorKey;
   };
 
   return (
     <Screen header={<ScreenHeader title={t("vaccine.certificateTitle")} />}>
-      <View className="h-75 overflow-hidden rounded-[20px] bg-certificate">
-        <ZoomablePhoto accessibilityLabel={t("vaccine.certificatePhoto")} photo={record.certificatePhoto} />
-      </View>
+      <CertificateViewer path={record.certificatePath} />
       <View className="gap-1">
         <Text className="font-rounded-black text-base text-foreground">{getVaccineLabel(record.vaccineType)}</Text>
         <Text className="font-rounded-medium text-[13px] text-foreground-sub">

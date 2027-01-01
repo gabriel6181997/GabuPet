@@ -13,14 +13,9 @@ import { VaccineForm } from "@/components/vaccines/vaccine-form";
 import { VaccinePetBar } from "@/components/vaccines/vaccine-pet-bar";
 import { usePhotoPicker } from "@/hooks/use-photo-picker";
 import { useSelectedPet } from "@/pets/pet-provider";
-import { useRecords } from "@/records/records-provider";
-import { useRecordCreator } from "@/records/use-record-creator";
 import { useCertificateScan } from "@/records/vaccines/certificate-scan-provider";
-import {
-  toVaccineFormFromReading,
-  toVaccineRecord,
-  type VaccineFormValues,
-} from "@/records/vaccines/vaccine-form-schema";
+import { useVaccineCreator } from "@/records/vaccines/use-vaccine-creator";
+import { toVaccineFormFromReading, type VaccineFormValues } from "@/records/vaccines/vaccine-form-schema";
 
 const handleAdded = () => {
   // 「＋」から来たときは一覧が履歴になく、dismissTo だけだと記録の画面が残るので、先に1つ戻る
@@ -35,8 +30,7 @@ const handleAdded = () => {
 const VaccineScanScreen = () => {
   const { t } = useTranslation();
   const pet = useSelectedPet();
-  const { vaccines } = useRecords();
-  const { recordId, addRecord } = useRecordCreator(vaccines, handleAdded);
+  const { addVaccine } = useVaccineCreator(handleAdded);
   const { scan, startScan } = useCertificateScan();
 
   const handlePick = (photo: ImageSourcePropType) => {
@@ -66,7 +60,7 @@ const VaccineScanScreen = () => {
   };
 
   const handleSave = (values: VaccineFormValues) => {
-    return addRecord(toVaccineRecord({ id: recordId, petId: pet.id, certificatePhoto: scan.photo }, values));
+    return addVaccine(values, scan.photo);
   };
 
   const scanHeader = (
@@ -76,7 +70,7 @@ const VaccineScanScreen = () => {
         actionLabel={t("vaccine.scan.retake")}
         className="h-37.5"
         isDisabled={isPicking}
-        photo={scan.photo}
+        photo={{ status: "ready", photo: scan.photo }}
         onPress={handleRetakePress}
       />
       {hasFailed && <ErrorMessage message={t("error.load")} />}

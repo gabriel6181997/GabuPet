@@ -13,6 +13,7 @@ const recordTables = [
   "treatments",
   "treatment_schedules",
   "treatment_doses",
+  "vaccinations",
 ];
 
 /**
