@@ -85,7 +85,7 @@ export const privacyEn: LegalDocument = {
         },
         {
           type: "paragraph",
-          text: "You can choose whether to keep the certificate photo itself. Kept photos can be replaced or deleted at any time.",
+          text: "The scanned certificate photo is kept with the vaccine record you save. Kept photos can be replaced or deleted at any time.",
         },
         {
           type: "paragraph",
