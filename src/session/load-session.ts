@@ -5,7 +5,7 @@ import { type Pet } from "@/pets/pet";
 import { fetchPets } from "@/pets/pets-api";
 import { loadStoredPets } from "@/pets/pets-storage";
 
-import { getFullName, getPhotoUrl } from "./account-metadata-api";
+import { getFullName, getHasPassword, getPhotoUrl } from "./account-metadata-api";
 import { authProviders, socialProviders } from "./auth-providers";
 import { fetchOwner } from "./profile-api";
 import { type Account, type Owner, type Session } from "./session-provider";
@@ -45,6 +45,7 @@ export const toAccount = (user: User): Account => {
     linkedProviders: socialProviders.filter((item) => {
       return providers?.includes(authProviders[item]) ?? false;
     }),
+    hasPassword: getHasPassword(user),
     name: getFullName(user),
     photo: photoUrl === null ? null : { uri: photoUrl },
   };

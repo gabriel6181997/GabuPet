@@ -25,6 +25,8 @@ export type Account = {
   suggestedEmail: string | null;
   /** このアカウントでログインに使える、LINE・Apple・Google */
   linkedProviders: readonly SocialProvider[];
+  /** メールアドレスでログインするパスワードを決めているか */
+  hasPassword: boolean;
   /** 名前がわからないときは空の文字 */
   name: string;
   photo: ImageSourcePropType | null;

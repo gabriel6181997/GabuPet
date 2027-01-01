@@ -3,6 +3,7 @@ import { useRef } from "react";
 
 import { supabase, verificationClient } from "@/supabase/client";
 
+import { savePassword } from "./account-metadata-api";
 import { type AuthErrorKey, getAuthErrorKey } from "./auth-error";
 import { useSession } from "./session-provider";
 import { useSignIn } from "./use-sign-in";
@@ -93,7 +94,7 @@ export const useEmailAuth = () => {
       hasVerifiedCode.current = true;
     }
 
-    const { error: passwordError } = await verificationClient.auth.updateUser({ password: params.password });
+    const passwordError = await savePassword(params.password);
 
     // 通信できなかっただけなら、確認の済んだ状態のまま、もう一度押してもらう
     if (passwordError && isAuthRetryableFetchError(passwordError)) {
@@ -109,8 +110,7 @@ export const useEmailAuth = () => {
       return "error.code";
     }
 
-    // 今と同じパスワードなら、保存できているのと同じ
-    if (passwordError && passwordError.code !== "same_password") {
+    if (passwordError) {
       return getAuthErrorKey(passwordError, "error.save");
     }
 
