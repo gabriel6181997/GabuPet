@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { router } from "expo-router";
-import { useEffect, useEffectEvent } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Keyboard } from "react-native";
@@ -25,26 +25,29 @@ export const AccountForm = (props: AccountFormProps) => {
   const isFocusedRef = useFocusedRef();
   const currentEmail = props.account.email ?? "";
   const { suggestedEmail } = props.account;
+  /** 何も入力していないときに、欄に出すアドレス */
+  const initialEmail = suggestedEmail ?? currentEmail;
+  const shownEmailRef = useRef(initialEmail);
   const { control, handleSubmit, setError, setValue, getValues, formState } = useForm({
     resolver: zodResolver(createAccountSchema(props.account.email !== null)),
-    defaultValues: { name: props.owner.name, email: suggestedEmail ?? currentEmail },
+    defaultValues: { name: props.owner.name, email: initialEmail },
     mode: "onTouched",
   });
   const [name, email] = useWatch({ control, name: ["name", "email"] });
   const hasChanges = name.trim() !== props.owner.name || email.trim().toLowerCase() !== currentEmail;
 
-  const handleSuggested = useEffectEvent((nextEmail: string) => {
-    if (getValues("email") === "") {
+  const handleInitialEmailChange = useEffectEvent((nextEmail: string) => {
+    if (getValues("email") === shownEmailRef.current) {
       setValue("email", nextEmail);
     }
+
+    shownEmailRef.current = nextEmail;
   });
 
-  // この画面で Google を連携したとき。自分で入力していたら、そちらを残す
+  // この画面で連携や解除をして、アドレスや候補が変わったとき。自分で入力していたら、そちらを残す
   useEffect(() => {
-    if (suggestedEmail !== null) {
-      handleSuggested(suggestedEmail);
-    }
-  }, [suggestedEmail]);
+    handleInitialEmailChange(initialEmail);
+  }, [initialEmail]);
 
   const handleSavePress = () => {
     void handleSubmit(async (values) => {

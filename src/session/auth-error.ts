@@ -12,7 +12,8 @@ export type AuthErrorKey =
   | "error.save"
   | "error.sendCode"
   | "error.signIn"
-  | "error.tooMany";
+  | "error.tooMany"
+  | "error.unlink";
 
 /** Supabase のエラーを、画面に出す文にする。原因がわからないときは fallback を使う */
 export const getAuthErrorKey = (error: AuthError, fallback: AuthErrorKey): AuthErrorKey => {

@@ -27,6 +27,8 @@ export type Account = {
   linkedProviders: readonly SocialProvider[];
   /** メールアドレスでログインするパスワードを決めているか */
   hasPassword: boolean;
+  /** ログイン方法ごとのメールアドレス。足した順に並ぶ。provider は Supabase での名前（auth-providers.ts） */
+  identities: readonly { provider: string; email: string | null }[];
   /** 名前がわからないときは空の文字 */
   name: string;
   photo: ImageSourcePropType | null;

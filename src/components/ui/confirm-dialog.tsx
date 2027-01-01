@@ -9,10 +9,11 @@ type ConfirmDialogProps = {
   isVisible: boolean;
   title: string;
   body?: string;
-  confirmLabel: string;
+  /** 閉じるだけのお知らせにするときは、onConfirm と一緒に省く */
+  confirmLabel?: string;
   /** 渡さないときは「キャンセル」 */
   cancelLabel?: string;
-  onConfirm: () => void;
+  onConfirm?: () => void;
   onCancel: () => void;
   /** danger は削除・退会など。アイコンの背景とボタンが赤になる */
   tone?: "default" | "danger";
@@ -81,14 +82,16 @@ export const ConfirmDialog = (props: ConfirmDialogProps) => {
               variant="secondary"
               onPress={handleCancel}
             />
-            <Button
-              className="flex-1"
-              isLoading={props.isLoading}
-              label={props.confirmLabel}
-              size="medium"
-              variant={tone.button}
-              onPress={props.onConfirm}
-            />
+            {props.confirmLabel !== undefined && props.onConfirm && (
+              <Button
+                className="flex-1"
+                isLoading={props.isLoading}
+                label={props.confirmLabel}
+                size="medium"
+                variant={tone.button}
+                onPress={props.onConfirm}
+              />
+            )}
           </View>
         </View>
       </View>

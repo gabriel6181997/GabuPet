@@ -12,9 +12,16 @@ const tones = {
   grooming: { container: "bg-grooming-soft", icon: "accent-grooming" },
 } as const;
 
+const descriptionTones = {
+  muted: "font-rounded-medium text-foreground-muted",
+  success: "font-rounded-bold text-vaccine",
+} as const;
+
 type MenuRowProps = {
   title: string;
   description?: string;
+  /** success は「連携済み」など、できていることを伝えるとき */
+  descriptionTone?: keyof typeof descriptionTones;
   icon?: IconName;
   tone?: keyof typeof tones;
   /** アイコンの代わりに置くもの（ログインのサービスのロゴなど） */
@@ -39,7 +46,7 @@ export const MenuRow = (props: MenuRowProps) => {
       <View className="flex-1 gap-0.5">
         <Text className="font-rounded-bold text-[15px] text-foreground">{props.title}</Text>
         {props.description !== undefined && (
-          <Text className="font-rounded-medium text-xs text-foreground-muted">{props.description}</Text>
+          <Text className={`text-xs ${descriptionTones[props.descriptionTone ?? "muted"]}`}>{props.description}</Text>
         )}
       </View>
       {props.trailing ??
