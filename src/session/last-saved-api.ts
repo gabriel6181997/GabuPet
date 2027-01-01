@@ -14,6 +14,11 @@ const recordTables = [
   "treatment_schedules",
   "treatment_doses",
   "vaccinations",
+  "vet_notes",
+  "vet_note_questions",
+  "condition_logs",
+  "vet_visits",
+  "vet_visit_tests",
 ];
 
 /**

@@ -5,7 +5,7 @@ import { useMountedRef } from "@/hooks/use-mounted-ref";
 import { type SaveErrorKey } from "@/supabase/request-error";
 
 import { type PetRecord } from "./models";
-import { type RecordCollection } from "./use-record-collection";
+import { type RecordCollection } from "./record-collection";
 
 /**
  * 記録の追加の画面で使う。追加できたら onAdded で次の画面へ移る。

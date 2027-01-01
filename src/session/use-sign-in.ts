@@ -2,8 +2,6 @@ import { type User } from "@supabase/supabase-js";
 
 import { recordConsent } from "@/legal/consent-api";
 import { usePets } from "@/pets/pet-provider";
-import { emptyRecords } from "@/records/empty-records";
-import { useRecords } from "@/records/records-provider";
 import { isOfflineError } from "@/supabase/request-error";
 
 import { type AuthErrorKey } from "./auth-error";
@@ -14,12 +12,9 @@ import { useSession } from "./session-provider";
 export const useSignIn = () => {
   const { hasAgreed, openSession } = useSession();
   const { openPets } = usePets();
-  const { setRecords } = useRecords();
 
-  // 記録は、まだつないでいない。アプリの中だけで持つので、空から始める
   const start = (data: SessionData) => {
     openPets(data.session.account.userId, data.pets);
-    setRecords(emptyRecords);
     openSession(data.session);
   };
 

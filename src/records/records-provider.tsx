@@ -6,7 +6,6 @@ import { groomingTable } from "./groomings/groomings-api";
 import { preventiveTable } from "./medicines/preventives-api";
 import { treatmentTable } from "./medicines/treatments-api";
 import {
-  type AllRecords,
   type ConditionLog,
   type GroomingRecord,
   type Preventive,
@@ -16,11 +15,14 @@ import {
   type VetVisit,
   type WeightRecord,
 } from "./models";
+import { type RecordCollection } from "./record-collection";
 import { removePetQueries } from "./record-queries";
-import { type RecordCollection, useMemoryCollection } from "./use-record-collection";
 import { useServerCollection } from "./use-server-collection";
 import { vaccineTable } from "./vaccines/vaccines-api";
-import { useWeightCollection } from "./weights/use-weight-collection";
+import { conditionTable } from "./vet-notes/conditions-api";
+import { vetNoteTable } from "./vet-notes/vet-notes-api";
+import { visitTable } from "./vet-notes/visits-api";
+import { weightTable } from "./weights/weights-api";
 
 type RecordsContextValue = {
   weights: RecordCollection<WeightRecord>;
@@ -31,41 +33,25 @@ type RecordsContextValue = {
   vetNotes: RecordCollection<VetNote>;
   conditions: RecordCollection<ConditionLog>;
   vetVisits: RecordCollection<VetVisit>;
-  setRecords: (records: AllRecords) => void;
   removePetRecords: (petId: string) => void;
 };
 
 const RecordsContext = createContext<RecordsContextValue | null>(null);
 
-/**
- * ペットの記録を持つ。サーバーに保存するのは体重・お手入れ・お薬・ワクチンだけで、ほかはアプリを開き直すと消える仮の状態。
- * Supabase につなぐ種類は、useMemoryCollection を useServerCollection に替え、collections と setRecords から外す
- */
+/** ペットの記録を持つ。どれもサーバーに保存し、選んでいるペットの分だけを持つ */
 export const RecordsProvider = (props: PropsWithChildren) => {
   const { account } = useSession();
   const userId = account?.userId ?? null;
-  const weights = useWeightCollection();
+  const weights = useServerCollection(weightTable);
   const groomings = useServerCollection(groomingTable);
   const preventives = useServerCollection(preventiveTable);
   const treatments = useServerCollection(treatmentTable);
   const vaccines = useServerCollection(vaccineTable);
-  const vetNotes = useMemoryCollection<VetNote>();
-  const conditions = useMemoryCollection<ConditionLog>();
-  const vetVisits = useMemoryCollection<VetVisit>();
-  const collections = { weights, vetNotes, conditions, vetVisits };
-
-  const setRecords = (records: AllRecords) => {
-    weights.replaceAll(records.weights);
-    vetNotes.replaceAll(records.vetNotes);
-    conditions.replaceAll(records.conditions);
-    vetVisits.replaceAll(records.vetVisits);
-  };
+  const vetNotes = useServerCollection(vetNoteTable);
+  const conditions = useServerCollection(conditionTable);
+  const vetVisits = useServerCollection(visitTable);
 
   const removePetRecords = (petId: string) => {
-    for (const collection of Object.values(collections)) {
-      collection.removeByPet(petId);
-    }
-
     if (userId !== null) {
       removePetQueries(userId, petId);
     }
@@ -73,7 +59,17 @@ export const RecordsProvider = (props: PropsWithChildren) => {
 
   return (
     <RecordsContext
-      value={{ ...collections, groomings, preventives, treatments, vaccines, setRecords, removePetRecords }}
+      value={{
+        weights,
+        groomings,
+        preventives,
+        treatments,
+        vaccines,
+        vetNotes,
+        conditions,
+        vetVisits,
+        removePetRecords,
+      }}
     >
       {props.children}
     </RecordsContext>

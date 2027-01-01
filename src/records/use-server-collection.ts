@@ -8,8 +8,8 @@ import { useSession } from "@/session/session-provider";
 import { getDeleteErrorKey, getSaveErrorKey } from "@/supabase/request-error";
 
 import { type PetRecord } from "./models";
+import { type RecordCollection } from "./record-collection";
 import { getRecordsKey, type RecordKind } from "./record-queries";
-import { type RecordCollection } from "./use-record-collection";
 
 /** 1種類の記録の、サーバーでの読み書き。〜-api.ts に書く */
 export type RecordTable<T extends PetRecord> = {

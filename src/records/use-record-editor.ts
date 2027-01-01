@@ -6,7 +6,7 @@ import { type DeleteErrorKey, type SaveErrorKey } from "@/supabase/request-error
 import { goBack } from "@/utils/go-back";
 
 import { type PetRecord } from "./models";
-import { type RecordCollection } from "./use-record-collection";
+import { type RecordCollection } from "./record-collection";
 
 /**
  * 記録の編集の画面で使う。保存したら1つ前へ、削除したら一覧へ移る。
