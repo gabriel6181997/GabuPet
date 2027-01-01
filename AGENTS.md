@@ -8,23 +8,23 @@ AI エージェントがこのプロジェクトを理解し、直したり機�
 
 - 日本語と英語に対応する。端末の言語が日本語なら日本語、それ以外は英語にする
 - 画面の仕様とルートの決定は、Notion の「GabuPetの画面一覧と遷移（第1弾）」にある
-- **今は Supabase につなぐ途中の段階。** つないだのは、メールアドレスでのログイン・飼い主の名前とプロフィール画像・規約への同意・ペットまで。記録はメモリーに持つだけなので、アプリを開き直すと消える。LINE・Apple・Google はログインしたことにして進むだけ。メールアドレスの変更・通知の設定・退会・証明書の読み取り・お問い合わせも仮の動き
+- **今は Supabase につなぐ途中の段階。** つないだのは、メールアドレスと Apple でのログイン・飼い主の名前とプロフィール画像・規約への同意・ペットまで。記録はメモリーに持つだけなので、アプリを開き直すと消える。LINE・Google はログインしたことにして進むだけ。メールアドレスの変更・通知の設定・退会・証明書の読み取り・お問い合わせも仮の動き
 
 ## 技術スタック
 
 正確なバージョンは `package.json` と `yarn.lock` を見てください。
 
-| 項目             | 技術                                                      | 備考                                                                              |
-| ---------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| アプリの土台     | Expo SDK 58・React Native・Expo Router・TypeScript        | `ios/`・`android/` は自動で作られるので編集しない                                 |
-| スタイリング     | Uniwind（Tailwind CSS v4）                                | 色とフォントは `src/global.css` の `@theme`                                       |
-| 入力フォーム     | React Hook Form・Zod                                      |                                                                                   |
-| 多言語対応       | i18next・react-i18next・expo-localization                 | 文言は `src/i18n/locales/`                                                        |
-| グラフ           | react-native-gifted-charts                                |                                                                                   |
-| データとログイン | Supabase                                                  | 表と RLS、メールアドレスでのログインまで。クライアントは `src/supabase/client.ts` |
-| 規約の本文       | microCMS                                                  | まだつないでいない。`src/sample-data/legal/` の仮の文章を出す                     |
-| コードの品質     | ESLint・Prettier（`printWidth: 120`）・Husky・lint-staged | コミットの前に自動で動く                                                          |
-| パッケージ管理   | Yarn 1.x                                                  |                                                                                   |
+| 項目             | 技術                                                      | 備考                                                                                       |
+| ---------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| アプリの土台     | Expo SDK 58・React Native・Expo Router・TypeScript        | `ios/`・`android/` は自動で作られるので編集しない                                          |
+| スタイリング     | Uniwind（Tailwind CSS v4）                                | 色とフォントは `src/global.css` の `@theme`                                                |
+| 入力フォーム     | React Hook Form・Zod                                      |                                                                                            |
+| 多言語対応       | i18next・react-i18next・expo-localization                 | 文言は `src/i18n/locales/`                                                                 |
+| グラフ           | react-native-gifted-charts                                |                                                                                            |
+| データとログイン | Supabase                                                  | 表と RLS、メールアドレスと Apple でのログインまで。クライアントは `src/supabase/client.ts` |
+| 規約の本文       | microCMS                                                  | まだつないでいない。`src/sample-data/legal/` の仮の文章を出す                              |
+| コードの品質     | ESLint・Prettier（`printWidth: 120`）・Husky・lint-staged | コミットの前に自動で動く                                                                   |
+| パッケージ管理   | Yarn 1.x                                                  |                                                                                            |
 
 ## ディレクトリ構造
 
@@ -70,6 +70,9 @@ GabuPet/
 - 開ける画面は、ログインの段階（`signedOut` → `consent` → `onboarding` → `ready`）で決まる。振り分けは `src/app/_layout.tsx` の `Stack.Protected` で行う
 - ログインしたままかどうかは、アプリを開いたときに `useRestoreSession` が端末から読む。`supabase.auth.getSession()` は使わない（期限が切れていると通信を待ち、電波がないとログインなしになる）
 - 確認コードは `verificationClient` で確かめ、パスワードを保存してから `supabase` に移す。先に `supabase` で確かめると、パスワードを決める前にログイン済みになる
+- Apple でのログインは、iPhone は `apple-sign-in.ios.ts`（iPhone の画面）、Android と Web版は `apple-sign-in.ts`（ブラウザ）に分かれている。片方を直したら、もう片方も見る
+- Apple が名前を教えてくれるのは、iPhone での最初の1回だけ。受け取ったらすぐ `full-name-api.ts` でサーバーに保存する
+- ブラウザを開くログインには `browserSignInClient`（PKCE）を使う。`supabase` を使うと、戻り先の URL にログインの情報がそのまま入る
 - どこから始めるかは、サーバーの飼い主・ペット・同意の記録から決める（`src/session/load-session.ts`）。登録が終わったかどうかは、ペットが1匹でもいるかで決める。通知の許可に答えたことは端末にしか残らないので、機種を変えた人にはもう一度聞く
 - 飼い主とペットは端末にも写しを残し、アプリを開いたときは写しを先に使う。どちらかの写しがないときだけ、サーバーを待つ
 - 人ごとのデータを端末に残すときは、ログアウトで消す（`SessionProvider` の `signOut`）
