@@ -17,12 +17,21 @@ export type RecordTable<T extends PetRecord> = {
   /** そのペットの記録をすべて読む。必ず pet_id で絞る */
   fetchByPet: (petId: string) => Promise<readonly T[]>;
   create: (record: T) => Promise<unknown>;
-  /** previous は、直す前に画面に出していた記録。お薬のように別の表にも分かれている記録は、違う所だけを保存する */
+  /** previous は、直す前の記録。違う所だけを保存する */
   update: (record: T, previous: T | null) => Promise<void>;
   remove: (recordId: string) => Promise<void>;
 };
 
 const noItems: readonly never[] = [];
+
+/** 直した項目だけを、今の記録に入れる。直している間に読み直した内容（差し替えた写真など）を、古いものに戻さないため */
+const applyEdits = <T extends PetRecord>(current: T, next: T, previous: T): T => {
+  const editedEntries = Object.entries(next).filter(([key, value]) => {
+    return JSON.stringify(value) !== JSON.stringify(previous[key as keyof T]);
+  });
+
+  return { ...current, ...Object.fromEntries(editedEntries) };
+};
 
 /** サーバーに保存する記録。選んでいるペットの分だけを持つ */
 export const useServerCollection = <T extends PetRecord>(table: RecordTable<T>): RecordCollection<T> => {
@@ -87,11 +96,13 @@ export const useServerCollection = <T extends PetRecord>(table: RecordTable<T>):
 
       return null;
     },
-    update: async (record) => {
+    update: async (record, previousRecord) => {
       const previous =
+        previousRecord ??
         data?.find((other) => {
           return other.id === record.id;
-        }) ?? null;
+        }) ??
+        null;
 
       try {
         await table.update(record, previous);
@@ -107,7 +118,11 @@ export const useServerCollection = <T extends PetRecord>(table: RecordTable<T>):
       markSaved(userId);
       await applyChange(record.petId, (items) => {
         return items.map((other) => {
-          return other.id === record.id ? record : other;
+          if (other.id !== record.id) {
+            return other;
+          }
+
+          return previous ? applyEdits(other, record, previous) : record;
         });
       });
 

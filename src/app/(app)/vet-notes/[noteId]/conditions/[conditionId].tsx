@@ -28,7 +28,9 @@ const EditConditionScreen = () => {
   }
 
   const handleSave = (values: ConditionFormValues) => {
-    return saveRecord({ ...record, ...values });
+    return saveRecord((base) => {
+      return { ...base, ...values };
+    });
   };
 
   const handleDelete = () => {

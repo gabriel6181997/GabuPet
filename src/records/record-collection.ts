@@ -10,6 +10,10 @@ export type RecordCollection<T extends PetRecord> = {
   /** 読めなかったときに、もう一度読む */
   reload: () => void;
   add: (record: T) => Promise<SaveErrorKey | null>;
-  update: (record: T) => Promise<SaveErrorKey | null>;
+  /**
+   * previous は、直す前の記録。違う所だけを保存する。省くと、今画面に出している記録と比べる。
+   * 編集の画面では、開いている間に読み直しが入るので、開いたときの記録を必ず渡す
+   */
+  update: (record: T, previous?: T) => Promise<SaveErrorKey | null>;
   remove: (recordId: string) => Promise<DeleteErrorKey | null>;
 };

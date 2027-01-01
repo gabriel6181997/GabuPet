@@ -17,12 +17,12 @@ const EditVaccineScreen = () => {
   const { t } = useTranslation();
   const { vaccineId } = useLocalSearchParams<{ vaccineId: string }>();
   const { vaccines } = useRecords();
-  const { record, saveRecord, deleteRecord } = useRecordEditor(vaccines, vaccineId, "/vaccines");
+  const { record, openedRecord, saveRecord, deleteRecord } = useRecordEditor(vaccines, vaccineId, "/vaccines");
   const { replacePhoto, deletePhoto } = useCertificateEditor();
   const certificatePath = record?.certificatePath ?? null;
   const certificate = useStoredPhoto(certificatePath === null ? null : getCertificateLocation(certificatePath));
 
-  if (!record) {
+  if (!record || !openedRecord) {
     return (
       <RecordsGate kinds={["vaccines"]} screenTitle={t("vaccine.recordTitle")}>
         <NotFound />
@@ -31,7 +31,9 @@ const EditVaccineScreen = () => {
   }
 
   const handleSave = (values: VaccineFormValues) => {
-    return saveRecord(toVaccineRecord(record, values));
+    return saveRecord((base) => {
+      return toVaccineRecord(base, values);
+    });
   };
 
   const handleDelete = () => {
@@ -56,7 +58,7 @@ const EditVaccineScreen = () => {
   return (
     <VaccineForm
       key={record.id}
-      defaultValues={toVaccineForm(record)}
+      defaultValues={toVaccineForm(openedRecord)}
       photoField={
         <CertificatePhotoField
           photo={certificatePath === null ? null : certificate}

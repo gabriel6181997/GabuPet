@@ -23,7 +23,9 @@ const EditWeightScreen = () => {
   }
 
   const handleSave = (values: WeightFormValues) => {
-    return saveRecord({ ...record, ...values });
+    return saveRecord((base) => {
+      return { ...base, ...values };
+    });
   };
 
   const handleDelete = () => {

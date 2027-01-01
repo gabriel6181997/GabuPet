@@ -41,9 +41,9 @@ const EditVetNoteScreen = () => {
   const { t } = useTranslation();
   const { noteId, hasNewQuestion } = useLocalSearchParams<{ noteId: string; hasNewQuestion?: string }>();
   const { vetNotes } = useRecords();
-  const { record, saveRecord } = useRecordEditor(vetNotes, noteId, "/vet-notes");
+  const { openedRecord, saveRecord } = useRecordEditor(vetNotes, noteId, "/vet-notes");
 
-  if (!record) {
+  if (!openedRecord) {
     return (
       <RecordsGate kinds={["vetNotes"]} screenTitle={t("vetNote.editTitle")}>
         <NotFound />
@@ -52,14 +52,16 @@ const EditVetNoteScreen = () => {
   }
 
   const handleSave = (values: VetNoteFormValues) => {
-    return saveRecord({ ...record, ...values });
+    return saveRecord((base) => {
+      return { ...base, ...values };
+    });
   };
 
   return (
     <EditVetNoteForm
-      key={record.id}
+      key={openedRecord.id}
       isAddingQuestion={hasNewQuestion !== undefined}
-      note={record}
+      note={openedRecord}
       onSave={handleSave}
     />
   );

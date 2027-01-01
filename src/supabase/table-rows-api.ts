@@ -48,10 +48,15 @@ export const updateRow = async (table: string, id: string, values: object) => {
   }
 };
 
-/** 変わったときだけ保存する。「今日あげた」を押しただけで、ほかの端末で直した名前などを古い内容に戻さないため */
+/** 変わった項目だけを保存する。ほかの端末で直した名前などを、古い内容に戻さないため */
 export const updateChangedRow = async (table: string, id: string, values: object, previousValues: object | null) => {
-  if (JSON.stringify(values) !== JSON.stringify(previousValues)) {
-    await updateRow(table, id, values);
+  const previousEntries = new Map<string, unknown>(Object.entries(previousValues ?? {}));
+  const changedEntries = Object.entries(values).filter(([column, value]) => {
+    return !previousEntries.has(column) || previousEntries.get(column) !== value;
+  });
+
+  if (changedEntries.length > 0) {
+    await updateRow(table, id, Object.fromEntries(changedEntries));
   }
 };
 

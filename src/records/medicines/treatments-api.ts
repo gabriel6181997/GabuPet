@@ -94,6 +94,15 @@ const saveSchedules = (record: Treatment, schedules: readonly TreatmentSchedule[
   );
 };
 
+/** 自分で外したタイミングだけを消す。ほかの端末で足したものは残す */
+const deleteSchedules = (record: Treatment, schedules: readonly TreatmentSchedule[]) => {
+  const slots = schedules.map((schedule) => {
+    return schedule.slot;
+  });
+
+  return sendRequest(supabase.from(scheduleTable).delete().eq("treatment_id", record.id).in("slot", slots));
+};
+
 /** 今の入力にないタイミングを消す */
 const deleteOtherSchedules = (record: Treatment) => {
   const slots = record.schedules.map((schedule) => {
@@ -222,7 +231,7 @@ export const treatmentTable: RecordTable<Treatment> = {
         return other.slot === schedule.slot && other.time === schedule.time;
       });
     });
-    const hasRemovedSchedule = previousSchedules.some((schedule) => {
+    const removedSchedules = previousSchedules.filter((schedule) => {
       return !record.schedules.some((other) => {
         return other.slot === schedule.slot;
       });
@@ -233,8 +242,8 @@ export const treatmentTable: RecordTable<Treatment> = {
       await saveSchedules(record, changedSchedules);
     }
 
-    if (hasRemovedSchedule) {
-      await deleteOtherSchedules(record);
+    if (removedSchedules.length > 0) {
+      await deleteSchedules(record, removedSchedules);
     }
 
     const addedDoses = record.doses.filter((dose) => {

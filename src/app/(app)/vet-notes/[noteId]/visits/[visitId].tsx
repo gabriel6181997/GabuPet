@@ -53,12 +53,12 @@ const EditVisitScreen = () => {
   const { vetVisits, weights } = useRecords();
   const { syncWeight } = useVisitWeight();
   const { detail } = useVetNote(noteId);
-  const { record, saveRecord, deleteRecord } = useRecordEditor(vetVisits, visitId, {
+  const { openedRecord, saveRecord, deleteRecord } = useRecordEditor(vetVisits, visitId, {
     pathname: "/vet-notes/[noteId]",
     params: { noteId },
   });
 
-  if (!detail || record?.vetNoteId !== noteId) {
+  if (!detail || openedRecord?.vetNoteId !== noteId) {
     return (
       <RecordsGate kinds={["vetNotes", "vetVisits"]} screenTitle={t("vetNote.visit.edit")}>
         <NotFound />
@@ -67,11 +67,14 @@ const EditVisitScreen = () => {
   }
 
   const handleSave = (values: VisitFormValues, wasAddedToWeights: boolean) => {
-    const visit = toVetVisit(record, values);
-
-    return saveRecord(visit, () => {
-      return syncWeight(visit, values.isAddedToWeights, wasAddedToWeights);
-    });
+    return saveRecord(
+      (base) => {
+        return toVetVisit(base, values);
+      },
+      (visit) => {
+        return syncWeight(visit, values.isAddedToWeights, wasAddedToWeights);
+      },
+    );
   };
 
   const handleDelete = async () => {
@@ -88,7 +91,13 @@ const EditVisitScreen = () => {
   // 「体重の記録にも追加」は、体重を読み終えてからでないと、オンかどうかわからない
   return (
     <RecordsGate kinds={["weights"]} screenTitle={t("vetNote.visit.edit")}>
-      <EditVisitForm key={record.id} note={detail.note} visit={record} onDelete={handleDelete} onSave={handleSave} />
+      <EditVisitForm
+        key={openedRecord.id}
+        note={detail.note}
+        visit={openedRecord}
+        onDelete={handleDelete}
+        onSave={handleSave}
+      />
     </RecordsGate>
   );
 };
