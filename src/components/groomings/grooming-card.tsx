@@ -32,8 +32,8 @@ export const GroomingCard = (props: GroomingCardProps) => {
   const today = useToday();
   const { formatRecentDate } = useFormatters();
   const { getDueLabel, getGroomingLabel } = useRecordLabels();
-  const { isSaving, errorKey, save } = useInlineSave();
   const latest = props.latest;
+  const { isSaving, errorKey, save } = useInlineSave(latest?.id);
   const nextDueOn = latest?.nextDueOn ?? null;
   const isDoneToday = latest?.doneOn === today;
 

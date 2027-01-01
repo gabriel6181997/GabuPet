@@ -84,6 +84,10 @@ export const useServerCollection = <T extends PetRecord>(table: RecordTable<T>):
       } catch (createError) {
         console.warn("記録を追加できませんでした", createError);
 
+        // 返事だけが届かなかったときや、ほかの端末で同じ日の記録をつけていたときは、もうサーバーにある。
+        // 古い表示のまま何度押しても失敗しないように、読み直す
+        void queryClient.invalidateQueries({ queryKey: getRecordsKey(userId, record.petId, table.kind) });
+
         return getSaveErrorKey(createError);
       }
 
