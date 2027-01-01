@@ -23,3 +23,13 @@ export const getSaveErrorKey = (error: unknown): SaveErrorKey => {
 export const getDeleteErrorKey = (error: unknown): DeleteErrorKey => {
   return isOfflineError(error) ? "error.offline" : "error.delete";
 };
+
+/** 保存の途中で記録を消すときに使う。画面に出すのは「保存できませんでした」のほう */
+export const toSaveErrorKey = (errorKey: SaveErrorKey | DeleteErrorKey | null): SaveErrorKey | null => {
+  return errorKey === "error.delete" ? "error.save" : errorKey;
+};
+
+/** 削除の途中で記録を保存するときに使う。画面に出すのは「削除できませんでした」のほう */
+export const toDeleteErrorKey = (errorKey: SaveErrorKey | DeleteErrorKey | null): DeleteErrorKey | null => {
+  return errorKey === "error.save" ? "error.delete" : errorKey;
+};

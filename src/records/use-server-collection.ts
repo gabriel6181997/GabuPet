@@ -1,0 +1,141 @@
+import { skipToken, useQuery } from "@tanstack/react-query";
+
+import { usePets } from "@/pets/pet-provider";
+import { queryClient } from "@/query/query-client";
+import { markSaved } from "@/session/last-saved-query";
+import { useSession } from "@/session/session-provider";
+import { getDeleteErrorKey, getSaveErrorKey, isOfflineError } from "@/supabase/request-error";
+
+import { type PetRecord } from "./models";
+import { getRecordsKey, type RecordKind } from "./record-queries";
+import { type RecordCollection, type RecordStatus } from "./use-record-collection";
+
+/** 1種類の記録の、サーバーでの読み書き。〜-api.ts に書く */
+export type RecordTable<T extends PetRecord> = {
+  kind: RecordKind;
+  /** そのペットの記録をすべて読む。必ず pet_id で絞る */
+  fetchByPet: (petId: string) => Promise<readonly T[]>;
+  create: (record: T) => Promise<void>;
+  update: (record: T) => Promise<void>;
+  remove: (recordId: string) => Promise<void>;
+};
+
+const noItems: readonly never[] = [];
+
+/** サーバーに保存する記録。選んでいるペットの分だけを持つ */
+export const useServerCollection = <T extends PetRecord>(table: RecordTable<T>): RecordCollection<T> => {
+  const { account } = useSession();
+  const { selectedPet } = usePets();
+  const userId = account?.userId ?? null;
+  const petId = selectedPet?.id ?? null;
+  const { data, error, fetchStatus, refetch } = useQuery({
+    queryKey: getRecordsKey(userId, petId, table.kind),
+    queryFn:
+      userId === null || petId === null
+        ? skipToken
+        : () => {
+            return table.fetchByPet(petId);
+          },
+  });
+
+  const getStatus = (): RecordStatus => {
+    // 読み直しに失敗しても、前に読んだ記録を出す
+    if (data !== undefined) {
+      return "ready";
+    }
+
+    // 電波がないので、読み込みが始まっていない
+    if (fetchStatus === "paused") {
+      return "offline";
+    }
+
+    if (error === null || fetchStatus === "fetching") {
+      return "loading";
+    }
+
+    return isOfflineError(error) ? "offline" : "failed";
+  };
+
+  /** 保存できた内容を画面に出し、サーバーからも読み直す */
+  const applyChange = async (changedPetId: string | null, change: (items: readonly T[]) => readonly T[]) => {
+    const queryKey = getRecordsKey(userId, changedPetId, table.kind);
+
+    // 保存の前に始まった読み込みが、あとから古い内容で上書きしないようにする
+    await queryClient.cancelQueries({ queryKey });
+
+    // まだ読めていないときは何もしない。保存した1件だけを入れると、ほかの記録が消えたように見える。
+    // 保存の間にログアウトしたときも、ここで止まり、前の人の記録が端末に戻らない
+    queryClient.setQueryData<readonly T[]>(queryKey, (items) => {
+      return items === undefined ? undefined : change(items);
+    });
+
+    void queryClient.invalidateQueries({ queryKey });
+  };
+
+  return {
+    items: data ?? noItems,
+    status: getStatus(),
+    reload: () => {
+      void refetch();
+    },
+    add: async (record) => {
+      try {
+        await table.create(record);
+      } catch (createError) {
+        console.warn("記録を追加できませんでした", createError);
+
+        return getSaveErrorKey(createError);
+      }
+
+      markSaved(userId);
+      await applyChange(record.petId, (items) => {
+        // 読み直した記録に、もう入っていることがある
+        const others = items.filter((other) => {
+          return other.id !== record.id;
+        });
+
+        return [...others, record];
+      });
+
+      return null;
+    },
+    update: async (record) => {
+      try {
+        await table.update(record);
+      } catch (updateError) {
+        console.warn("記録を保存できませんでした", updateError);
+
+        // ほかの端末で消された記録かもしれない。一覧に残り続けないように、読み直す
+        void queryClient.invalidateQueries({ queryKey: getRecordsKey(userId, record.petId, table.kind) });
+
+        return getSaveErrorKey(updateError);
+      }
+
+      markSaved(userId);
+      await applyChange(record.petId, (items) => {
+        return items.map((other) => {
+          return other.id === record.id ? record : other;
+        });
+      });
+
+      return null;
+    },
+    remove: async (recordId) => {
+      try {
+        await table.remove(recordId);
+      } catch (removeError) {
+        console.warn("記録を削除できませんでした", removeError);
+
+        return getDeleteErrorKey(removeError);
+      }
+
+      await applyChange(petId, (items) => {
+        return items.filter((other) => {
+          return other.id !== recordId;
+        });
+      });
+
+      return null;
+    },
+  };
+};

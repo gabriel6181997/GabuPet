@@ -1,5 +1,6 @@
 import { useNotificationSettings } from "@/notifications/notification-settings-provider";
 import { usePets } from "@/pets/pet-provider";
+import { clearQueries } from "@/query/query-copy";
 import { emptyRecords } from "@/records/empty-records";
 import { useRecords } from "@/records/records-provider";
 import { supabase } from "@/supabase/client";
@@ -17,6 +18,7 @@ export const useClearSession = () => {
     signOut();
     clearPets();
     setRecords(emptyRecords);
+    clearQueries();
     resetSettings();
   };
 };
