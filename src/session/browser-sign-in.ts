@@ -7,7 +7,7 @@ import { browserSignInClient, supabase } from "@/supabase/client";
 
 import { type AuthErrorKey, getAuthErrorKey } from "./auth-error";
 import { authProviders } from "./auth-providers";
-import { openSignInPage, openSignInPageInSafari } from "./open-sign-in-page";
+import { openSignInPage, openSignInPageInSafari, type SafariSignInOptions } from "./open-sign-in-page";
 import { type SocialProvider } from "./session-provider";
 
 /** canceled は、途中でやめたとき。何も知らせない */
@@ -35,7 +35,10 @@ const isCanceled = (url: string) => {
  * ブラウザでサービスのページを開いてログインする。
  * 戻り先の URL はほかのアプリに横取りされることがあるので、ログインの情報ではなく、このアプリだけが使えるコードを受け取る
  */
-export const signInWithBrowser = async (provider: SocialProvider): Promise<SocialSignInResult> => {
+export const signInWithBrowser = async (
+  provider: SocialProvider,
+  options?: SafariSignInOptions,
+): Promise<SocialSignInResult> => {
   // "/" を付けて gabupet:/// にする。gabupet:// だと Supabase が gabupet: に縮めて返し、アプリが戻ってきたことに気づけない
   const redirectTo = createURL("/");
   const { data, error } = await browserSignInClient.auth.signInWithOAuth({
@@ -53,8 +56,10 @@ export const signInWithBrowser = async (provider: SocialProvider): Promise<Socia
   }
 
   // iPhone では、アプリの中で開いたページから LINE アプリが自動で開かず、エラーの文が出るので、Safari で開く
-  const openPage = provider === "line" && Platform.OS === "ios" ? openSignInPageInSafari : openSignInPage;
-  const returnUrl = await openPage(data.url, redirectTo);
+  const returnUrl =
+    options !== undefined && provider === "line" && Platform.OS === "ios"
+      ? await openSignInPageInSafari(data.url, redirectTo, options)
+      : await openSignInPage(data.url, redirectTo);
 
   if (returnUrl === null || isCanceled(returnUrl)) {
     return "canceled";
