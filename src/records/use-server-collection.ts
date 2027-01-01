@@ -15,8 +15,9 @@ export type RecordTable<T extends PetRecord> = {
   kind: RecordKind;
   /** そのペットの記録をすべて読む。必ず pet_id で絞る */
   fetchByPet: (petId: string) => Promise<readonly T[]>;
-  create: (record: T) => Promise<void>;
-  update: (record: T) => Promise<void>;
+  create: (record: T) => Promise<unknown>;
+  /** previous は、直す前に画面に出していた記録。お薬のように別の表にも分かれている記録は、違う所だけを保存する */
+  update: (record: T, previous: T | null) => Promise<void>;
   remove: (recordId: string) => Promise<void>;
 };
 
@@ -104,8 +105,13 @@ export const useServerCollection = <T extends PetRecord>(table: RecordTable<T>):
       return null;
     },
     update: async (record) => {
+      const previous =
+        data?.find((other) => {
+          return other.id === record.id;
+        }) ?? null;
+
       try {
-        await table.update(record);
+        await table.update(record, previous);
       } catch (updateError) {
         console.warn("記録を保存できませんでした", updateError);
 
