@@ -27,11 +27,21 @@ const instructions = `日本の動物病院が出した、犬か猫のワクチ�
 - 表に何回分も書いてあるときは、接種日が一番新しい1回分だけを写す
 - clinicName：動物病院の名前だけ。住所・電話番号・獣医師の名前は入れない`;
 
-/** 証明書の写真を Claude に渡し、書いてあることを受け取る。断られたときは null */
+/** 決まった形で返ってこなかったときは null。エラーの文には読み取った中身が入ることがあるので、ログに出さない */
+const parseText = (text: string): CertificateText | null => {
+  try {
+    return certificateTextSchema.safeParse(JSON.parse(text)).data ?? null;
+  } catch {
+    return null;
+  }
+};
+
+/** 証明書の写真を Claude に渡し、書いてあることを受け取る。断られたときや、返事の形がおかしいときは null */
 export const readPhoto = async (photo: string, apiKey: string): Promise<CertificateText | null> => {
   // 待たせすぎないように、やり直しはしない。もう一度読み取るかは、利用者が決められる
   const client = new Anthropic({ apiKey, timeout: timeoutMs, maxRetries: 0 });
-  const response = await client.messages.parse({
+  // messages.parse は、断られたときや途中で切れたときに、返事の一部を入れたエラーを投げるので使わない
+  const response = await client.messages.create({
     model: "claude-haiku-5-5",
     // 考えるための分も含む
     max_tokens: 8000,
@@ -55,10 +65,18 @@ export const readPhoto = async (photo: string, apiKey: string): Promise<Certific
     outputTokens: response.usage.output_tokens,
   });
 
-  return response.stop_reason === "end_turn" ? response.parsed_output : null;
+  if (response.stop_reason !== "end_turn") {
+    return null;
+  }
+
+  const textBlock = response.content.find((block) => {
+    return block.type === "text";
+  });
+
+  return textBlock ? parseText(textBlock.text) : null;
 };
 
-/** AI が読む前に失敗したか。時間切れや、返事の形がおかしいときは、料金がかかっていることがある */
+/** AI が読む前に失敗したか。時間切れのときは、料金がかかっていることがある */
 export const isUnreadError = (error: unknown) => {
   return error instanceof Anthropic.APIError && !(error instanceof Anthropic.APIConnectionTimeoutError);
 };
