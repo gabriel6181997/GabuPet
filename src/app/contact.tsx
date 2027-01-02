@@ -7,6 +7,7 @@ import { type ImageSourcePropType, Text } from "react-native";
 
 import { ScreenshotField } from "@/components/contact/screenshot-field";
 import { FormChipGroup } from "@/components/form/form-chip-group";
+import { FormError } from "@/components/form/form-error";
 import { FormTextField } from "@/components/form/form-text-field";
 import { Button } from "@/components/ui/button";
 import { ErrorMessage } from "@/components/ui/error-message";
@@ -14,7 +15,12 @@ import { InfoNote } from "@/components/ui/info-note";
 import { Paragraph } from "@/components/ui/paragraph";
 import { Screen } from "@/components/ui/screen";
 import { ScreenHeader } from "@/components/ui/screen-header";
-import { type ContactFormValues, contactTopics, createContactSchema } from "@/contact/contact-form-schema";
+import {
+  type ContactFormValues,
+  contactTopics,
+  createContactSchema,
+  MAX_MESSAGE_LENGTH,
+} from "@/contact/contact-form-schema";
 import { sendContact } from "@/contact/send-contact";
 import { useFocusedRef } from "@/hooks/use-focused-ref";
 import { useHasFormErrors } from "@/hooks/use-has-form-errors";
@@ -31,7 +37,7 @@ const ContactScreen = () => {
   const { t } = useTranslation();
   const { account } = useSession();
   const email = account?.email ?? null;
-  const { control, handleSubmit, formState } = useForm({
+  const { control, handleSubmit, setError, formState } = useForm({
     resolver: zodResolver(createContactSchema(email !== null)),
     defaultValues: { topic: "bug", message: "", screenshots: [], replyEmail: "" },
     mode: "onTouched",
@@ -41,7 +47,13 @@ const ContactScreen = () => {
   const isFocusedRef = useFocusedRef();
 
   const handleValidSubmit = async (values: ContactFormValues) => {
-    await sendContact(values);
+    const errorKey = await sendContact(values, email !== null);
+
+    if (errorKey !== null) {
+      setError("root", { message: errorKey });
+
+      return;
+    }
 
     // 送信中に前の画面へ戻ったときは、戻った先の画面を送信完了の画面に置き換えない
     if (isFocusedRef.current) {
@@ -72,6 +84,7 @@ const ContactScreen = () => {
         control={control}
         isMultiline
         label={t("contact.message")}
+        maxCount={MAX_MESSAGE_LENGTH}
         name="message"
         placeholder={t("contact.messagePlaceholder")}
       />
@@ -97,6 +110,7 @@ const ContactScreen = () => {
       )}
       <InfoNote icon="info">{t("contact.deviceInfo", { version: Constants.expoConfig?.version })}</InfoNote>
       {hasErrors && <ErrorMessage message={t("validation.form")} />}
+      <FormError control={control} />
       <Button isLoading={formState.isSubmitting} label={t("contact.send")} onPress={handleSendPress} />
     </Screen>
   );

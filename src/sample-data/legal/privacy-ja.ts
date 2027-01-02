@@ -121,7 +121,7 @@ export const privacyJa: LegalDocument = {
           type: "list",
           items: [
             "Supabase, Inc.（米国）：アカウントとデータの保存",
-            "Anthropic, PBC（米国）：ワクチン接種証明書の読み取り",
+            "Anthropic, PBC（米国）：ワクチン接種証明書の読み取り、お問い合わせの内容の要約（運営者が確認しやすくするため。AIの学習には使われません）",
             "Resend, Inc.（米国）：メールの送信",
             "Google LLC（米国）：お問い合わせの受信と保管（Gmail）",
           ],

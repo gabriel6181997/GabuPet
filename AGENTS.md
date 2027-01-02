@@ -8,7 +8,7 @@ AI エージェントがこのプロジェクトを理解し、直したり機�
 
 - 日本語と英語に対応する。端末の言語が日本語なら日本語、それ以外は英語にする
 - 画面の仕様とルートの決定は、Notion の「GabuPetの画面一覧と遷移（第1弾）」にある
-- **今は Supabase につなぐ途中の段階。** つないだのは、ログイン（メールアドレス・LINE・Apple・Google）とその連携と解除・メールアドレスの変更・飼い主の名前とプロフィール画像・規約への同意・ペットとそのすべての記録（証明書の写真も）・通知の設定・退会まで。証明書の読み取り・お問い合わせは、まだ仮の動き
+- **今は Supabase につなぐ途中の段階。** つないだのは、ログイン（メールアドレス・LINE・Apple・Google）とその連携と解除・メールアドレスの変更・飼い主の名前とプロフィール画像・規約への同意・ペットとそのすべての記録（証明書の写真も）・通知の設定・退会・お問い合わせまで。証明書の読み取りは、まだ仮の動き
 
 ## 技術スタック
 
@@ -164,9 +164,22 @@ npx supabase stop      # 止める
 
 - `config.jsonc` の `functions` にも足し、ログインしている人だけが呼べるように `verify_jwt` はオンのままにする
 - だれの処理かは `withSupabase` の `userClaims` で決め、アプリから送られた利用者の ID は使わない。`supabaseAdmin` には RLS が効かないので、必ず本人の分に絞る
+- 本人のメールアドレスが要るときは、ログインの情報ではなく `auth.admin.getUserById` で読む。ログインの情報には、変える前のアドレスが残っていることがある
+- 回数に上限がある処理は、先に1件記録してから数える（`send-contact/contact-limit.ts`）。先に数えると、同時に何度も呼ばれたときに上限を超える。返事だけが届かずに送り直された分を2回数えないように、記録の ID は、利用者が送ってきた中身から作る
 - Deno で動くので、アプリの `tsconfig.json` には入れていない（`yarn typecheck` では確かめられない）。フォルダーの中で `npx deno check --no-lock index.ts` を実行する。`src/` のコードは読み込まない
 - Macの中では、`npx supabase start` のあとに `npx supabase functions serve` で動かす
 - クラウドには自動で反映されない。変えたら `npx supabase functions deploy <名前> --remote=<プロジェクトのID>` で `gabupet-dev` と本番に入れる。アプリより先に入れる
+
+### お問い合わせのメール
+
+`send-contact` が、Resend で `support@mail.gabupet.com` に送る。内容は保存せず、送った日時だけを `contact_requests` に残す（1人1時間に5件まで）。
+
+- `RESEND_API_KEY`（送信専用。認証メールの鍵とは別）と `CONTACT_TO_EMAIL` は、Supabase の画面（Edge Functions の Secrets）にだけ置く。本番にも入れる
+- `support@mail.gabupet.com` に届いたメールは、Cloudflare の Email Routing が運営者の Gmail に転送する。返信は、Gmail に差出人として追加したこのアドレスから、Resend の SMTP で送る。運営者の Gmail を利用者に見せないためなので、`CONTACT_TO_EMAIL` を Gmail のアドレスに戻さない
+- 件名は、Claude Haiku 5.5 が内容を要約して作る（`create-summary.ts`。`ANTHROPIC_API_KEY` を使う）。AI に渡すのは内容だけで、メールアドレスや写真は渡さない。鍵がないときや失敗したときは、内容の冒頭を件名にして必ず届ける
+- 要約は作るたびに変わるので、二重に送らないためのキーは、メールの中身ではなく利用者が送ってきた中身から作る
+- 内容の長さ・写真の枚数・お問い合わせの種類は、アプリ（`src/contact/contact-form-schema.ts`）とサーバー（`contact-request.ts`）の両方に書いてあるので、そろえて直す
+- Macの中で試すときは、リポジトリの外に置いた env ファイルに `RESEND_API_URL`・`ANTHROPIC_BASE_URL` と仮の鍵・宛先を書き、`functions serve --env-file` で渡す。Resend と AI の代わりの受け口に送り、メールを外に出さずに確かめられる
 
 ### 認証メール
 
