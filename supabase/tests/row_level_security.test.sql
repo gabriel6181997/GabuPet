@@ -147,6 +147,12 @@ select throws_ok(
   $$ insert into public.contact_requests (user_id) values ('00000000-0000-4000-8000-00000000000a') $$,
   '42501', null, 'お問い合わせの送信記録は、本人でも書けない'
 );
+select throws_ok($$ select * from public.certificate_scans $$, '42501', null, '証明書を読み取った記録は、本人でも見られない');
+select throws_ok(
+  $$ insert into public.certificate_scans (user_id) values ('00000000-0000-4000-8000-00000000000a') $$,
+  '42501', null, '証明書を読み取った記録は、本人でも書けない'
+);
+select throws_ok($$ delete from public.certificate_scans $$, '42501', null, '証明書を読み取った記録は、本人でも消せない');
 select throws_ok($$ update public.pet_members set role = 'viewer' $$, '42501', null, '役割はアプリから変えられない');
 select throws_ok($$ delete from public.pet_members $$, '42501', null, 'メンバーはアプリから外せない');
 
@@ -224,7 +230,7 @@ select throws_ok(format('select * from public.%I', name), '42501', null, format(
 from (
   select name from record_tables
   union all
-  values ('profiles'), ('notification_settings'), ('consents'), ('contact_requests'), ('pets'), ('pet_members')
+  values ('profiles'), ('notification_settings'), ('consents'), ('contact_requests'), ('certificate_scans'), ('pets'), ('pet_members')
 ) as targets;
 select is((select count(*)::int from storage.objects), 0, 'ログインしないと写真は見えない');
 

@@ -3,7 +3,7 @@ import { type ImageSourcePropType } from "react-native";
 
 import { type Species } from "@/pets/pet";
 
-import { type CertificateReading, readCertificate } from "./read-certificate";
+import { type CertificateReading, getScanErrorKey, readCertificate, type ScanErrorKey } from "./read-certificate";
 
 type CertificateScan = {
   id: number;
@@ -11,6 +11,8 @@ type CertificateScan = {
   status: "reading" | "done" | "failed";
   /** 読み取り中と、失敗したときは null */
   reading: CertificateReading | null;
+  /** 失敗したときだけ入る */
+  errorKey: ScanErrorKey | null;
 };
 
 type CertificateScanContextValue = {
@@ -30,10 +32,10 @@ export const CertificateScanProvider = (props: PropsWithChildren) => {
     let nextScan: CertificateScan;
 
     try {
-      nextScan = { id, photo, status: "done", reading: await readCertificate(photo, species) };
+      nextScan = { id, photo, status: "done", reading: await readCertificate(photo, species), errorKey: null };
     } catch (error) {
       console.warn("証明書を読み取れませんでした", error);
-      nextScan = { id, photo, status: "failed", reading: null };
+      nextScan = { id, photo, status: "failed", reading: null, errorKey: getScanErrorKey(error) };
     }
 
     // 待っている間に撮り直したときは、古い写真の結果を使わない
@@ -44,7 +46,7 @@ export const CertificateScanProvider = (props: PropsWithChildren) => {
 
   const startScan = (photo: ImageSourcePropType, species: Species) => {
     lastIdRef.current += 1;
-    setScan({ id: lastIdRef.current, photo, status: "reading", reading: null });
+    setScan({ id: lastIdRef.current, photo, status: "reading", reading: null, errorKey: null });
     void readPhoto(lastIdRef.current, photo, species);
   };
 

@@ -1,7 +1,10 @@
+import { FunctionsFetchError, FunctionsHttpError } from "@supabase/supabase-js";
 import { type ImageSourcePropType } from "react-native";
 
 import { type Species } from "@/pets/pet";
-import { addMonths, type DateString, toDateString } from "@/utils/date";
+import { toCertificateBase64 } from "@/photos/save-photo";
+import { supabase } from "@/supabase/client";
+import { type DateString } from "@/utils/date";
 
 import { type VaccineType } from "../types";
 
@@ -14,24 +17,35 @@ export type CertificateReading = {
   clinicName: string | null;
 };
 
-const READING_TIME_MS = 1200;
+/** 読み取れなかったときの文。翻訳ファイルのキーで持つ */
+export type ScanErrorKey = "error.offline" | "error.scan" | "error.scanLimit";
 
-/**
- * 証明書の写真を読み取る。
- * Supabase の Edge Function につなぐまでの仮の処理で、写真はどこにも送らず、どの写真でも同じ見本の値を返す
- */
-export const readCertificate = async (_photo: ImageSourcePropType, species: Species): Promise<CertificateReading> => {
-  await new Promise((resolve) => {
-    setTimeout(resolve, READING_TIME_MS);
+/** 証明書の写真を読み取る。AI の鍵をアプリに入れないように、Edge Function で読み取る */
+export const readCertificate = async (photo: ImageSourcePropType, species: Species): Promise<CertificateReading> => {
+  const { data, error } = await supabase.functions.invoke<{ reading: CertificateReading }>("read-certificate", {
+    body: { species, photo: await toCertificateBase64(photo) },
   });
 
-  const today = toDateString(new Date());
+  if (error) {
+    throw error;
+  }
 
-  return {
-    vaccineType: species === "cat" ? "combo_3" : "combo_6",
-    brandName: species === "cat" ? "フェリバック L-3" : "見本ワクチン 6",
-    administeredOn: today,
-    nextDueOn: addMonths(today, 12),
-    clinicName: species === "cat" ? "さくら動物病院" : "みなと動物病院",
-  };
+  if (!data) {
+    throw new Error("読み取った結果が返ってきませんでした");
+  }
+
+  return data.reading;
+};
+
+export const getScanErrorKey = (error: unknown): ScanErrorKey => {
+  if (error instanceof FunctionsFetchError) {
+    return "error.offline";
+  }
+
+  // 同じ人が1日に読み取れる数を超えると、429 が返る
+  if (error instanceof FunctionsHttpError && (error.context as Response).status === 429) {
+    return "error.scanLimit";
+  }
+
+  return "error.scan";
 };

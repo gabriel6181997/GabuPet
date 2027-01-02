@@ -79,11 +79,23 @@ select results_eq(
   '通院メモを消しても、体重は残る'
 );
 
+-- ■ 証明書を読み取った回数（Edge Function が、管理者の権限で数える）
+
+set local role service_role;
+select lives_ok(
+  $$ insert into public.certificate_scans (id, user_id)
+     values ('60000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-00000000000b') $$,
+  'Edge Function は、証明書を読み取った記録をつけられる'
+);
+select is((select count(*)::int from public.certificate_scans), 1, 'Edge Function は、証明書を読み取った回数を数えられる');
+select lives_ok($$ delete from public.certificate_scans $$, 'Edge Function は、証明書を読み取った記録を消せる');
+
 -- ■ 退会とペットの削除
 
 set local role postgres;
 insert into public.pet_members (pet_id, user_id, role)
 values ('10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-00000000000b', 'owner');
+insert into public.certificate_scans (user_id) values ('00000000-0000-4000-8000-00000000000a');
 delete from auth.users where id = '00000000-0000-4000-8000-00000000000a';
 select results_eq(
   $$ select weight_kg, created_by::text from public.weights $$,
@@ -91,6 +103,7 @@ select results_eq(
   '記録した人が退会しても記録は残り、記録した人が空になる'
 );
 select is((select count(*)::int from public.pet_members), 1, '退会した人は、メンバーから外れる');
+select is((select count(*)::int from public.certificate_scans), 0, '退会した人の、証明書を読み取った記録は消える');
 
 insert into public.vet_visits (id, vet_note_id, pet_id, visited_on, created_by)
 values ('50000000-0000-4000-8000-000000000003', '40000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', '2026-08-01', null);

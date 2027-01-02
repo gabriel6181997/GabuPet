@@ -50,6 +50,11 @@ export const saveCertificatePhoto = (location: PhotoLocation, photo: ImageSource
   return savePhoto(location, photo, certificatePhotoLength);
 };
 
+/** 読み取りに送る証明書の写真。保存するのは、読み取った内容を確かめてから */
+export const toCertificateBase64 = (photo: ImageSourcePropType) => {
+  return toPhotoBase64(photo, certificatePhotoLength);
+};
+
 /** お問い合わせに添えるスクリーンショット。保存はせず、メールに付けて送る */
 export const toScreenshotBase64 = (photo: ImageSourcePropType) => {
   return toPhotoBase64(photo, screenshotLength);

@@ -895,6 +895,7 @@
     "code": "That code is wrong or expired",
     "tooMany": "Please wait a moment and try again",
     "scan": "Couldn’t read it. Retake the photo or enter it manually.",
+    "scanLimit": "You’ve reached today’s limit of 30 scans. You can still enter the details manually.",
     "contactLimit": "You’ve reached the limit. Try again in about an hour."
   },
   "validation": {

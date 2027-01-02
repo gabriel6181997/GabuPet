@@ -3,11 +3,13 @@ import { ActivityIndicator, Text, View } from "react-native";
 
 import { ErrorMessage } from "@/components/ui/error-message";
 import { Icon } from "@/components/ui/icon";
+import { type ScanErrorKey } from "@/records/vaccines/read-certificate";
 
 type ScanNoticeProps = {
   status: "reading" | "done" | "failed";
   /** 読み取れた項目の数 */
   count: number;
+  errorKey: ScanErrorKey | null;
 };
 
 /** 証明書の読み取り中・読み取った項目の数・失敗のお知らせ */
@@ -17,7 +19,7 @@ export const ScanNotice = (props: ScanNoticeProps) => {
 
   // 1つも読み取れなかったときも、手で入力してもらう
   if (props.status === "failed" || (!isReading && props.count === 0)) {
-    return <ErrorMessage message={t("error.scan")} />;
+    return <ErrorMessage message={t(props.errorKey ?? "error.scan")} />;
   }
 
   return (

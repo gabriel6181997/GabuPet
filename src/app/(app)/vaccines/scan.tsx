@@ -39,7 +39,7 @@ const VaccineScanScreen = () => {
 
   const { pickPhoto, isPicking, hasFailed, isCameraDenied, dismissCameraDenied } = usePhotoPicker(
     handlePick,
-    "original",
+    "certificate",
   );
 
   // URL から直接開いたときは写真がないので、撮るところから始める
@@ -74,7 +74,7 @@ const VaccineScanScreen = () => {
         onPress={handleRetakePress}
       />
       {hasFailed && <ErrorMessage message={t("error.load")} />}
-      <ScanNotice count={readCount} status={scan.status} />
+      <ScanNotice count={readCount} errorKey={scan.errorKey} status={scan.status} />
       <CameraDeniedDialog isVisible={isCameraDenied} onClose={handleDeniedClose} />
     </>
   );
