@@ -1,8 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { SegmentedControl } from "@/components/ui/segmented-control";
-
-export type MedicineTab = "preventive" | "treatment";
+import { type MedicineTab } from "@/records/medicines/use-medicine-tab";
 
 type MedicineTabsProps = {
   value: MedicineTab;

@@ -1,4 +1,4 @@
-import { type LegalDocumentKind } from "./use-legal-document";
+import { type LegalDocumentKind } from "./legal-document";
 
 /**
  * 今の規約の版。中身が変わる改定をしたときだけ上げる（誤字を直しただけなら上げない）。

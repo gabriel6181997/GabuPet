@@ -36,3 +36,13 @@ export type RecordsSummary = {
     next: { kind: GroomingKind; dueOn: DateString }[];
   } | null;
 };
+
+/** 記録タブのカードに出す「前回」「次回」などの1つ */
+export type RecordStat = {
+  label: string;
+  value: string;
+  /** 記録の種類の色で目立たせるか */
+  isHighlighted?: boolean;
+  /** 過ぎた予定か。種類の色より優先して、目立つ色にする */
+  isOverdue?: boolean;
+};

@@ -1,4 +1,4 @@
-import { type Account } from "./session-provider";
+import { type Account } from "./types";
 
 const providerNames = { line: "LINE", apple: "Apple", google: "Google" } as const;
 

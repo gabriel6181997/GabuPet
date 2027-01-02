@@ -2,10 +2,8 @@ import { queryOptions, skipToken } from "@tanstack/react-query";
 
 import { queryClient } from "@/query/query-client";
 
-import { type AllRecords, type PetRecord } from "./models";
-import { type RecordTable } from "./use-server-collection";
-
-export type RecordKind = keyof AllRecords;
+import { type PetRecord, type RecordKind } from "./models";
+import { type RecordTable } from "./record-collection";
 
 const recordsKey = "records";
 

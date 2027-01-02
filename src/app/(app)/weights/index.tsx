@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Screen } from "@/components/ui/screen";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { WeightList } from "@/components/weights/weight-list";
-import { type RecordKind } from "@/records/record-queries";
+import { type RecordKind } from "@/records/models";
 import { usePetRecords } from "@/records/use-pet-records";
 import { useRecordsStatus } from "@/records/use-records-status";
 

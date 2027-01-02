@@ -3,7 +3,7 @@ import { deleteRow, fetchAllRows, insertRow, sendRequest, updateChangedRow } fro
 import { type DateString } from "@/utils/date";
 
 import { type IntervalMonths, type Preventive, type PreventiveCategory } from "../models";
-import { type RecordTable } from "../use-server-collection";
+import { type RecordTable } from "../record-collection";
 
 type PreventiveRow = {
   id: string;

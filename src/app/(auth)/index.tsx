@@ -7,7 +7,8 @@ import { SignInHero } from "@/components/auth/sign-in-hero";
 import { SocialButton } from "@/components/auth/social-button";
 import { Button } from "@/components/ui/button";
 import { ErrorMessage } from "@/components/ui/error-message";
-import { type SocialProvider, useSession } from "@/session/session-provider";
+import { useSession } from "@/session/session-provider";
+import { type SocialProvider } from "@/session/types";
 import { useSocialSignIn } from "@/session/use-social-sign-in";
 
 const socialProviders = [

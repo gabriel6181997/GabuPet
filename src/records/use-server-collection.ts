@@ -8,19 +8,8 @@ import { useSession } from "@/session/session-provider";
 import { getDeleteErrorKey, getSaveErrorKey } from "@/supabase/request-error";
 
 import { type PetRecord } from "./models";
-import { type RecordCollection } from "./record-collection";
-import { getRecordsKey, getRecordsQuery, type RecordKind } from "./record-queries";
-
-/** 1種類の記録の、サーバーでの読み書き。〜-api.ts に書く */
-export type RecordTable<T extends PetRecord> = {
-  kind: RecordKind;
-  /** そのペットの記録をすべて読む。必ず pet_id で絞る */
-  fetchByPet: (petId: string) => Promise<readonly T[]>;
-  create: (record: T) => Promise<unknown>;
-  /** previous は、直す前の記録。違う所だけを保存する */
-  update: (record: T, previous: T | null) => Promise<void>;
-  remove: (recordId: string) => Promise<void>;
-};
+import { type RecordCollection, type RecordTable } from "./record-collection";
+import { getRecordsKey, getRecordsQuery } from "./record-queries";
 
 const noItems: readonly never[] = [];
 

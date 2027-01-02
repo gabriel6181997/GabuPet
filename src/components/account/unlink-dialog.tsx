@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { socialProviders } from "@/session/auth-providers";
 import { getProviderName } from "@/session/provider-names";
-import { type Account, type SocialProvider } from "@/session/session-provider";
+import { type Account, type SocialProvider } from "@/session/types";
 import { canUnlink, getEmailAfterUnlink } from "@/session/unlink-effect";
 import { useUnlinkProvider } from "@/session/use-unlink-provider";
 

@@ -4,18 +4,10 @@ import { ActivityIndicator, Text, View } from "react-native";
 import { RecordIcon } from "@/components/records/record-icon";
 import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
-import { type RecordKind } from "@/records/record-queries";
+import { type RecordKind } from "@/records/models";
 import { recordStyles, type RecordType } from "@/records/record-styles";
+import { type RecordStat } from "@/records/types";
 import { useRecordsStatus } from "@/records/use-records-status";
-
-export type RecordStat = {
-  label: string;
-  value: string;
-  /** 記録の種類の色で目立たせるか */
-  isHighlighted?: boolean;
-  /** 過ぎた予定か。種類の色より優先して、目立つ色にする */
-  isOverdue?: boolean;
-};
 
 type RecordSummaryCardProps = {
   type: RecordType;

@@ -3,7 +3,7 @@ import { ActivityIndicator, Image, type ImageSourcePropType, Pressable, Text, Vi
 import appleLogo from "@/assets/images/brands/apple.png";
 import googleLogo from "@/assets/images/brands/google.png";
 import lineLogo from "@/assets/images/brands/line.png";
-import { type SocialProvider } from "@/session/session-provider";
+import { type SocialProvider } from "@/session/types";
 
 type SocialButtonProps = {
   provider: SocialProvider;

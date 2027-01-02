@@ -4,8 +4,8 @@ import { addDays, type DateString, toDateString } from "@/utils/date";
 import { parseTimestamp, toDateTime, toTimeString } from "@/utils/time";
 
 import { type Treatment, type TreatmentDose, type TreatmentSchedule } from "../models";
+import { type RecordTable } from "../record-collection";
 import { type TreatmentSlot } from "../types";
-import { type RecordTable } from "../use-server-collection";
 import { findDose, treatmentSlots } from "./treatment-schedule";
 
 type TreatmentRow = {

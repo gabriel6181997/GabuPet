@@ -4,9 +4,7 @@ import { privacyJa } from "@/sample-data/legal/privacy-ja";
 import { termsEn } from "@/sample-data/legal/terms-en";
 import { termsJa } from "@/sample-data/legal/terms-ja";
 
-import { type LegalDocument } from "./legal-document";
-
-export type LegalDocumentKind = "terms" | "privacy";
+import { type LegalDocument, type LegalDocumentKind } from "./legal-document";
 
 const documents = {
   terms: { ja: termsJa, en: termsEn },

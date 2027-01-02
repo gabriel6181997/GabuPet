@@ -8,8 +8,8 @@ import { loadStoredPets } from "@/pets/pets-storage";
 import { getFullName, getHasPassword, getPhotoUrl } from "./account-metadata-api";
 import { authProviders, socialProviders } from "./auth-providers";
 import { fetchOwner } from "./profile-api";
-import { type Account, type Owner, type Session } from "./session-provider";
 import { loadNotificationsAnswer, loadStoredOwner } from "./session-storage";
+import { type Account, type Owner, type Session } from "./types";
 
 /** ログインした人の状態と、その人のペット */
 export type SessionData = {

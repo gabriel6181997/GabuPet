@@ -1,3 +1,5 @@
+export type LegalDocumentKind = "terms" | "privacy";
+
 type LegalBlock = { type: "paragraph"; text: string } | { type: "list"; items: readonly string[] };
 
 /** 利用規約・プライバシーポリシーの本文 */

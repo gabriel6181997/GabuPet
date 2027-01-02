@@ -4,7 +4,7 @@ import { ActivityIndicator, View } from "react-native";
 import { ErrorState } from "@/components/ui/error-state";
 import { Screen } from "@/components/ui/screen";
 import { ScreenHeader } from "@/components/ui/screen-header";
-import { type RecordKind } from "@/records/record-queries";
+import { type RecordKind } from "@/records/models";
 import { useRecordsStatus } from "@/records/use-records-status";
 
 type RecordsGateProps = PropsWithChildren<{

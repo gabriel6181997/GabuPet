@@ -3,8 +3,8 @@ import { deleteRow, fetchAllRows, insertRow, updateChangedRow } from "@/supabase
 import { type DateString } from "@/utils/date";
 
 import { type ConditionLog } from "../models";
+import { type RecordTable } from "../record-collection";
 import { type ConditionLevel, type DayPeriod } from "../types";
-import { type RecordTable } from "../use-server-collection";
 
 type ConditionRow = {
   id: string;

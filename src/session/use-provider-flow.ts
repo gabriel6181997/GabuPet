@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { type AuthErrorKey } from "./auth-error";
 import { type SocialSignInResult } from "./browser-sign-in";
 import { type SafariSignInOptions } from "./open-sign-in-page";
-import { type SocialProvider } from "./session-provider";
+import { type SocialProvider } from "./types";
 
 type ProviderFlowConfig = {
   /** サービスのページを開いて、結果を待つ */

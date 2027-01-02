@@ -1,6 +1,6 @@
 import { type LoadStatus } from "@/query/load-status";
 
-import { type RecordKind } from "./record-queries";
+import { type RecordKind } from "./models";
 import { useRecords } from "./records-provider";
 
 // 先にあるものを優先する。1つでも読めていなければ、画面では「読めた」としない

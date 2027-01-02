@@ -1,7 +1,7 @@
 import { supabase } from "@/supabase/client";
 
 import { toAccount } from "./load-session";
-import { type Account } from "./session-provider";
+import { type Account } from "./types";
 
 /**
  * サーバーの今の連携とメールアドレスを読み、手元と違うときだけ返す。同じときと、読めなかったときは null。

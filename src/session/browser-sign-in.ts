@@ -6,7 +6,7 @@ import { type AuthErrorKey, getAuthErrorKey } from "./auth-error";
 import { authProviders } from "./auth-providers";
 import { type SafariSignInOptions } from "./open-sign-in-page";
 import { getAuthPageOptions, requestAuthCode } from "./request-auth-code";
-import { type SocialProvider } from "./session-provider";
+import { type SocialProvider } from "./types";
 
 /** ログインや連携の結果。canceled は、途中でやめたとき。何も知らせない */
 export type SocialSignInResult = { user: User } | { errorKey: AuthErrorKey } | "canceled";

@@ -11,7 +11,7 @@ import { FormTextField } from "@/components/form/form-text-field";
 import { Button } from "@/components/ui/button";
 import { useFocusedRef } from "@/hooks/use-focused-ref";
 import { createAccountSchema } from "@/session/account-schema";
-import { type Account, type Owner } from "@/session/session-provider";
+import { type Account, type Owner } from "@/session/types";
 import { useEmailChange } from "@/session/use-email-change";
 import { useOwner } from "@/session/use-owner";
 

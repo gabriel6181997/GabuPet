@@ -1,5 +1,5 @@
 import { authProviders } from "./auth-providers";
-import { type Account, type SocialProvider } from "./session-provider";
+import { type Account, type SocialProvider } from "./types";
 
 /**
  * 連携を解除したあとのメールアドレス。なくなるときは null。

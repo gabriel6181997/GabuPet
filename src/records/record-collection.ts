@@ -1,7 +1,18 @@
 import { type LoadStatus } from "@/query/load-status";
 import { type DeleteErrorKey, type SaveErrorKey } from "@/supabase/request-error";
 
-import { type PetRecord } from "./models";
+import { type PetRecord, type RecordKind } from "./models";
+
+/** 1種類の記録の、サーバーでの読み書き。〜-api.ts に書く */
+export type RecordTable<T extends PetRecord> = {
+  kind: RecordKind;
+  /** そのペットの記録をすべて読む。必ず pet_id で絞る */
+  fetchByPet: (petId: string) => Promise<readonly T[]>;
+  create: (record: T) => Promise<unknown>;
+  /** previous は、直す前の記録。違う所だけを保存する */
+  update: (record: T, previous: T | null) => Promise<void>;
+  remove: (recordId: string) => Promise<void>;
+};
 
 /** 1種類の記録。保存と削除は、うまくいけば null、失敗したら画面に出す文のキーを返す */
 export type RecordCollection<T extends PetRecord> = {

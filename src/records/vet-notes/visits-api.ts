@@ -3,7 +3,7 @@ import { deleteRow, fetchAllRows, insertRow, updateChangedRow } from "@/supabase
 import { type DateString } from "@/utils/date";
 
 import { type VetVisit, type VetVisitTest } from "../models";
-import { type RecordTable } from "../use-server-collection";
+import { type RecordTable } from "../record-collection";
 import { fetchOrderedRows, saveOrderedRows } from "./ordered-rows-api";
 
 type VisitRow = {

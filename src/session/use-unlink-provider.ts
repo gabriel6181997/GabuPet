@@ -7,7 +7,8 @@ import { type AuthErrorKey, getAuthErrorKey } from "./auth-error";
 import { authProviders } from "./auth-providers";
 import { toAccount } from "./load-session";
 import { refreshUser } from "./refresh-user";
-import { type SocialProvider, useSession } from "./session-provider";
+import { useSession } from "./session-provider";
+import { type SocialProvider } from "./types";
 import { canUnlink } from "./unlink-effect";
 
 /** isBlocked は、解除するとログインできなくなるとき。user は、どちらのときもサーバーの今の状態 */

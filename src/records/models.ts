@@ -119,3 +119,6 @@ export type AllRecords = {
   conditions: readonly ConditionLog[];
   vetVisits: readonly VetVisit[];
 };
+
+/** 記録の種類 */
+export type RecordKind = keyof AllRecords;

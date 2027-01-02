@@ -12,7 +12,8 @@ import { isOfflineError } from "@/supabase/request-error";
 import { fetchChangedAccount } from "./fetch-changed-account";
 import { fetchSession, loadStoredSession, type SessionData, toAccount } from "./load-session";
 import { fetchOwner } from "./profile-api";
-import { type Account, type Owner, useSession } from "./session-provider";
+import { useSession } from "./session-provider";
+import { type Account, type Owner } from "./types";
 import { useSignIn } from "./use-sign-in";
 import { useClearSession } from "./use-sign-out";
 

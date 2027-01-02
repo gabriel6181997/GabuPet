@@ -5,7 +5,7 @@ import { loadPhoto, saveProfilePhoto } from "@/photos/save-photo";
 import { supabase } from "@/supabase/client";
 import { createRequestError } from "@/supabase/request-error";
 
-import { type Owner } from "./session-provider";
+import { type Owner } from "./types";
 
 type ProfileRow = { display_name: string; avatar_path: string | null; updated_at: string };
 
