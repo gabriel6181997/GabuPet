@@ -31,15 +31,15 @@ const SOON_DAYS = 3;
 /** 記録の値を、画面に出す文にする */
 export const useRecordLabels = () => {
   const { t } = useTranslation();
-  const { formatDate, formatShortDate, formatTime } = useFormatters();
+  const { formatTime } = useFormatters();
   const today = useToday();
 
-  /** 今日／あと3日。過ぎた予定は日付を出す */
+  /** 今日／あと3日／62日過ぎ */
   const getDueLabel = (dueOn: DateString) => {
     const days = getDaysBetween(today, dueOn);
 
     if (days < 0) {
-      return formatDate(dueOn);
+      return t("common.daysOverdue", { count: -days });
     }
 
     return days === 0 ? t("common.dueToday") : t("common.inDays", { count: days });
@@ -68,15 +68,19 @@ export const useRecordLabels = () => {
     getDueTimeLabel: (dueOn: DateString, time: string) => {
       return dueOn === today ? t("common.todayAt", { time: formatTime(time) }) : getDueLabel(dueOn);
     },
-    /** 爪切り（今日）／歯みがき（あと1日）。過ぎた予定は日付を出す */
+    /** 爪切り（今日）／歯みがき（あと1日）。過ぎた予定は「5日過ぎ」が途中で折り返さないように、名前の下の行に出す */
     getNameWithDue: (name: string, dueOn: DateString) => {
       const days = getDaysBetween(today, dueOn);
 
       if (days < 0) {
-        return t("records.dueOnNamed", { name, date: formatShortDate(dueOn) });
+        return t("records.overdueNamed", { name, count: -days });
       }
 
       return days === 0 ? t("records.dueTodayNamed", { name }) : t("records.dueInDaysNamed", { name, count: days });
+    },
+    /** 過ぎた予定は、どの種類の記録でも目立つ色にする */
+    isOverdue: (dueOn: DateString) => {
+      return dueOn < today;
     },
     isDueSoon: (dueOn: DateString) => {
       return getDaysBetween(today, dueOn) <= SOON_DAYS;

@@ -13,7 +13,7 @@ type NextVaccineCardProps = { record: VaccineRecord; nextDueOn: DateString };
 export const NextVaccineCard = (props: NextVaccineCardProps) => {
   const { t } = useTranslation();
   const { formatDate } = useFormatters();
-  const { getDueLabel, getVaccineLabel } = useRecordLabels();
+  const { getDueLabel, getVaccineLabel, isOverdue } = useRecordLabels();
   const date = formatDate(props.nextDueOn);
 
   return (
@@ -33,7 +33,11 @@ export const NextVaccineCard = (props: NextVaccineCardProps) => {
         </Text>
       </View>
       <View className="rounded-full bg-surface px-2.5 py-1">
-        <Text className="font-rounded-bold text-[11px] text-vaccine">{getDueLabel(props.nextDueOn)}</Text>
+        <Text
+          className={`font-rounded-bold text-[11px] ${isOverdue(props.nextDueOn) ? "text-primary" : "text-vaccine"}`}
+        >
+          {getDueLabel(props.nextDueOn)}
+        </Text>
       </View>
     </View>
   );

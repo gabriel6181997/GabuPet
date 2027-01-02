@@ -62,7 +62,7 @@ export const UpcomingRow = (props: UpcomingRowProps) => {
           description={formatDate(item.dueOn)}
           title={labels.getVaccineLabel(item.vaccineType)}
           trailing={dueLabel}
-          trailingClassName="text-vaccine"
+          trailingClassName={labels.isOverdue(item.dueOn) ? "text-primary" : "text-vaccine"}
           type="vaccine"
           onPress={handleVaccinePress}
         />
@@ -74,7 +74,7 @@ export const UpcomingRow = (props: UpcomingRowProps) => {
           icon={groomingIcons[item.kind]}
           title={labels.getGroomingLabel(item.kind)}
           trailing={dueLabel}
-          trailingClassName="text-grooming"
+          trailingClassName={labels.isOverdue(item.dueOn) ? "text-primary" : "text-grooming"}
           type="grooming"
           onPress={handleGroomingPress}
         />
