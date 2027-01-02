@@ -5,9 +5,9 @@ import { ActivityIndicator, type ImageSourcePropType, Pressable, Text, View } fr
 import { PetAvatar } from "@/components/pets/pet-avatar";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { Icon } from "@/components/ui/icon";
-import { usePhotoPicker } from "@/hooks/use-photo-picker";
 import { type Species } from "@/pets/pet";
 import { type PetFormInput, type PetFormValues } from "@/pets/pet-form-schema";
+import { usePhotoPicker } from "@/photos/use-photo-picker";
 
 type PetPhotoFieldProps = {
   control: Control<PetFormInput, unknown, PetFormValues>;

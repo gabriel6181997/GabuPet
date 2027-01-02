@@ -5,7 +5,7 @@ import { ErrorMessage } from "@/components/ui/error-message";
 import { FormField } from "@/components/ui/form-field";
 import { Icon } from "@/components/ui/icon";
 import { MAX_SCREENSHOTS } from "@/contact/contact-form-schema";
-import { usePhotoPicker } from "@/hooks/use-photo-picker";
+import { usePhotoPicker } from "@/photos/use-photo-picker";
 
 type ScreenshotFieldProps = {
   photos: readonly ImageSourcePropType[];

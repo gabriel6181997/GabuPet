@@ -5,7 +5,7 @@ import { ActivityIndicator, type ImageSourcePropType, Pressable, Text, View } fr
 import { OwnerAvatar } from "@/components/account/owner-avatar";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { Icon } from "@/components/ui/icon";
-import { usePhotoPicker } from "@/hooks/use-photo-picker";
+import { usePhotoPicker } from "@/photos/use-photo-picker";
 import { type SaveErrorKey } from "@/supabase/request-error";
 
 type OwnerPhotoFieldProps = {
