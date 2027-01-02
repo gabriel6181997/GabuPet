@@ -16,7 +16,7 @@ export const PhotoSourceButtons = (props: PhotoSourceButtonsProps) => {
   const { t } = useTranslation();
   const { pickPhoto, isPicking, hasFailed, isCameraDenied, dismissCameraDenied } = usePhotoPicker(
     props.onPick,
-    "original",
+    "certificate",
   );
 
   const handleTakePress = () => {

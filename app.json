@@ -59,6 +59,15 @@
           "cameraPermission": "GabuPet uses the camera to take photos of vaccination certificates.",
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "GabuPet uses the camera to take photos of vaccination certificates.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
+        }
       ]
     ],
     "experiments": {

@@ -39,7 +39,7 @@ const VaccineScanScreen = () => {
 
   const { pickPhoto, isPicking, hasFailed, isCameraDenied, dismissCameraDenied } = usePhotoPicker(
     handlePick,
-    "original",
+    "certificate",
   );
 
   // URL から直接開いたときは写真がないので、撮るところから始める

@@ -1,18 +1,23 @@
-import { launchCameraAsync, launchImageLibraryAsync, requestCameraPermissionsAsync } from "expo-image-picker";
+import { launchImageLibraryAsync, requestCameraPermissionsAsync } from "expo-image-picker";
 import { useRef, useState } from "react";
 import { type ImageSourcePropType } from "react-native";
 
+import { cropCertificate } from "@/photos/crop-certificate";
+import { takeCertificatePhoto } from "@/photos/take-certificate-photo";
+
 export type PhotoSource = "library" | "camera";
 
-// 正方形に切り取るのは、丸く出すプロフィールの写真だけ。証明書は、端まで写ったまま使う
+// 正方形に切り取るのは、丸く出すプロフィールの写真だけ
 const shapeOptions = {
   square: { allowsEditing: true, aspect: [1, 1] },
   original: { allowsEditing: false },
+  // 端末の切り抜き画面は正方形にしか切れないので、選んだあとに紙の形で切り抜く
+  certificate: { allowsEditing: false },
 } satisfies Record<string, { allowsEditing: boolean; aspect?: [number, number] }>;
 
 /**
  * 端末の写真を1枚選ぶか、カメラで撮る。写真の一覧は端末のものを開くので、写真の使用の許可はいらない。
- * カメラは許可がいるので、撮る前にお願いする
+ * カメラで撮るのは証明書だけ。許可がいるので、撮る前にお願いする
  */
 export const usePhotoPicker = (
   onPick: (photo: ImageSourcePropType) => void,
@@ -25,10 +30,16 @@ export const usePhotoPicker = (
   const isPickingRef = useRef(false);
 
   const launch = async (source: PhotoSource) => {
-    const options = { ...shapeOptions[shape], mediaTypes: ["images" as const], quality: 0.8 };
-
     if (source === "library") {
-      return launchImageLibraryAsync(options);
+      const result = await launchImageLibraryAsync({ ...shapeOptions[shape], mediaTypes: ["images"], quality: 0.8 });
+
+      if (result.canceled) {
+        return null;
+      }
+
+      const { uri } = result.assets[0];
+
+      return shape === "certificate" ? cropCertificate(uri) : uri;
     }
 
     const permission = await requestCameraPermissionsAsync();
@@ -39,7 +50,7 @@ export const usePhotoPicker = (
       return null;
     }
 
-    return launchCameraAsync(options);
+    return takeCertificatePhoto();
   };
 
   const pickPhoto = async (source: PhotoSource = "library") => {
@@ -53,10 +64,10 @@ export const usePhotoPicker = (
     setHasFailed(false);
 
     try {
-      const result = await launch(source);
+      const uri = await launch(source);
 
-      if (result && !result.canceled) {
-        onPick({ uri: result.assets[0].uri });
+      if (uri !== null) {
+        onPick({ uri });
       }
     } catch (error) {
       console.warn("写真を開けませんでした", error);
