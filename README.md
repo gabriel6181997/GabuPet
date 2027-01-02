@@ -21,6 +21,7 @@
 | メールの送信                     | Resend                                                                                           |
 | 利用規約・プライバシーポリシー   | `microcms-js-sdk`（まだつないでいない）                                                          |
 | コードの品質                     | ESLint・Prettier・Husky・lint-staged                                                             |
+| テスト                           | Jest（`jest-expo`）・React Native Testing Library・GitHub Actions                                |
 
 ## はじめかた
 
@@ -34,10 +35,11 @@ yarn start
 
 ## スクリプト
 
-| コマンド         | 内容                                              |
-| ---------------- | ------------------------------------------------- |
-| `yarn start`     | 開発サーバーを起動する                            |
-| `yarn lint`      | ESLint でチェックする                             |
-| `yarn typecheck` | TypeScript の型をチェックする                     |
-| `yarn prettier`  | 整形されているかチェックする                      |
-| `yarn fix`       | ESLint の自動修正と Prettier の整形をまとめて行う |
+| コマンド         | 内容                                                     |
+| ---------------- | -------------------------------------------------------- |
+| `yarn start`     | 開発サーバーを起動する                                   |
+| `yarn lint`      | ESLint でチェックする                                    |
+| `yarn typecheck` | TypeScript の型をチェックする                            |
+| `yarn test`      | テストを動かす（`yarn test:watch` は、直すたびに動かす） |
+| `yarn prettier`  | 整形されているかチェックする                             |
+| `yarn fix`       | ESLint の自動修正と Prettier の整形をまとめて行う        |

@@ -1,0 +1,35 @@
+# PR を出すたびに、型チェック・lint・Jest のテストを動かす。秘密の鍵は使わない
+name: 型チェック・lint・テスト
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+# 同じブランチに続けてプッシュしたら、前の分を止める
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      # 画面の移動先の型など、リポジトリに入れていない型のファイルを作る
+      - run: npx expo customize tsconfig.json
+      - run: yarn typecheck
+      - run: yarn lint
+      - run: yarn prettier
+      - run: yarn test --ci
