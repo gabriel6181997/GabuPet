@@ -122,7 +122,7 @@ export const privacyEn: LegalDocument = {
           type: "list",
           items: [
             "Supabase, Inc. (US): storing accounts and data",
-            "Anthropic, PBC (US): reading vaccination certificates",
+            "Anthropic, PBC (US): reading vaccination certificates, and summarizing inquiry messages so we can review them (not used to train AI)",
             "Resend, Inc. (US): sending email",
             "Google LLC (US): receiving and storing inquiries (Gmail)",
           ],
