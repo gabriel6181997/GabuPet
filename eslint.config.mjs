@@ -155,6 +155,23 @@ export default defineConfig([
     },
   },
 
+  // Edge Functions は Deno で動くので、アプリの tsconfig には入れない。型は deno check で確かめる
+  {
+    files: ["supabase/functions/**/*.ts"],
+    languageOptions: { parserOptions: { projectService: false } },
+    rules: {
+      "import/no-default-export": "off",
+      // Deno の import（npm: や .ts）は、ここでは探せない
+      "import/no-unresolved": "off",
+      // 型の情報が要る決まり（真偽値の名前）を除く
+      "@typescript-eslint/naming-convention": [
+        "error",
+        { selector: ["typeAlias", "typeParameter"], format: ["PascalCase"] },
+        { selector: ["property", "parameterProperty", "method"], format: ["camelCase", "snake_case"] },
+      ],
+    },
+  },
+
   // metro.config.js は CommonJS で書くため require を許可する
   {
     files: ["*.config.js"],
