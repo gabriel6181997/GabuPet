@@ -14,7 +14,8 @@ import { fonts } from "@/constants/fonts";
 import { tallSheetScreenOptions } from "@/constants/sheet-screen-options";
 import { useStackScreenOptions } from "@/hooks/use-stack-screen-options";
 import { LanguageProvider } from "@/i18n/language-provider";
-import { NotificationSettingsProvider } from "@/notifications/notification-settings-provider";
+import { keepRemindersVisible } from "@/notifications/reminder-scheduler";
+import { ReminderSync } from "@/notifications/reminder-sync";
 import { BreedPickerProvider } from "@/pets/breed-picker-provider";
 import { PetProvider } from "@/pets/pet-provider";
 import { queryClient } from "@/query/query-client";
@@ -28,6 +29,8 @@ SplashScreen.preventAutoHideAsync();
 // Web版で、ログインや連携のページから戻ってきたページを閉じて、元のページに結果を渡す。どの画面に戻っても動くように、ここで呼ぶ。
 // iOS・Android では何もしない
 maybeCompleteAuthSession();
+
+keepRemindersVisible();
 
 // p-safe などのクラスが iOS・Android でも効くように、ノッチなどの余白を Uniwind に渡す
 const handleSafeAreaChange = (data: { insets: EdgeInsets }) => {
@@ -111,11 +114,10 @@ const RootContent = () => {
         <SessionProvider>
           <PetProvider>
             <RecordsProvider>
-              <NotificationSettingsProvider>
-                <BreedPickerProvider>
-                  <RootNavigator />
-                </BreedPickerProvider>
-              </NotificationSettingsProvider>
+              <ReminderSync />
+              <BreedPickerProvider>
+                <RootNavigator />
+              </BreedPickerProvider>
             </RecordsProvider>
           </PetProvider>
         </SessionProvider>

@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Linking } from "react-native";
+import { ActivityIndicator, Linking, View } from "react-native";
 
+import { ExactAlarmRow } from "@/components/notifications/exact-alarm-row";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ErrorMessage } from "@/components/ui/error-message";
+import { ErrorState } from "@/components/ui/error-state";
 import { GroupTitle } from "@/components/ui/group-title";
 import { MenuList } from "@/components/ui/menu-list";
 import { MenuRow } from "@/components/ui/menu-row";
@@ -11,7 +14,7 @@ import { Screen } from "@/components/ui/screen";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { TimePicker } from "@/components/ui/time-picker/time-picker";
 import { ToggleSwitch } from "@/components/ui/toggle-switch";
-import { useNotificationSettings } from "@/notifications/notification-settings-provider";
+import { useNotificationSettings } from "@/notifications/use-notification-settings";
 import { usePermissionGuide } from "@/notifications/use-permission-guide";
 import { useReminderTimeText } from "@/notifications/use-reminder-time-text";
 
@@ -25,7 +28,7 @@ const reminders = [
 
 const NotificationsScreen = () => {
   const { t } = useTranslation();
-  const { settings, setReminderEnabled, setReminderTime } = useNotificationSettings();
+  const { settings, status, reload, saveErrorKey, setReminderEnabled, setReminderTime } = useNotificationSettings();
   const reminderTimeText = useReminderTimeText();
   const { isGuideVisible, checkPermission, closeGuide } = usePermissionGuide();
   const [isTimePickerOpen, setIsTimePickerOpen] = useState(false);
@@ -51,6 +54,25 @@ const NotificationsScreen = () => {
     closeGuide();
     void Linking.openSettings();
   };
+
+  const handleRetry = () => {
+    reload();
+  };
+
+  // 読めていないのに、初めの設定を今の設定のように見せない
+  if (status !== "ready") {
+    return (
+      <Screen header={<ScreenHeader title={t("notifications.title")} />}>
+        {status === "loading" ? (
+          <View className="items-center py-10">
+            <ActivityIndicator colorClassName="accent-primary" size="large" />
+          </View>
+        ) : (
+          <ErrorState kind={status === "offline" ? "offline" : "load"} onRetry={handleRetry} />
+        )}
+      </Screen>
+    );
+  }
 
   return (
     <>
@@ -96,6 +118,8 @@ const NotificationsScreen = () => {
             onPress={handleTimePress}
           />
         </MenuList>
+        {saveErrorKey !== null && <ErrorMessage message={t(saveErrorKey)} />}
+        {settings.enabled.treatments && <ExactAlarmRow />}
         <Paragraph text={t("notifications.treatmentNote")} variant="note" />
       </Screen>
       {isTimePickerOpen && (

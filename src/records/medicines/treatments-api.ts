@@ -1,7 +1,7 @@
 import { supabase } from "@/supabase/client";
 import { deleteRow, fetchAllRows, insertRow, sendRequest, updateChangedRow } from "@/supabase/table-rows-api";
-import { addDays, type DateString, parseDate, toDateString } from "@/utils/date";
-import { parseTimestamp, toTimeString } from "@/utils/time";
+import { addDays, type DateString, toDateString } from "@/utils/date";
+import { parseTimestamp, toDateTime, toTimeString } from "@/utils/time";
 
 import { type Treatment, type TreatmentDose, type TreatmentSchedule } from "../models";
 import { type TreatmentSlot } from "../types";
@@ -70,11 +70,7 @@ const toValues = (record: Treatment) => {
 };
 
 const toGivenAt = (dose: TreatmentDose) => {
-  const [hours, minutes] = dose.givenTime.split(":").map(Number);
-  const date = parseDate(dose.scheduledOn);
-  date.setHours(hours, minutes);
-
-  return date.toISOString();
+  return toDateTime(dose.scheduledOn, dose.givenTime).toISOString();
 };
 
 /** 足したタイミングと、時刻を変えたタイミングを保存する */

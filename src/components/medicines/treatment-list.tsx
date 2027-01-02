@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
 import { TreatmentCard } from "@/components/medicines/treatment-card";
+import { ExactAlarmRow } from "@/components/notifications/exact-alarm-row";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icon";
@@ -39,6 +40,9 @@ export const TreatmentList = () => {
 
   return (
     <>
+      {activeTreatments.some((treatment) => {
+        return treatment.isReminderEnabled;
+      }) && <ExactAlarmRow />}
       {activeTreatments.length === 0 && (
         <EmptyState
           actionLabel={t("medicine.addTreatment")}

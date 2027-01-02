@@ -1,8 +1,19 @@
+import { type DateString, parseDate } from "./date";
+
 /** "08:00" を、今日のその時刻にする */
 export const parseTime = (time: string) => {
   const [hours, minutes] = time.split(":").map(Number);
   const date = new Date();
   date.setHours(hours, minutes, 0, 0);
+
+  return date;
+};
+
+/** その日の "08:00" にあたる日時 */
+export const toDateTime = (dateString: DateString, time: string) => {
+  const [hours, minutes] = time.split(":").map(Number);
+  const date = parseDate(dateString);
+  date.setHours(hours, minutes);
 
   return date;
 };

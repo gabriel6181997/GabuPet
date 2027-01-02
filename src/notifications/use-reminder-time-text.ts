@@ -1,6 +1,6 @@
 import { useFormatters } from "@/i18n/use-formatters";
 
-import { useNotificationSettings } from "./notification-settings-provider";
+import { useNotificationSettings } from "./use-notification-settings";
 
 /** 予定のお知らせの時刻の表示。「当日の9:00」のように、記録の画面の説明に入れる */
 export const useReminderTimeText = () => {
