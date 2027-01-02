@@ -4,21 +4,23 @@
 
 ## 使っている技術
 
-| 項目                             | 技術                                                                                 |
-| -------------------------------- | ------------------------------------------------------------------------------------ |
-| アプリの土台                     | Expo（SDK 58）・React Native・Expo Router・TypeScript                                |
-| スタイリング                     | Uniwind（Tailwind CSS v4）                                                           |
-| 入力フォーム                     | React Hook Form・Zod                                                                 |
-| ログイン・データベース・ファイル | Supabase（`@supabase/supabase-js`）                                                  |
-| データの読み込みと端末の写し     | `@tanstack/react-query`・`expo-network`・`@react-native-async-storage/async-storage` |
-| ソーシャルログイン               | `expo-auth-session`・`expo-web-browser`・`expo-apple-authentication`                 |
-| グラフ                           | `react-native-gifted-charts`（`react-native-svg`・`expo-linear-gradient`）           |
-| 通知                             | `expo-notifications`                                                                 |
-| 多言語対応                       | `i18next`・`react-i18next`・`expo-localization`                                      |
-| 写真                             | `expo-image-picker`・`expo-image-manipulator`                                        |
-| ID の生成                        | `expo-crypto`                                                                        |
-| 利用規約・プライバシーポリシー   | `microcms-js-sdk`                                                                    |
-| コードの品質                     | ESLint・Prettier・Husky・lint-staged                                                 |
+| 項目                             | 技術                                                                                             |
+| -------------------------------- | ------------------------------------------------------------------------------------------------ |
+| アプリの土台                     | Expo（SDK 58）・React Native・Expo Router・TypeScript                                            |
+| スタイリング                     | Uniwind（Tailwind CSS v4）                                                                       |
+| 入力フォーム                     | React Hook Form・Zod                                                                             |
+| ログイン・データベース・ファイル | Supabase（`@supabase/supabase-js`）                                                              |
+| データの読み込みと端末の写し     | `@tanstack/react-query`・`expo-network`・`@react-native-async-storage/async-storage`             |
+| ソーシャルログイン               | `expo-auth-session`・`expo-web-browser`・`expo-apple-authentication`                             |
+| グラフ                           | `react-native-gifted-charts`（`react-native-svg`・`expo-linear-gradient`）                       |
+| 通知                             | `expo-notifications`                                                                             |
+| 多言語対応                       | `i18next`・`react-i18next`・`expo-localization`                                                  |
+| 写真                             | `expo-image-picker`・`expo-image-manipulator`・`expo-camera`・`modules/document-cropper`（自作） |
+| ID の生成                        | `expo-crypto`                                                                                    |
+| 証明書の読み取り                 | Claude Haiku 5.5（Supabase Edge Functions から呼ぶ）                                             |
+| メールの送信                     | Resend                                                                                           |
+| 利用規約・プライバシーポリシー   | `microcms-js-sdk`（まだつないでいない）                                                          |
+| コードの品質                     | ESLint・Prettier・Husky・lint-staged                                                             |
 
 ## はじめかた
 

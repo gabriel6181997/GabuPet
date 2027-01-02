@@ -1,9 +1,8 @@
 import { useTranslation } from "react-i18next";
 
-import { type RecordStat } from "@/components/records/record-summary-card";
 import { useFormatters } from "@/i18n/use-formatters";
 
-import { type RecordsSummary } from "./types";
+import { type RecordsSummary, type RecordStat } from "./types";
 import { useRecordLabels } from "./use-record-labels";
 
 /** 記録タブのカードに出す「前回」「次回」などを、種類ごとに作る */

@@ -7,7 +7,7 @@ import lineLogo from "@/assets/images/brands/line.png";
 import { MenuList } from "@/components/ui/menu-list";
 import { MenuRow } from "@/components/ui/menu-row";
 import { getProviderName } from "@/session/provider-names";
-import { type SocialProvider } from "@/session/session-provider";
+import { type SocialProvider } from "@/session/types";
 
 const providers = [
   { provider: "line", logo: lineLogo, frame: "size-9", image: "size-9" },

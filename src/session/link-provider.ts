@@ -8,7 +8,7 @@ import { type SocialSignInResult } from "./browser-sign-in";
 import { type SafariSignInOptions } from "./open-sign-in-page";
 import { refreshUser } from "./refresh-user";
 import { getAuthPageOptions, requestAuthCode } from "./request-auth-code";
-import { type SocialProvider } from "./session-provider";
+import { type SocialProvider } from "./types";
 
 /**
  * 連携を断られたときの結果。email_exists は、メールアドレスのない人が連携しようとしたアカウントの

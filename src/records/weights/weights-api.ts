@@ -1,9 +1,9 @@
 import { supabase } from "@/supabase/client";
-import { deleteRow, fetchAllRows, insertRow, updateRow } from "@/supabase/table-rows-api";
+import { deleteRow, fetchAllRows, insertRow, updateChangedRow } from "@/supabase/table-rows-api";
 import { type DateString } from "@/utils/date";
 
 import { type WeightRecord } from "../models";
-import { type RecordTable } from "../use-server-collection";
+import { type RecordTable } from "../record-collection";
 
 type WeightRow = {
   id: string;
@@ -56,8 +56,8 @@ export const weightTable: RecordTable<WeightRecord> = {
   create: (record) => {
     return insertRow(table, record.id, record.petId, toValues(record));
   },
-  update: (record) => {
-    return updateRow(table, record.id, toValues(record));
+  update: (record, previous) => {
+    return updateChangedRow(table, record.id, toValues(record), previous && toValues(previous));
   },
   remove: (recordId) => {
     return deleteRow(table, recordId);

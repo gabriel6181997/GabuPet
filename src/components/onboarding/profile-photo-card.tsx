@@ -6,9 +6,9 @@ import { Card } from "@/components/ui/card";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { Icon } from "@/components/ui/icon";
 import { Paragraph } from "@/components/ui/paragraph";
-import { usePhotoPicker } from "@/hooks/use-photo-picker";
+import { usePhotoPicker } from "@/photos/use-photo-picker";
 import { getProviderName } from "@/session/provider-names";
-import { type Account } from "@/session/session-provider";
+import { type Account } from "@/session/types";
 
 type PhotoButtonProps = {
   label: string;

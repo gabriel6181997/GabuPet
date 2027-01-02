@@ -15,6 +15,7 @@ import { type PetFormValues, toPet, toPetForm } from "@/pets/pet-form-schema";
 import { usePetForm } from "@/pets/use-pet-form";
 import { useUpdatePet } from "@/pets/use-update-pet";
 import { type SaveErrorKey } from "@/supabase/request-error";
+import { submitForm } from "@/utils/submit-form";
 
 type PetEditFormProps = {
   pet: Pet;
@@ -51,19 +52,15 @@ export const PetEditForm = (props: PetEditFormProps) => {
   };
 
   const handleSavePress = () => {
-    void form.handleSubmit(async (values) => {
+    void submitForm(form, async (values) => {
       if (values.species !== props.pet.species) {
         setPendingValues(values);
 
-        return;
+        return null;
       }
 
-      const errorKey = await save(values);
-
-      if (errorKey) {
-        form.setError("root", { message: errorKey });
-      }
-    })();
+      return save(values);
+    });
   };
 
   const handleSpeciesChangeCancel = () => {

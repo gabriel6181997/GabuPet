@@ -1,10 +1,10 @@
 import { supabase } from "@/supabase/client";
-import { deleteRow, fetchAllRows, insertRow, updateRow } from "@/supabase/table-rows-api";
+import { deleteRow, fetchAllRows, insertRow, updateChangedRow } from "@/supabase/table-rows-api";
 import { type DateString } from "@/utils/date";
 
 import { type ConditionLog } from "../models";
+import { type RecordTable } from "../record-collection";
 import { type ConditionLevel, type DayPeriod } from "../types";
-import { type RecordTable } from "../use-server-collection";
 
 type ConditionRow = {
   id: string;
@@ -63,8 +63,8 @@ export const conditionTable: RecordTable<ConditionLog> = {
   create: (record) => {
     return insertRow(table, record.id, record.petId, toValues(record));
   },
-  update: (record) => {
-    return updateRow(table, record.id, toValues(record));
+  update: (record, previous) => {
+    return updateChangedRow(table, record.id, toValues(record), previous && toValues(previous));
   },
   remove: (recordId) => {
     return deleteRow(table, recordId);

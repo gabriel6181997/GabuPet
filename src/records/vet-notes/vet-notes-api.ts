@@ -4,7 +4,7 @@ import { toDateString } from "@/utils/date";
 import { parseTimestamp } from "@/utils/time";
 
 import { type VetNote } from "../models";
-import { type RecordTable } from "../use-server-collection";
+import { type RecordTable } from "../record-collection";
 import { fetchOrderedRows, saveOrderedRows } from "./ordered-rows-api";
 
 type VetNoteRow = { id: string; pet_id: string; main_concern: string; created_at: string };

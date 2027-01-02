@@ -13,6 +13,7 @@ import { ScreenHeader } from "@/components/ui/screen-header";
 import { newPasswordSchema } from "@/session/auth-schemas";
 import { useSession } from "@/session/session-provider";
 import { useEmailAuth } from "@/session/use-email-auth";
+import { submitForm } from "@/utils/submit-form";
 
 const NewPasswordScreen = () => {
   const { t } = useTranslation();
@@ -31,18 +32,18 @@ const NewPasswordScreen = () => {
   const { email } = pendingVerification;
 
   const handleSubmitPress = () => {
-    // キーボードの「完了」からも送れるので、送信中に押されたときは何もしない
-    if (formState.isSubmitting) {
-      return;
-    }
-
-    void handleSubmit(async (values) => {
+    void submitForm({ control, handleSubmit, setError }, async (values) => {
       const errorKey = await confirmCode({ type: "recovery", email, ...values });
 
-      if (errorKey) {
-        setError(errorKey === "error.code" ? "code" : "root", { message: errorKey });
+      // コードの間違いは、コードの欄の下に出す
+      if (errorKey === "error.code") {
+        setError("code", { message: errorKey });
+
+        return null;
       }
-    })();
+
+      return errorKey;
+    });
   };
 
   return (

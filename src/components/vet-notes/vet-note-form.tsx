@@ -35,7 +35,7 @@ export const VetNoteForm = (props: VetNoteFormProps) => {
   });
 
   const handleSubmit = () => {
-    submitForm(form, props.onSave);
+    void submitForm(form, props.onSave);
   };
 
   return (

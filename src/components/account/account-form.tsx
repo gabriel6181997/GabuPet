@@ -11,9 +11,10 @@ import { FormTextField } from "@/components/form/form-text-field";
 import { Button } from "@/components/ui/button";
 import { useFocusedRef } from "@/hooks/use-focused-ref";
 import { createAccountSchema } from "@/session/account-schema";
-import { type Account, type Owner } from "@/session/session-provider";
+import { type Account, type Owner } from "@/session/types";
 import { useEmailChange } from "@/session/use-email-change";
 import { useOwner } from "@/session/use-owner";
+import { submitForm } from "@/utils/submit-form";
 
 type AccountFormProps = { account: Account; owner: Owner };
 
@@ -50,19 +51,13 @@ export const AccountForm = (props: AccountFormProps) => {
   }, [initialEmail]);
 
   const handleSavePress = () => {
-    void handleSubmit(async (values) => {
+    void submitForm({ control, handleSubmit, setError }, async (values) => {
       Keyboard.dismiss();
 
       const errorKey = values.name === props.owner.name ? null : await changeName(values.name);
 
-      if (errorKey) {
-        setError("root", { message: errorKey });
-
-        return;
-      }
-
-      if (values.email === currentEmail) {
-        return;
+      if (errorKey !== null || values.email === currentEmail) {
+        return errorKey;
       }
 
       // 新しいメールアドレスは、届いたコードを入力してもらってから切り替える
@@ -72,10 +67,18 @@ export const AccountForm = (props: AccountFormProps) => {
         if (isFocusedRef.current) {
           router.push("/verify-email");
         }
-      } else if (result) {
-        setError(result === "error.emailInUse" ? "email" : "root", { message: result });
+
+        return null;
       }
-    })();
+
+      if (result === "error.emailInUse") {
+        setError("email", { message: result });
+
+        return null;
+      }
+
+      return result;
+    });
   };
 
   return (

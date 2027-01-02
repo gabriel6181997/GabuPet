@@ -3,8 +3,8 @@ import { useQueries, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "@/session/session-provider";
 
 import { type PetRecord } from "./models";
+import { type RecordTable } from "./record-collection";
 import { getRecordsQuery } from "./record-queries";
-import { type RecordTable } from "./use-server-collection";
 
 const combineResults = <T extends PetRecord>(results: UseQueryResult<readonly T[]>[]) => {
   return {

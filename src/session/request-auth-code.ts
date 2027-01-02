@@ -2,7 +2,7 @@ import { createURL } from "expo-linking";
 import { Platform } from "react-native";
 
 import { openSignInPage, openSignInPageInSafari, type SafariSignInOptions } from "./open-sign-in-page";
-import { type SocialProvider } from "./session-provider";
+import { type SocialProvider } from "./types";
 
 /** code は、このアプリだけがログインの情報と交換できる。errorCode は、Supabase が断った理由（わからないときは null） */
 export type AuthCodeResult = { code: string } | { errorCode: string | null } | "canceled";

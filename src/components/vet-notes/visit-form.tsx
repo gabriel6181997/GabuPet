@@ -39,7 +39,7 @@ export const VisitForm = (props: VisitFormProps) => {
   const visitedOn = useWatch({ control, name: "visitedOn" });
 
   const handleSubmit = () => {
-    submitForm(form, props.onSave);
+    void submitForm(form, props.onSave);
   };
 
   return (

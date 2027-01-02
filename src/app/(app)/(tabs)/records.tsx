@@ -6,8 +6,8 @@ import { Screen } from "@/components/ui/screen";
 import { TabScreenHeader } from "@/components/ui/tab-screen-header";
 import { useToday } from "@/hooks/use-today";
 import { useSelectedPet } from "@/pets/pet-provider";
+import { type RecordKind } from "@/records/models";
 import { getRecordsSummary } from "@/records/overview";
-import { type RecordKind } from "@/records/record-queries";
 import { usePetRecords } from "@/records/use-pet-records";
 import { useRecordStats } from "@/records/use-record-stats";
 

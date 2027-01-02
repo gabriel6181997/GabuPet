@@ -1,6 +1,6 @@
 import { type Provider } from "@supabase/supabase-js";
 
-import { type SocialProvider } from "./session-provider";
+import { type SocialProvider } from "./types";
 
 /** Supabase での、サービスの名前。LINE は Supabase に用意がなく、自分で足したものなので custom: が付く */
 export const authProviders = {

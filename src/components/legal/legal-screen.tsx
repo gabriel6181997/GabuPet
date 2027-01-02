@@ -7,7 +7,8 @@ import { Icon } from "@/components/ui/icon";
 import { Paragraph } from "@/components/ui/paragraph";
 import { Screen } from "@/components/ui/screen";
 import { ScreenHeader } from "@/components/ui/screen-header";
-import { type LegalDocumentKind, useLegalDocument } from "@/legal/use-legal-document";
+import { type LegalDocumentKind } from "@/legal/legal-document";
+import { useLegalDocument } from "@/legal/use-legal-document";
 
 type LegalScreenProps = {
   kind: LegalDocumentKind;

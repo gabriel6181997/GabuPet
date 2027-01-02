@@ -71,7 +71,7 @@ export const VaccineForm = (props: VaccineFormProps) => {
   };
 
   const handleSubmit = () => {
-    submitForm(form, props.onSave);
+    void submitForm(form, props.onSave);
   };
 
   // 狂犬病に変えると「何種混合か」の欄が消えるので、その欄のエラーも消す

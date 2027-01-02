@@ -25,6 +25,7 @@ import { sendContact } from "@/contact/send-contact";
 import { useFocusedRef } from "@/hooks/use-focused-ref";
 import { useHasFormErrors } from "@/hooks/use-has-form-errors";
 import { useSession } from "@/session/session-provider";
+import { submitForm } from "@/utils/submit-form";
 
 const topicLabelKeys = {
   bug: "contact.topicBug",
@@ -49,16 +50,12 @@ const ContactScreen = () => {
   const handleValidSubmit = async (values: ContactFormValues) => {
     const errorKey = await sendContact(values, email !== null);
 
-    if (errorKey !== null) {
-      setError("root", { message: errorKey });
-
-      return;
-    }
-
     // 送信中に前の画面へ戻ったときは、戻った先の画面を送信完了の画面に置き換えない
-    if (isFocusedRef.current) {
+    if (errorKey === null && isFocusedRef.current) {
       router.replace("/contact-done");
     }
+
+    return errorKey;
   };
 
   const handleScreenshotsChange = (photos: readonly ImageSourcePropType[]) => {
@@ -66,7 +63,7 @@ const ContactScreen = () => {
   };
 
   const handleSendPress = () => {
-    void handleSubmit(handleValidSubmit)();
+    void submitForm({ control, handleSubmit, setError }, handleValidSubmit);
   };
 
   return (

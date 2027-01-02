@@ -58,7 +58,7 @@ export const TreatmentForm = (props: TreatmentFormProps) => {
   };
 
   const handleSubmit = () => {
-    submitForm(form, props.onSave);
+    void submitForm(form, props.onSave);
   };
 
   return (

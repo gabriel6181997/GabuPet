@@ -2,8 +2,8 @@ import { launchImageLibraryAsync, requestCameraPermissionsAsync } from "expo-ima
 import { useRef, useState } from "react";
 import { type ImageSourcePropType } from "react-native";
 
-import { cropCertificate } from "@/photos/crop-certificate";
-import { takeCertificatePhoto } from "@/photos/take-certificate-photo";
+import { cropCertificate } from "./crop-certificate";
+import { takeCertificatePhoto } from "./take-certificate-photo";
 
 export type PhotoSource = "library" | "camera";
 

@@ -11,6 +11,7 @@ import { Screen } from "@/components/ui/screen";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { type AuthErrorKey } from "@/session/auth-error";
 import { verifySchema } from "@/session/auth-schemas";
+import { submitForm } from "@/utils/submit-form";
 
 type VerifyEmailFormProps = {
   email: string;
@@ -31,13 +32,18 @@ export const VerifyEmailForm = (props: VerifyEmailFormProps) => {
   });
 
   const handleSubmitPress = () => {
-    void handleSubmit(async (values) => {
+    void submitForm({ control, handleSubmit, setError }, async (values) => {
       const errorKey = await props.onSubmit(values.code);
 
-      if (errorKey) {
-        setError(errorKey === "error.code" ? "code" : "root", { message: errorKey });
+      // コードの間違いは、コードの欄の下に出す
+      if (errorKey === "error.code") {
+        setError("code", { message: errorKey });
+
+        return null;
       }
-    })();
+
+      return errorKey;
+    });
   };
 
   return (

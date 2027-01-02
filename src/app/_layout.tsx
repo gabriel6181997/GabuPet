@@ -21,7 +21,8 @@ import { PetProvider } from "@/pets/pet-provider";
 import { queryClient } from "@/query/query-client";
 import { copyOptions } from "@/query/query-copy";
 import { RecordsProvider } from "@/records/records-provider";
-import { SessionProvider, type SessionStage, useSession } from "@/session/session-provider";
+import { SessionProvider, useSession } from "@/session/session-provider";
+import { type SessionStage } from "@/session/types";
 import { useRestoreSession } from "@/session/use-restore-session";
 
 SplashScreen.preventAutoHideAsync();

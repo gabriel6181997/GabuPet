@@ -71,7 +71,7 @@ export const PreventiveForm = (props: PreventiveFormProps) => {
   };
 
   const handleSubmit = () => {
-    submitForm(form, props.onSave);
+    void submitForm(form, props.onSave);
   };
 
   return (

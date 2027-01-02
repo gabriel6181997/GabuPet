@@ -3,7 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getMissingConsents, legalVersions } from "@/legal/legal-versions";
 import { getPhotoUri } from "@/photos/save-photo";
 
-import { type Owner } from "./session-provider";
+import { type Owner } from "./types";
 
 const ownerKey = "owner";
 

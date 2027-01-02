@@ -12,6 +12,7 @@ import { useHasFormErrors } from "@/hooks/use-has-form-errors";
 import { emptyPetForm } from "@/pets/pet-form-schema";
 import { usePetForm } from "@/pets/use-pet-form";
 import { usePetRegistration } from "@/pets/use-pet-registration";
+import { submitForm } from "@/utils/submit-form";
 
 type PetRegistrationProps = {
   /** 登録したあとの行き先は、はじめての登録と2匹目からで違う */
@@ -29,13 +30,7 @@ export const PetRegistration = (props: PetRegistrationProps) => {
   const hasErrors = useHasFormErrors(form.control);
 
   const handleSubmitPress = () => {
-    void form.handleSubmit(async (values) => {
-      const errorKey = await register(values);
-
-      if (errorKey) {
-        form.setError("root", { message: errorKey });
-      }
-    })();
+    void submitForm(form, register);
   };
 
   const handlePhotoRetry = () => {

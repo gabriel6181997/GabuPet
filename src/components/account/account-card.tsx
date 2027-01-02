@@ -5,7 +5,7 @@ import { OwnerAvatar } from "@/components/account/owner-avatar";
 import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { getProviderName } from "@/session/provider-names";
-import { type Account, type Owner } from "@/session/session-provider";
+import { type Account, type Owner } from "@/session/types";
 
 type AccountCardProps = {
   account: Account | null;

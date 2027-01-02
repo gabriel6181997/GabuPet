@@ -54,3 +54,19 @@ export const hasEnteredDetails = (records: readonly GroomingRecord[], record: Gr
     record.isReminderEnabled !== created.isReminderEnabled
   );
 };
+
+/**
+ * 「今日お手入れした」を押したときに、何をするか。latest は、その項目のいちばん新しい記録。
+ * もう一度押したときは今日の分を取り消す。フォームで入れた内容があれば、消す前に確かめる
+ */
+export const getTodayPressAction = (
+  records: readonly GroomingRecord[],
+  latest: GroomingRecord,
+  today: DateString,
+): "add" | "confirmRemove" | "remove" => {
+  if (latest.doneOn !== today) {
+    return "add";
+  }
+
+  return hasEnteredDetails(records, latest) ? "confirmRemove" : "remove";
+};

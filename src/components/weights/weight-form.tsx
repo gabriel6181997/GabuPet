@@ -41,7 +41,7 @@ export const WeightForm = (props: WeightFormProps) => {
   const previous = findPreviousWeight(others, measuredOn ?? today);
 
   const handleSubmit = () => {
-    submitForm(form, props.onSave);
+    void submitForm(form, props.onSave);
   };
 
   return (

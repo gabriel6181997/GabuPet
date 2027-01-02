@@ -3,7 +3,8 @@ import { type ImageSourcePropType } from "react-native";
 import { getSaveErrorKey, type SaveErrorKey } from "@/supabase/request-error";
 
 import { saveProfile, updateOwnerName, updateOwnerPhoto } from "./profile-api";
-import { type Owner, useSession } from "./session-provider";
+import { useSession } from "./session-provider";
+import { type Owner } from "./types";
 
 /** 飼い主の保存。どれも、うまくいけば null、失敗したら画面に出す文のキーを返す */
 export const useOwner = () => {

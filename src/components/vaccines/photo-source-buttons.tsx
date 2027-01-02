@@ -4,7 +4,7 @@ import { ActivityIndicator, type ImageSourcePropType, Pressable, Text, View } fr
 import { ErrorMessage } from "@/components/ui/error-message";
 import { Icon } from "@/components/ui/icon";
 import { CameraDeniedDialog } from "@/components/vaccines/camera-denied-dialog";
-import { usePhotoPicker } from "@/hooks/use-photo-picker";
+import { usePhotoPicker } from "@/photos/use-photo-picker";
 
 type PhotoSourceButtonsProps = { onPick: (photo: ImageSourcePropType) => void };
 

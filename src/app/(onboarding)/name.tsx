@@ -16,6 +16,7 @@ import { ownerNameSchema } from "@/session/owner-schema";
 import { useSession } from "@/session/session-provider";
 import { useOwner } from "@/session/use-owner";
 import { useSignOut } from "@/session/use-sign-out";
+import { submitForm } from "@/utils/submit-form";
 
 const NameScreen = () => {
   const { t } = useTranslation();
@@ -41,17 +42,15 @@ const NameScreen = () => {
   };
 
   const handleNextPress = () => {
-    void handleSubmit(async (values) => {
+    void submitForm({ control, handleSubmit, setError }, async (values) => {
       const errorKey = await register(values.name, photo);
 
-      if (errorKey) {
-        setError("root", { message: errorKey });
-
-        return;
+      if (errorKey === null) {
+        router.push("/pet-new");
       }
 
-      router.push("/pet-new");
-    })();
+      return errorKey;
+    });
   };
 
   // ログアウトしてからログイン画面へ移り終わるまでの間
