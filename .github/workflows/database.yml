@@ -1,11 +1,10 @@
-# supabase/ を変えた PR で、RLS と制約のテストを動かす。GitHub のマシンの中に Supabase を作るので、クラウドにはつながらない
+# supabase/ を変えた PR で、RLS と制約のテストを動かす。GitHub のマシンの中に Supabase を作るので、クラウドにはつながらない。
+# on の paths で絞ると、ほかの PR では結果が届かず、マージの条件にしたときにマージできなくなる。
+# そのため、どの PR でも始めて、変わっていなければテストを省いて終わる
 name: データベースのテスト
 
 on:
   pull_request:
-    paths:
-      - "supabase/**"
-      - ".github/workflows/database.yml"
 
 permissions:
   contents: read
@@ -21,11 +20,25 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          # PR をマージした形と、その1つ前（マージ先）を比べる
+          fetch-depth: 2
           persist-credentials: false
+      - name: supabase/ が変わったかを調べる
+        id: changes
+        run: |
+          files=$(git diff --name-only HEAD^1 HEAD -- supabase .github/workflows/database.yml)
+          echo "$files"
+          if [ -n "$files" ]; then
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v7
+        if: steps.changes.outputs.has_changes == 'true'
         with:
           node-version: 24
           cache: yarn
       - run: yarn install --frozen-lockfile
+        if: steps.changes.outputs.has_changes == 'true'
       - run: npx supabase db start
+        if: steps.changes.outputs.has_changes == 'true'
       - run: npx supabase test db
+        if: steps.changes.outputs.has_changes == 'true'

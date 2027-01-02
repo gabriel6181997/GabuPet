@@ -259,7 +259,7 @@ yarn fix         # ESLint と Prettier による自動修正
 - 本物の通信はできない（`test/setup/env.ts` が止める）。サーバーの返事は、`〜-api.ts` を仮のものに替えて用意する。通信そのものを仮にする MSW は、必要になるまで入れない
 - 日付は日本の時間で動く（`jest.config.js`）。今日の日付を使うときは、`jest.useFakeTimers({ now })` で決める
 - React Compiler は、`jest.config.js` でオンにしている。外すと、アプリと違う動きで確かめることになる
-- PR を出すと、GitHub Actions が型チェック・lint・Prettier・Jest（`check.yml`）を動かす。`supabase/` を変えた PR では、データベースのテスト（`database.yml`）も動く。どちらも秘密の鍵は使わない。E2E は手元で動かす
+- PR を出すと、GitHub Actions が型チェック・lint・Prettier・Jest（`check.yml`）を動かす。データベースのテスト（`database.yml`）は、`supabase/` を変えた PR だけで動き、ほかの PR では省いて成功で終わる。どちらも秘密の鍵は使わない。E2E は手元で動かす
 
 ## Expo の API は、覚えている内容で書かない
 
