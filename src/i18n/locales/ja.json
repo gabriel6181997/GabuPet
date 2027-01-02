@@ -33,6 +33,7 @@
     "disclaimer": "GabuPetは診断をするアプリではありません。気になる症状があるときは、獣医師に相談してください。",
     "inDays_other": "あと{{count}}日",
     "daysLeft_other": "あと{{count}}日",
+    "daysOverdue_other": "{{count}}日過ぎ",
     "dueToday": "今日",
     "todayAt": "今日 {{time}}",
     "itemCount_other": "{{count}}件",
@@ -206,6 +207,7 @@
     "title": "記録",
     "dueTodayNamed": "{{name}}（今日）",
     "dueOnNamed": "{{name}}（{{date}}）",
+    "overdueNamed_other": "{{name}}\n{{count}}日過ぎ",
     "dueInDaysNamed_other": "{{name}}（あと{{count}}日）",
     "treatmentDaysLeft_other": "{{items}}件（あと{{count}}日）"
   },

@@ -10,7 +10,7 @@ import { useRecordLabels } from "./use-record-labels";
 export const useRecordStats = (summary: RecordsSummary) => {
   const { t } = useTranslation();
   const { formatDate, formatShortDate, formatNumber, formatDiff } = useFormatters();
-  const { getDueLabel, getGroomingLabel, getNameWithDue, getDaysLeft } = useRecordLabels();
+  const { getDueLabel, getGroomingLabel, getNameWithDue, getDaysLeft, isOverdue } = useRecordLabels();
 
   const getVaccineStats = (): RecordStat[] => {
     if (!summary.vaccine) {
@@ -21,7 +21,16 @@ export const useRecordStats = (summary: RecordsSummary) => {
 
     return [
       { label: t("common.last"), value: formatDate(lastOn) },
-      ...(nextDueOn ? [{ label: t("common.next_due"), value: getDueLabel(nextDueOn), isHighlighted: true }] : []),
+      ...(nextDueOn
+        ? [
+            {
+              label: t("common.next_due"),
+              value: getDueLabel(nextDueOn),
+              isHighlighted: true,
+              isOverdue: isOverdue(nextDueOn),
+            },
+          ]
+        : []),
     ];
   };
 
@@ -89,9 +98,16 @@ export const useRecordStats = (summary: RecordsSummary) => {
         label: t("home.nextDue"),
         value: getNameWithDue(getGroomingLabel(next.kind), next.dueOn),
         isHighlighted: true,
+        isOverdue: isOverdue(next.dueOn),
       },
       ...(afterThat
-        ? [{ label: t("common.afterThat"), value: getNameWithDue(getGroomingLabel(afterThat.kind), afterThat.dueOn) }]
+        ? [
+            {
+              label: t("common.afterThat"),
+              value: getNameWithDue(getGroomingLabel(afterThat.kind), afterThat.dueOn),
+              isOverdue: isOverdue(afterThat.dueOn),
+            },
+          ]
         : []),
     ];
   };

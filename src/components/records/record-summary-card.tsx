@@ -13,6 +13,8 @@ export type RecordStat = {
   value: string;
   /** 記録の種類の色で目立たせるか */
   isHighlighted?: boolean;
+  /** 過ぎた予定か。種類の色より優先して、目立つ色にする */
+  isOverdue?: boolean;
 };
 
 type RecordSummaryCardProps = {
@@ -39,6 +41,14 @@ export const RecordSummaryCard = (props: RecordSummaryCardProps) => {
     return status === "offline" ? t("error.offline") : t("error.load");
   };
 
+  const getValueClassName = (stat: RecordStat) => {
+    if (stat.isOverdue) {
+      return "text-primary";
+    }
+
+    return stat.isHighlighted ? recordStyles[props.type].text : "text-foreground";
+  };
+
   const renderStats = () => {
     if (status === "loading") {
       return <ActivityIndicator className="self-start" colorClassName="accent-foreground-muted" />;
@@ -54,11 +64,7 @@ export const RecordSummaryCard = (props: RecordSummaryCardProps) => {
           return (
             <View key={stat.label} className="flex-1 gap-1 rounded-[14px] bg-surface-muted px-3 py-2.5">
               <Text className="font-rounded-bold text-[11px] text-foreground-sub">{stat.label}</Text>
-              <Text
-                className={`font-rounded-black text-[15px] ${stat.isHighlighted ? recordStyles[props.type].text : "text-foreground"}`}
-              >
-                {stat.value}
-              </Text>
+              <Text className={`font-rounded-black text-[15px] ${getValueClassName(stat)}`}>{stat.value}</Text>
             </View>
           );
         })}
