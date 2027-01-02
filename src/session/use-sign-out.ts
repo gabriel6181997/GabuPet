@@ -20,7 +20,7 @@ export const useClearSession = () => {
 
 /**
  * ログアウトして、ログイン画面へ戻る。ほかの端末のログインはそのまま残す。
- * 退会でも使う。退会の処理を作るまでは、アカウントはサーバーに残る
+ * 退会したあとにも使う
  */
 export const useSignOut = () => {
   const clearSession = useClearSession();

@@ -882,6 +882,7 @@
     "retry": "Try again",
     "save": "Couldn’t save. Please try again.",
     "delete": "Couldn’t delete. Please try again.",
+    "deleteAccount": "Couldn’t delete your account. Please try again.",
     "photoPermission": "Allow camera and photo access in your phone’s settings",
     "invalidCredentials": "Incorrect email or password",
     "signIn": "Couldn’t sign in. Please try again.",
