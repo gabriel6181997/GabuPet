@@ -4,6 +4,7 @@ import { type DateString } from "@/utils/date";
 
 import { type IntervalMonths, type Preventive, type PreventiveCategory } from "../models";
 import { type RecordTable } from "../record-collection";
+import { getPreventiveChanges } from "./preventive-changes";
 
 type PreventiveRow = {
   id: string;
@@ -141,13 +142,7 @@ export const preventiveTable: RecordTable<Preventive> = {
   update: async (record, previous) => {
     await updateChangedRow(table, record.id, toValues(record), previous && toValues(previous));
 
-    const previousDates = previous?.givenDates ?? [];
-    const addedDates = record.givenDates.filter((date) => {
-      return !previousDates.includes(date);
-    });
-    const removedDates = previousDates.filter((date) => {
-      return !record.givenDates.includes(date);
-    });
+    const { addedDates, removedDates } = getPreventiveChanges(record, previous);
 
     if (addedDates.length === 1 && removedDates.length === 1) {
       await moveDose(record, removedDates[0], addedDates[0]);

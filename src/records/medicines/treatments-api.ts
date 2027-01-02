@@ -6,7 +6,8 @@ import { parseTimestamp, toDateTime, toTimeString } from "@/utils/time";
 import { type Treatment, type TreatmentDose, type TreatmentSchedule } from "../models";
 import { type RecordTable } from "../record-collection";
 import { type TreatmentSlot } from "../types";
-import { findDose, treatmentSlots } from "./treatment-schedule";
+import { getTreatmentChanges } from "./treatment-changes";
+import { treatmentSlots } from "./treatment-schedule";
 
 type TreatmentRow = {
   id: string;
@@ -221,17 +222,7 @@ export const treatmentTable: RecordTable<Treatment> = {
   update: async (record, previous) => {
     await updateChangedRow(table, record.id, toValues(record), previous && toValues(previous));
 
-    const previousSchedules = previous?.schedules ?? [];
-    const changedSchedules = record.schedules.filter((schedule) => {
-      return !previousSchedules.some((other) => {
-        return other.slot === schedule.slot && other.time === schedule.time;
-      });
-    });
-    const removedSchedules = previousSchedules.filter((schedule) => {
-      return !record.schedules.some((other) => {
-        return other.slot === schedule.slot;
-      });
-    });
+    const { changedSchedules, removedSchedules, addedDoses, removedDoses } = getTreatmentChanges(record, previous);
 
     // 途中で切れても時間が1つもない薬にならないように、消すのはあとにする
     if (changedSchedules.length > 0) {
@@ -241,13 +232,6 @@ export const treatmentTable: RecordTable<Treatment> = {
     if (removedSchedules.length > 0) {
       await deleteSchedules(record, removedSchedules);
     }
-
-    const addedDoses = record.doses.filter((dose) => {
-      return !previous || !findDose(previous, dose.slot, dose.scheduledOn);
-    });
-    const removedDoses = (previous?.doses ?? []).filter((dose) => {
-      return !findDose(record, dose.slot, dose.scheduledOn);
-    });
 
     await Promise.all([
       ...addedDoses.map((dose) => {
