@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Linking, View } from "react-native";
 
+import { ExactAlarmRow } from "@/components/notifications/exact-alarm-row";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { ErrorState } from "@/components/ui/error-state";
@@ -118,6 +119,7 @@ const NotificationsScreen = () => {
           />
         </MenuList>
         {saveErrorKey !== null && <ErrorMessage message={t(saveErrorKey)} />}
+        {settings.enabled.treatments && <ExactAlarmRow />}
         <Paragraph text={t("notifications.treatmentNote")} variant="note" />
       </Screen>
       {isTimePickerOpen && (

@@ -1,3 +1,4 @@
+import { clearReminders } from "@/notifications/reminder-scheduler";
 import { usePets } from "@/pets/pet-provider";
 import { clearQueries } from "@/query/query-copy";
 import { supabase } from "@/supabase/client";
@@ -13,6 +14,7 @@ export const useClearSession = () => {
     signOut();
     clearPets();
     clearQueries();
+    clearReminders();
   };
 };
 

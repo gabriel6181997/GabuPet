@@ -508,7 +508,17 @@
     "dayBeforeVisit": "Day before the visit",
     "time": "Time",
     "reminderTime": "Reminder time",
-    "treatmentNote": "Treatment reminders arrive at the times you set for each medicine. If you don’t get them, check that GabuPet notifications are on in your phone’s settings."
+    "treatmentNote": "Treatment reminders arrive at the times you set for each medicine. If you don’t get them, check that GabuPet notifications are on in your phone’s settings.",
+    "exactAlarm": "Get medicine reminders on time",
+    "exactAlarmLead": "Reminders may arrive a little late for now. Allow “Alarms & reminders” in your phone’s settings."
+  },
+  "reminder": {
+    "vaccine": "{{name}} is due in 1 week ({{date}})",
+    "preventive": "{{name}} is due today",
+    "grooming": "{{name}} is due today",
+    "vetVisit": "Vet visit tomorrow",
+    "treatment": "Time for {{name}}",
+    "openApp": "Open the app to keep getting reminders"
   },
   "account": {
     "title": "Account",
