@@ -1,4 +1,4 @@
-# supabase/ を変えた PR で、RLS と制約のテストを動かす。GitHub のマシンの中に Supabase を作るので、クラウドにはつながらない。
+# supabase/ を変えた PR で、RLS と制約のテストと、Edge Functions の型チェックとテストを動かす。GitHub のマシンの中に Supabase を作るので、クラウドにはつながらない。
 # on の paths で絞ると、ほかの PR では結果が届かず、マージの条件にしたときにマージできなくなる。
 # そのため、どの PR でも始めて、変わっていなければテストを省いて終わる
 name: データベースのテスト
@@ -37,6 +37,8 @@ jobs:
           node-version: 24
           cache: yarn
       - run: yarn install --frozen-lockfile
+        if: steps.changes.outputs.has_changes == 'true'
+      - run: yarn test:functions
         if: steps.changes.outputs.has_changes == 'true'
       - run: npx supabase db start
         if: steps.changes.outputs.has_changes == 'true'

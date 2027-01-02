@@ -26,7 +26,7 @@ const getBeginning = (message: string) => {
   return characters.length > subjectLength ? `${characters.slice(0, subjectLength).join("")}…` : characters.join("");
 };
 
-type ContactEmailOptions = {
+export type ContactEmailOptions = {
   request: ContactRequest;
   userId: string;
   to: string;

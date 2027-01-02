@@ -10,8 +10,7 @@ const dayMs = 24 * hourMs;
 const uniqueViolation = "23505";
 
 type Reservation = {
-  requestId: string;
-  /** 返事だけが届かず、同じ中身がもう一度送られてきたか。前につけた記録を使い、回数には数えない */
+  /** メールを送れなかったか、返事だけが届かずに、同じ中身がもう一度送られてきたか。前につけた記録を使い、回数には数えない */
   isResend: boolean;
 };
 
@@ -48,6 +47,15 @@ const saveRequest = async (admin: SupabaseClient, userId: string, requestId: str
   return renewed.data.length === 0;
 };
 
+/** 上限を超えた分や、数えられなかった分の記録を消す。消せなくても、1回多く数えるだけなので先へ進む */
+const cancelContactRequest = async (admin: SupabaseClient, requestId: string) => {
+  const { error } = await admin.from("contact_requests").delete().eq("id", requestId);
+
+  if (error) {
+    console.error("送った記録を消せませんでした", error);
+  }
+};
+
 /**
  * 送る前に、送った記録を1件つける。この1時間に送りすぎているときは、記録をつけずに null を返す。
  * 先に数えると、同時に何度も呼ばれたときに、どれも上限の前と見て通してしまう
@@ -77,14 +85,5 @@ export const reserveContactRequest = async (
     throw error ?? new Error("送った回数を数えられませんでした");
   }
 
-  return isOverLimit ? null : { requestId, isResend };
-};
-
-/** 送れなかった分は、回数に入れない。記録を消せなくても、1回多く数えるだけなので先へ進む */
-export const cancelContactRequest = async (admin: SupabaseClient, requestId: string) => {
-  const { error } = await admin.from("contact_requests").delete().eq("id", requestId);
-
-  if (error) {
-    console.error("送った記録を消せませんでした", error);
-  }
+  return isOverLimit ? null : { isResend };
 };

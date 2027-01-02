@@ -2,12 +2,8 @@ import "@supabase/functions-js/edge-runtime.d.ts";
 
 import { withSupabase } from "@supabase/server";
 
-import { createContactEmail } from "./contact-email.ts";
-import { cancelContactRequest, reserveContactRequest } from "./contact-limit.ts";
 import { contactRequestSchema } from "./contact-request.ts";
-import { createHash } from "./create-hash.ts";
-import { createSummary } from "./create-summary.ts";
-import { sendEmail } from "./send-email.ts";
+import { sendContact } from "./send-contact.ts";
 
 /** お問い合わせを、運営者のメールに送る。内容は保存せず、送った日時だけを残す */
 export default {
@@ -28,8 +24,6 @@ export default {
     }
 
     const admin = context.supabaseAdmin;
-    // 送れなかったときに消す記録
-    let newRequestId: string | null = null;
 
     try {
       const to = Deno.env.get("CONTACT_TO_EMAIL");
@@ -52,28 +46,13 @@ export default {
         return Response.json({ error: "invalid" }, { status: 400 });
       }
 
-      const contentHash = await createHash(JSON.stringify([userId, replyTo, contact.data]));
-      const reservation = await reserveContactRequest(admin, userId, contentHash);
+      const isSent = await sendContact(admin, { request: contact.data, userId, to, replyTo });
 
-      if (reservation === null) {
+      if (!isSent) {
         return Response.json({ error: "limit" }, { status: 429 });
       }
-
-      if (!reservation.isResend) {
-        newRequestId = reservation.requestId;
-      }
-
-      // 上限を超えた分まで AI に送らないように、数えたあとで要約する。
-      // 送り直しは回数に数えないので、何度送られても AI の料金がかからないように、要約しない
-      const summary = reservation.isResend ? null : await createSummary(contact.data.message);
-
-      await sendEmail(createContactEmail({ request: contact.data, userId, to, replyTo, summary }), contentHash);
     } catch (error) {
       console.error("お問い合わせを送れませんでした", error);
-
-      if (newRequestId !== null) {
-        await cancelContactRequest(admin, newRequestId);
-      }
 
       return Response.json({ error: "failed" }, { status: 500 });
     }
