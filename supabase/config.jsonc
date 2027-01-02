@@ -489,6 +489,13 @@
       "import_map": "./functions/send-contact/deno.json",
       "entrypoint": "./functions/send-contact/index.ts",
     },
+    // 証明書の読み取り。ANTHROPIC_API_KEY は、Supabase の画面にだけ置く
+    "read-certificate": {
+      "enabled": true,
+      "verify_jwt": true,
+      "import_map": "./functions/read-certificate/deno.json",
+      "entrypoint": "./functions/read-certificate/index.ts",
+    },
   },
 
   "edge_runtime": {
