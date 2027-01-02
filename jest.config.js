@@ -25,6 +25,8 @@ const transformIgnorePatterns = preset.transformIgnorePatterns.map((pattern) => 
 module.exports = {
   preset: "jest-expo",
   testMatch: ["<rootDir>/test/**/*.test.{ts,tsx}"],
+  // 結合テストは、最初にすべての画面を変換して読み込む。GitHub Actions では20秒ほどかかり、初期値の5秒では足りない
+  testTimeout: 60 * 1000,
   setupFiles: [
     "<rootDir>/test/setup/env.ts",
     "<rootDir>/test/setup/native-mocks.ts",
