@@ -337,7 +337,8 @@ Expo は SDK ごとに大きく変わります。Expo や React Native の API �
 - ブランチは最新の `develop` から切り（例: `feature/login`）、PR も `develop` に出す
 - `main` には直接プッシュしない。予定した機能がすべてそろったら、`develop` からの PR で反映する
 - コミットメッセージと PR のタイトルは、内容に合う [Gitemoji](https://gitemoji.dev) を1つ先頭に付け、日本語で書く。`:code:` ではなく絵文字そのものを使い、あとに半角スペースを入れる（例: `🔧 pullfrog.ymlをPrettierの対象から外す`）
-- `develop` への PR は、Pullfrog の確認（`pullfrog-approval`）が通るまでマージできない。止まるのは重い指摘（P0・P1）だけで、軽い指摘（P2）では止まらない
+- `develop` への PR は、`check`・`database`（GitHub Actions）と `pullfrog-approval`（Pullfrog の確認）の3つが通るまでマージできない。Pullfrog で止まるのは重い指摘（P0・P1）だけで、軽い指摘（P2）では止まらない
+- `check.yml`・`database.yml` の job の名前（`check`・`database`）を変えるときは、GitHub の `develop` の必須の確認も直す。名前が違うと結果が届かず、マージできなくなる
 - PR のレビューには Pullfrog を使う（`.github/workflows/pullfrog.yml`）。このファイルは Pullfrog が生成したものなので、編集してよいと書かれている箇所以外は変更しない
 - 型チェック・lint・テストは GitHub Actions でも動くが、プッシュの前に手元でも実行する
 
