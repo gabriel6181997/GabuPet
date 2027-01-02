@@ -29,6 +29,18 @@ const sortVisits = (visits: readonly VetVisit[]) => {
     .reverse();
 };
 
+/** カルテごとに、いちばん新しい通院だけを残す。古い通院に書いた次回の予定は、そのあとの通院で済んでいる */
+export const getLatestVisits = (visits: readonly VetVisit[]) => {
+  const noteIds = new Set<string>();
+
+  return sortVisits(visits).filter((visit) => {
+    const isLatest = !noteIds.has(visit.vetNoteId);
+    noteIds.add(visit.vetNoteId);
+
+    return isLatest;
+  });
+};
+
 export const getVetNoteDetail = (records: VetNoteRecords, note: VetNote): VetNoteDetail => {
   return {
     note,

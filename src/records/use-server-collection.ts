@@ -1,4 +1,4 @@
-import { skipToken, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 
 import { usePets } from "@/pets/pet-provider";
 import { getLoadStatus } from "@/query/load-status";
@@ -9,7 +9,7 @@ import { getDeleteErrorKey, getSaveErrorKey } from "@/supabase/request-error";
 
 import { type PetRecord } from "./models";
 import { type RecordCollection } from "./record-collection";
-import { getRecordsKey, type RecordKind } from "./record-queries";
+import { getRecordsKey, getRecordsQuery, type RecordKind } from "./record-queries";
 
 /** 1種類の記録の、サーバーでの読み書き。〜-api.ts に書く */
 export type RecordTable<T extends PetRecord> = {
@@ -39,15 +39,7 @@ export const useServerCollection = <T extends PetRecord>(table: RecordTable<T>):
   const { selectedPet } = usePets();
   const userId = account?.userId ?? null;
   const petId = selectedPet?.id ?? null;
-  const { data, error, fetchStatus, refetch } = useQuery({
-    queryKey: getRecordsKey(userId, petId, table.kind),
-    queryFn:
-      userId === null || petId === null
-        ? skipToken
-        : () => {
-            return table.fetchByPet(petId);
-          },
-  });
+  const { data, error, fetchStatus, refetch } = useQuery(getRecordsQuery(userId, petId, table));
 
   /** 保存できた内容を画面に出し、サーバーからも読み直す */
   const applyChange = async (changedPetId: string | null, change: (items: readonly T[]) => readonly T[]) => {
