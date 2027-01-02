@@ -3,6 +3,9 @@ import { Text, View } from "react-native";
 
 import { Icon } from "@/components/ui/icon";
 
+/** 欄の右下に出す、今の文字数と上限 */
+export type FieldCounter = { text: string; isOver: boolean };
+
 type FormFieldProps = PropsWithChildren<{
   label: string;
   /** 見出しの横に出す印（証明書から読み取った欄など） */
@@ -10,6 +13,7 @@ type FormFieldProps = PropsWithChildren<{
   /** 入力のしかたの説明。エラーがあるときは、代わりにエラーを出す */
   hint?: string;
   error?: string;
+  counter?: FieldCounter;
   className?: string;
 }>;
 
@@ -35,6 +39,13 @@ export const FormField = (props: FormFieldProps) => {
         props.hint !== undefined && (
           <Text className="font-rounded-medium text-xs text-foreground-muted">{props.hint}</Text>
         )
+      )}
+      {props.counter !== undefined && (
+        <Text
+          className={`text-right text-xs ${props.counter.isOver ? "font-rounded-bold text-danger" : "font-rounded-medium text-foreground-muted"}`}
+        >
+          {props.counter.text}
+        </Text>
       )}
     </View>
   );

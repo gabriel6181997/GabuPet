@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Pressable, TextInput, type TextInputInstance, type TextInputProps, View } from "react-native";
 
-import { FormField } from "@/components/ui/form-field";
+import { type FieldCounter, FormField } from "@/components/ui/form-field";
 import { Icon, type IconName } from "@/components/ui/icon";
 
 type TextFieldProps = {
@@ -16,6 +16,7 @@ type TextFieldProps = {
   action?: { icon: IconName; label: string; onPress: () => void };
   hint?: string;
   error?: string;
+  counter?: FieldCounter;
   /** お問い合わせの内容のように、何行も書く欄 */
   isMultiline?: boolean;
   /** code は確認コードの欄。大きな数字を、間をあけて出す */
@@ -72,6 +73,7 @@ export const TextField = (props: TextFieldProps) => {
       labelBadge={props.labelBadge}
       hint={props.hint}
       error={props.error}
+      counter={props.counter}
       className={props.className}
     >
       <View className={`rounded-[14px] border-[1.5px] bg-surface ${border}`}>
