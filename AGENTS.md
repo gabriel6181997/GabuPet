@@ -55,6 +55,8 @@ GabuPet/
 │   ├── constants/     # フォントやシートの設定
 │   ├── sample-data/   # 仮のデータ
 │   └── utils/         # 日付・時刻・入力チェックなどの関数
+├── modules/           # 自分で作ったネイティブの部品（Swift と Kotlin）
+│   └── document-cropper/ # 選んだ写真から紙を切り抜く
 ├── supabase/
 │   ├── functions/     # サーバーで動かす処理（Edge Functions。Deno で動く）
 │   ├── migrations/    # 表・RLS・Storage を作る SQL
@@ -188,6 +190,9 @@ npx supabase stop      # 止める
 - AI には、書いてあることを写させるだけにする。何種混合かは AI に決めさせず、`vaccine-type.ts` で「商品名 → ○種混合の数字 → 病気の名前」の順に決める。商品名と数字が食い違うときや、アプリにない種類（犬の9種など）は、空のまま返して利用者に選んでもらう
 - 商品名と中身の対応は `vaccine-products.ts` にある。農林水産省の動物医薬品検査所の一覧で確かめたものだけを足す。AI は「バ」と「パ」を読み違えることがあるので、濁点と半濁点の違いだけなら、ここに書いた名前に直す
 - アプリで選べる種類は、アプリ（`src/records/vaccines/vaccine-types.ts`）とサーバー（`vaccine-type.ts`）の両方に書いてあるので、そろえて直す
+- 「撮影する」は、`expo-camera` の書類スキャナー（`src/photos/take-certificate-photo.ts`）を開く。紙の端を見つけて、まわりの机などを切り落とす。使えない端末では、ふつうのカメラにする
+- 「写真から選ぶ」は、選んだあとに `modules/document-cropper` で切り抜く（`src/photos/crop-certificate.ts`）。iPhone は Apple の書類検出（Vision）、Android は自分で四辺を探す（`DocumentDetector.kt`）。Google の書類スキャナーには、選んだ写真を渡せないため。紙が見つからないときは、文字を切り落とさないように元の写真をそのまま使う。iPhone のシミュレーターの Vision は、どの写真でも同じ間違った位置を返すので、切り抜きは実機で確かめる
+- `modules/` の部品は Expo Go と Web版に入らないので、`requireOptionalNativeModule` で読み、ないときも動くようにする。直したら、アプリを作り直さないと反映されない
 - 飼い主の氏名や住所を受け取る欄は作らない。ログにも、写真や読み取った中身を残さない
 - AI が読む前に失敗した分は、回数に数えない。時間切れは、料金がかかっていることがあるので数える
 
