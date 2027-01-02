@@ -8,7 +8,7 @@ AI エージェントがこのプロジェクトを理解し、直したり機�
 
 - 日本語と英語に対応する。端末の言語が日本語なら日本語、それ以外は英語にする
 - 画面の仕様とルートの決定は、Notion の「GabuPetの画面一覧と遷移（第1弾）」にある
-- **今は Supabase につなぐ途中の段階。** つないだのは、ログイン（メールアドレス・LINE・Apple・Google）とその連携と解除・メールアドレスの変更・飼い主の名前とプロフィール画像・規約への同意・ペットとそのすべての記録（証明書の写真も）・通知の設定まで。退会・証明書の読み取り・お問い合わせは、まだ仮の動き
+- **今は Supabase につなぐ途中の段階。** つないだのは、ログイン（メールアドレス・LINE・Apple・Google）とその連携と解除・メールアドレスの変更・飼い主の名前とプロフィール画像・規約への同意・ペットとそのすべての記録（証明書の写真も）・通知の設定・退会まで。証明書の読み取り・お問い合わせは、まだ仮の動き
 
 ## 技術スタック
 
@@ -56,6 +56,7 @@ GabuPet/
 │   ├── sample-data/   # 仮のデータ
 │   └── utils/         # 日付・時刻・入力チェックなどの関数
 ├── supabase/
+│   ├── functions/     # サーバーで動かす処理（Edge Functions。Deno で動く）
 │   ├── migrations/    # 表・RLS・Storage を作る SQL
 │   ├── tests/         # RLS と制約のテスト（pgTAP）
 │   ├── templates/     # 認証メールの文面
@@ -147,6 +148,7 @@ GabuPet/
 - ペットを消すときは、先に `{ペットのID}/` の写真をすべて消す。ペットを先に消すとメンバーの行も消え、写真をアプリから消せなくなる
 - ペットの写真は、登録のあとに送る（メンバーでないと置けない）。写真だけ失敗したときは、ペットは登録したままにして知らせる
 - 退会は Edge Function で行い、「写真（ほかに持ち主のいないペットの写真と、本人のプロフィール画像）→ そのペット → アカウント」の順に消す。ペットを先に消すと、途中で失敗したときに写真が残る。`auth.users` を消すだけでは、ペット・記録・写真が残る
+- ログインの情報は、アカウントを消しても最長1時間使える。ほかの端末で退会した人は、`fetch-changed-account.ts` が `user_not_found` を見て、ログイン画面へ戻す。アプリを開いたときは、この確認を待ってから、読んだペットや同意の記録を反映する。待たないと、再同意や登録の画面が出てしまう
 - 表や RLS を変えたら `supabase/tests/` にもテストを足し、下のコマンドで通す（Docker を起動しておく）
 
 ```bash
@@ -155,6 +157,16 @@ npx supabase db reset  # まっさらにして、マイグレーションを流�
 npx supabase test db   # RLS と制約のテスト
 npx supabase stop      # 止める
 ```
+
+### Edge Functions
+
+秘密の鍵や管理者の権限が要る処理は、`supabase/functions/` に置き、アプリから `supabase.functions.invoke` で呼ぶ。増やすときは `delete-account/` を見本にする。
+
+- `config.jsonc` の `functions` にも足し、ログインしている人だけが呼べるように `verify_jwt` はオンのままにする
+- だれの処理かは `withSupabase` の `userClaims` で決め、アプリから送られた利用者の ID は使わない。`supabaseAdmin` には RLS が効かないので、必ず本人の分に絞る
+- Deno で動くので、アプリの `tsconfig.json` には入れていない（`yarn typecheck` では確かめられない）。フォルダーの中で `npx deno check --no-lock index.ts` を実行する。`src/` のコードは読み込まない
+- Macの中では、`npx supabase start` のあとに `npx supabase functions serve` で動かす
+- クラウドには自動で反映されない。変えたら `npx supabase functions deploy <名前> --remote=<プロジェクトのID>` で `gabupet-dev` と本番に入れる。アプリより先に入れる
 
 ### 認証メール
 
