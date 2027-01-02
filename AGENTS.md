@@ -7,7 +7,7 @@ AI エージェントがこのプロジェクトを理解し、直したり機�
 **GabuPet** は、犬・猫のペット健康手帳アプリ（iOS・Android）です。個人で開発しています。ワクチン・お薬・体重・お手入れ・カルテを記録し、予定をお知らせします。
 
 - 日本語と英語に対応する。端末の言語が日本語なら日本語、それ以外は英語にする
-- 画面の仕様とルートの決定は、Notion の「GabuPetの画面一覧と遷移（第1弾）」にある
+- 画面の仕様とルートの決定は、Notion の「GabuPetの画面一覧と遷移（第1弾）」にある。デザインカンプにない画面や状態の見せ方は「GabuPetの画面で決めたこと（第1弾）」にある
 - **第1弾の機能は、Supabase につなぎ終わった。** つないだのは、ログイン（メールアドレス・LINE・Apple・Google）とその連携と解除・メールアドレスの変更・飼い主の名前とプロフィール画像・規約への同意・ペットとそのすべての記録（証明書の写真も）・通知の設定・退会・お問い合わせ・証明書の読み取り。残りは、退会するときの Apple との連携の取り消し（Apple Developer Program への登録のあと）と、規約の本文（まだ仮の文章）
 
 ## 技術スタック
@@ -151,6 +151,7 @@ GabuPet/
 - RLS の判定に使う関数は、アプリから直接呼べない `private` スキーマに置く
 - `pets` に登録するときは、`.select()` や `.upsert()` を使わない（RLS のエラーになる）。ID はアプリで作り、登録のあとに別に読む
 - ペットを消すときは、先に `{ペットのID}/` の写真をすべて消す。ペットを先に消すとメンバーの行も消え、写真をアプリから消せなくなる
+- ペットの編集も、記録と同じように、変えた項目だけを送る（`updatePet`）。比べる相手は、画面を開いたときのペットと、その画面から保存しようとして失敗した内容。種類・猫種や犬種・「その他」の名前は組み合わせが決まっているので、どれかが変わったら3つとも送る
 - ペットの写真は、登録のあとに送る（メンバーでないと置けない）。写真だけ失敗したときは、ペットは登録したままにして知らせる
 - 退会は Edge Function で行い、「写真（ほかに持ち主のいないペットの写真と、本人のプロフィール画像）→ そのペット → アカウント」の順に消す。ペットを先に消すと、途中で失敗したときに写真が残る。`auth.users` を消すだけでは、ペット・記録・写真が残る
 - ログインの情報は、アカウントを消しても最長1時間使える。ほかの端末で退会した人は、`fetch-changed-account.ts` が `user_not_found` を見て、ログイン画面へ戻す。アプリを開いたときは、この確認を待ってから、読んだペットや同意の記録を反映する。待たないと、再同意や登録の画面が出てしまう
@@ -171,13 +172,13 @@ npx supabase stop      # 止める
 - だれの処理かは `withSupabase` の `userClaims` で決め、アプリから送られた利用者の ID は使わない。`supabaseAdmin` には RLS が効かないので、必ず本人の分に絞る
 - 本人のメールアドレスが要るときは、ログインの情報ではなく `auth.admin.getUserById` で読む。ログインの情報には、変える前のアドレスが残っていることがある
 - 回数に上限がある処理は、先に1件記録してから数える（`send-contact/contact-limit.ts`）。先に数えると、同時に何度も呼ばれたときに上限を超える。返事だけが届かずに送り直された分を2回数えないように、記録の ID は、利用者が送ってきた中身から作る
-- Deno で動くので、アプリの `tsconfig.json` には入れていない（`yarn typecheck` では確かめられない）。フォルダーの中で `npx deno check --no-lock index.ts` を実行する。`src/` のコードは読み込まない
+- Deno で動くので、アプリの `tsconfig.json` には入れていない（`yarn typecheck` では確かめられない）。`yarn test:functions` で、すべての関数の型チェックとテストをする。`src/` のコードは読み込まない
 - Macの中では、`npx supabase start` のあとに `npx supabase functions serve` で動かす
 - クラウドには自動で反映されない。変えたら `npx supabase functions deploy <名前> --remote=<プロジェクトのID>` で `gabupet-dev` と本番に入れる。アプリより先に入れる
 
 ### お問い合わせのメール
 
-`send-contact` が、Resend で `support@mail.gabupet.com` に送る。内容は保存せず、送った日時だけを `contact_requests` に残す（1人1時間に5件まで）。
+`send-contact` が、Resend で `support@mail.gabupet.com` に送る。内容は保存せず、送った日時だけを `contact_requests` に残す（1人1時間に5件まで）。メールを送れなかった分も数える。取り消すと、失敗が続く間、上限を超えて AI の料金がかかるため。同じ内容の送り直しは数えないので、送れなかった人も、もう一度押せば送れる。
 
 - `RESEND_API_KEY`（送信専用。認証メールの鍵とは別）と `CONTACT_TO_EMAIL` は、Supabase の画面（Edge Functions の Secrets）にだけ置く。本番にも入れる
 - `support@mail.gabupet.com` に届いたメールは、Cloudflare の Email Routing が運営者の Gmail に転送する。返信は、Gmail に差出人として追加したこのアドレスから、Resend の SMTP で送る。運営者の Gmail を利用者に見せないためなので、`CONTACT_TO_EMAIL` を Gmail のアドレスに戻さない
@@ -232,6 +233,7 @@ yarn web         # Web版で確かめる
 yarn typecheck   # 型チェック
 yarn lint        # ESLint
 yarn test        # Jest のテスト
+yarn test:functions # Edge Functions の型チェックとテスト
 yarn fix         # ESLint と Prettier による自動修正
 ```
 
@@ -241,16 +243,18 @@ yarn fix         # ESLint と Prettier による自動修正
 
 ## テスト
 
-| 種類                             | 置き場所            | 道具                                    |
-| -------------------------------- | ------------------- | --------------------------------------- |
-| 単体（計算・日付・入力チェック） | `test/unit/`        | Jest                                    |
-| フック                           | `test/hooks/`       | Jest・React Native Testing Library      |
-| コンポーネント                   | `test/components/`  | Jest・React Native Testing Library      |
-| 結合（画面をまたぐ流れ）         | `test/integration/` | 上の2つと `expo-router/testing-library` |
-| E2E（アプリ全体の操作）          | `test/e2e/`         | Maestro（まだ入れていない）             |
-| データベース                     | `supabase/tests/`   | pgTAP                                   |
+| 種類                             | 置き場所             | 道具                                    |
+| -------------------------------- | -------------------- | --------------------------------------- |
+| 単体（計算・日付・入力チェック） | `test/unit/`         | Jest                                    |
+| フック                           | `test/hooks/`        | Jest・React Native Testing Library      |
+| コンポーネント                   | `test/components/`   | Jest・React Native Testing Library      |
+| 結合（画面をまたぐ流れ）         | `test/integration/`  | 上の2つと `expo-router/testing-library` |
+| E2E（アプリ全体の操作）          | `test/e2e/`          | Maestro（まだ入れていない）             |
+| データベース                     | `supabase/tests/`    | pgTAP                                   |
+| Edge Functions                   | 関数のフォルダーの中 | Deno のテスト                           |
 
 - `test/` の中は `src/` と同じ分け方にする（`src/utils/date.ts` のテストは `test/unit/utils/date.test.ts`）。`src/` の中にはテストを置かない
+- Edge Functions のテストだけは、`supabase/functions/<名前>/` の中に `〜.test.ts` で置く。Deno で動き、部品の版もフォルダーごとの `deno.json` で決まるため。メールと AI は `fetch` を仮の返事に替える（見本は `send-contact/send-contact.test.ts`）
 - 全部の部品やフックには書かない。「壊れると記録が消える・間違う」「判断が多い」ものにしぼる
 - テストの名前は日本語で、何をするとどうなるかを書く
 - 部品は、利用者に見える文字や役割（`getByRole("button", { name: "削除" })`）で探す。テストの中の言語は日本語になる
@@ -259,7 +263,7 @@ yarn fix         # ESLint と Prettier による自動修正
 - 本物の通信はできない（`test/setup/env.ts` が止める）。サーバーの返事は、`〜-api.ts` を仮のものに替えて用意する。通信そのものを仮にする MSW は、必要になるまで入れない
 - 日付は日本の時間で動く（`jest.config.js`）。今日の日付を使うときは、`jest.useFakeTimers({ now })` で決める
 - React Compiler は、`jest.config.js` でオンにしている。外すと、アプリと違う動きで確かめることになる
-- PR を出すと、GitHub Actions が型チェック・lint・Prettier・Jest（`check.yml`）を動かす。データベースのテスト（`database.yml`）は、`supabase/` を変えた PR だけで動き、ほかの PR では省いて成功で終わる。どちらも秘密の鍵は使わない。E2E は手元で動かす
+- PR を出すと、GitHub Actions が型チェック・lint・Prettier・Jest（`check.yml`）を動かす。データベースと Edge Functions のテスト（`database.yml`）は、`supabase/` を変えた PR だけで動き、ほかの PR では省いて成功で終わる。どちらも秘密の鍵は使わない。E2E は手元で動かす
 
 ## Expo の API は、覚えている内容で書かない
 
