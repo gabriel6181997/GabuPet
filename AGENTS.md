@@ -25,6 +25,7 @@ AI エージェントがこのプロジェクトを理解し、直したり機�
 | 読み込みと写し   | TanStack Query・AsyncStorage                              | 記録をサーバーから読み、写しを端末に残す。土台は `src/query/`   |
 | 規約の本文       | microCMS                                                  | まだつないでいない。`src/sample-data/legal/` の仮の文章を出す   |
 | コードの品質     | ESLint・Prettier（`printWidth: 120`）・Husky・lint-staged | コミットの前に自動で動く                                        |
+| テスト           | Jest（`jest-expo`）・React Native Testing Library         | 置き場所と書き方は「テスト」の章                                |
 | パッケージ管理   | Yarn 1.x                                                  |                                                                 |
 
 ## ディレクトリ構造
@@ -63,6 +64,8 @@ GabuPet/
 │   ├── tests/         # RLS と制約のテスト（pgTAP）
 │   ├── templates/     # 認証メールの文面
 │   └── config.jsonc   # Macの中で動かす Supabase の設定
+├── test/              # アプリのテスト（Jest）
+├── jest.config.js
 └── eslint.config.mjs
 ```
 
@@ -228,12 +231,35 @@ yarn start       # 開発サーバー（Expo Go で開く）
 yarn web         # Web版で確かめる
 yarn typecheck   # 型チェック
 yarn lint        # ESLint
+yarn test        # Jest のテスト
 yarn fix         # ESLint と Prettier による自動修正
 ```
 
-- 完了の前に `yarn typecheck` と `yarn lint` を通す
+- 完了の前に `yarn typecheck`・`yarn lint`・`yarn test` を通す
 - ライブラリは `npx expo install <名前>` で入れる（Expo の SDK に合う版になる）。`yarn add` や `npm install` は使わない
-- 自動テストがあるのは、データベース（`supabase/tests/`）だけ。計算を変えたときは値を確かめ、画面を変えたときは Web版でも動かして確かめる
+- 計算や動きを変えたら、テストも足すか直す。画面を変えたときは、Web版でも動かして確かめる
+
+## テスト
+
+| 種類                             | 置き場所            | 道具                                    |
+| -------------------------------- | ------------------- | --------------------------------------- |
+| 単体（計算・日付・入力チェック） | `test/unit/`        | Jest                                    |
+| フック                           | `test/hooks/`       | Jest・React Native Testing Library      |
+| コンポーネント                   | `test/components/`  | Jest・React Native Testing Library      |
+| 結合（画面をまたぐ流れ）         | `test/integration/` | 上の2つと `expo-router/testing-library` |
+| E2E（アプリ全体の操作）          | `test/e2e/`         | Maestro（まだ入れていない）             |
+| データベース                     | `supabase/tests/`   | pgTAP                                   |
+
+- `test/` の中は `src/` と同じ分け方にする（`src/utils/date.ts` のテストは `test/unit/utils/date.test.ts`）。`src/` の中にはテストを置かない
+- 全部の部品やフックには書かない。「壊れると記録が消える・間違う」「判断が多い」ものにしぼる
+- テストの名前は日本語で、何をするとどうなるかを書く
+- 部品は、利用者に見える文字や役割（`getByRole("button", { name: "削除" })`）で探す。テストの中の言語は日本語になる
+- `render`・`renderHook`・`renderRouter`・`fireEvent` は、`await` を付ける
+- 色や配置は確かめられない（Uniwind の見た目が反映されない）。画面を動かして目で見る
+- 本物の通信はできない（`test/setup/env.ts` が止める）。サーバーの返事は、`〜-api.ts` を仮のものに替えて用意する。通信そのものを仮にする MSW は、必要になるまで入れない
+- 日付は日本の時間で動く（`jest.config.js`）。今日の日付を使うときは、`jest.useFakeTimers({ now })` で決める
+- React Compiler は、`jest.config.js` でオンにしている。外すと、アプリと違う動きで確かめることになる
+- PR を出すと、GitHub Actions が型チェック・lint・Prettier・Jest（`check.yml`）を動かす。`supabase/` を変えた PR では、データベースのテスト（`database.yml`）も動く。どちらも秘密の鍵は使わない。E2E は手元で動かす
 
 ## Expo の API は、覚えている内容で書かない
 
@@ -313,7 +339,7 @@ Expo は SDK ごとに大きく変わります。Expo や React Native の API �
 - コミットメッセージと PR のタイトルは、内容に合う [Gitemoji](https://gitemoji.dev) を1つ先頭に付け、日本語で書く。`:code:` ではなく絵文字そのものを使い、あとに半角スペースを入れる（例: `🔧 pullfrog.ymlをPrettierの対象から外す`）
 - `develop` への PR は、Pullfrog の確認（`pullfrog-approval`）が通るまでマージできない。止まるのは重い指摘（P0・P1）だけで、軽い指摘（P2）では止まらない
 - PR のレビューには Pullfrog を使う（`.github/workflows/pullfrog.yml`）。このファイルは Pullfrog が生成したものなので、編集してよいと書かれている箇所以外は変更しない
-- 型チェックと lint は CI では動かないので、手元で実行する
+- 型チェック・lint・テストは GitHub Actions でも動くが、プッシュの前に手元でも実行する
 
 ## Expo のツールが書いた欄
 
