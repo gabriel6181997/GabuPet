@@ -21,8 +21,12 @@ export const MedicineCardHeader = (props: MedicineCardHeaderProps) => {
     >
       <RecordIcon type="medicine" />
       <View className="flex-1 gap-0.5">
-        <Text className="font-rounded-black text-[15px] text-foreground">{props.name}</Text>
-        <Text className="font-rounded-medium text-xs text-foreground-muted">{props.description}</Text>
+        <Text className="font-rounded-black text-[15px] text-foreground" numberOfLines={2}>
+          {props.name}
+        </Text>
+        <Text className="font-rounded-medium text-xs text-foreground-muted" numberOfLines={2}>
+          {props.description}
+        </Text>
       </View>
       {props.badge}
     </Pressable>

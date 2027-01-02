@@ -75,8 +75,10 @@ export const TreatmentList = () => {
               <Icon name="medicine" size={22} colorClassName="accent-foreground-sub" />
             </View>
             <View className="flex-1 gap-0.5">
-              <Text className="font-rounded-bold text-[15px] text-foreground">{treatment.name}</Text>
-              <Text className="font-rounded-medium text-xs text-foreground-muted">
+              <Text className="font-rounded-bold text-[15px] text-foreground" numberOfLines={2}>
+                {treatment.name}
+              </Text>
+              <Text className="font-rounded-medium text-xs text-foreground-muted" numberOfLines={2}>
                 {getTreatmentDescription(treatment)}
               </Text>
             </View>

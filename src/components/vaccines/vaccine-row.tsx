@@ -23,7 +23,7 @@ export const VaccineRow = (props: VaccineRowProps) => {
       <RecordIcon type="vaccine" />
       <View className="flex-1 gap-0.5">
         <Text className="font-rounded-bold text-[15px] text-foreground">{getVaccineLabel(record.vaccineType)}</Text>
-        <Text className="font-rounded-medium text-xs text-foreground-muted">
+        <Text className="font-rounded-medium text-xs text-foreground-muted" numberOfLines={2}>
           {record.clinicName === null ? date : [date, record.clinicName].join(t("common.separator"))}
         </Text>
       </View>
