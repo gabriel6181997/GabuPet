@@ -10,7 +10,7 @@ import { authStorageKey, supabase } from "@/supabase/client";
 import { isOfflineError } from "@/supabase/request-error";
 
 import { fetchChangedAccount } from "./fetch-changed-account";
-import { fetchSession, loadStoredSession, type SessionData } from "./load-session";
+import { fetchSession, loadStoredSession, type SessionData, toAccount } from "./load-session";
 import { fetchOwner } from "./profile-api";
 import { type Account, type Owner, useSession } from "./session-provider";
 import { useSignIn } from "./use-sign-in";
@@ -143,9 +143,9 @@ export const useRestoreSession = () => {
 
       if (stored) {
         handleLoaded(stored);
-        void syncAccount(stored.session.account);
 
-        // 読めなくても、端末の写しで使える
+        // 読めなくても、端末の写しで使える。アカウントも待つのは、ほかの端末で退会していたときに、
+        // ペットが0匹になったと見て、登録の画面を出してしまわないため
         const [fetchedOwner, fetchedPets] = await Promise.all([
           fetchOwner(user.id, stored.session.owner).catch(() => {
             return null;
@@ -153,6 +153,7 @@ export const useRestoreSession = () => {
           fetchPets(stored.pets).catch(() => {
             return null;
           }),
+          syncAccount(stored.session.account),
         ]);
 
         if (isCanceled()) {
@@ -173,11 +174,17 @@ export const useRestoreSession = () => {
       setStatus("loading");
 
       try {
+        // 先にアカウントを確かめる。ほかの端末で退会していたら、同意の記録もないので、再同意の画面が出てしまう
+        const changed = await fetchChangedAccount(toAccount(user));
+
+        if (isCanceled()) {
+          return;
+        }
+
         const data = await fetchSession(user);
 
         if (!isCanceled()) {
-          handleLoaded(data);
-          void syncAccount(data.session.account);
+          handleLoaded(changed ? { ...data, session: { ...data.session, account: changed } } : data);
         }
       } catch (error) {
         console.warn("ログインした人のデータを読み込めませんでした", error);
