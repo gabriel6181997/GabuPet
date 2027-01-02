@@ -53,7 +53,7 @@ GabuPet/
 │   ├── legal/         # 利用規約とプライバシーポリシーの本文・版・同意の記録
 │   ├── i18n/          # 翻訳と、日付・数字の表示
 │   ├── constants/     # フォントやシートの設定
-│   ├── sample-data/   # 仮のデータ
+│   ├── sample-data/   # 規約の仮の本文
 │   └── utils/         # 日付・時刻・入力チェックなどの関数
 ├── modules/           # 自分で作ったネイティブの部品（Swift と Kotlin）
 │   └── document-cropper/ # 選んだ写真から紙を切り抜く
