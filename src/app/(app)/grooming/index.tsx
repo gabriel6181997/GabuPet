@@ -13,8 +13,8 @@ import { useToday } from "@/hooks/use-today";
 import {
   createTodayGrooming,
   findLatestGrooming,
+  getTodayPressAction,
   groomingKinds,
-  hasEnteredDetails,
 } from "@/records/groomings/grooming-list";
 import { useRecords } from "@/records/records-provider";
 import { usePetRecords } from "@/records/use-pet-records";
@@ -58,17 +58,18 @@ const GroomingScreen = () => {
             }
           };
 
-          // もう一度押したときは、今日の分を取り消す。フォームで入れた内容があれば、消す前に確かめる
           const handleTodayPress = async () => {
             if (!latest) {
               return null;
             }
 
-            if (latest.doneOn !== today) {
+            const action = getTodayPressAction(groomings, latest, today);
+
+            if (action === "add") {
               return collection.add({ ...createTodayGrooming(latest, today), id: randomUUID() });
             }
 
-            if (hasEnteredDetails(groomings, latest)) {
+            if (action === "confirmRemove") {
               setDeletingId(latest.id);
               deleteDialog.open();
 
