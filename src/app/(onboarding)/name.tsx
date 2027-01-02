@@ -41,6 +41,11 @@ const NameScreen = () => {
   };
 
   const handleNextPress = () => {
+    // キーボードの「次へ」からも送れるので、送信中に押されたときは何もしない
+    if (formState.isSubmitting) {
+      return;
+    }
+
     void handleSubmit(async (values) => {
       const errorKey = await register(values.name, photo);
 
