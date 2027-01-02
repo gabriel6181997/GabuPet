@@ -482,6 +482,13 @@
       "import_map": "./functions/delete-account/deno.json",
       "entrypoint": "./functions/delete-account/index.ts",
     },
+    // お問い合わせのメール送信。RESEND_API_KEY と CONTACT_TO_EMAIL は、Supabase の画面にだけ置く
+    "send-contact": {
+      "enabled": true,
+      "verify_jwt": true,
+      "import_map": "./functions/send-contact/deno.json",
+      "entrypoint": "./functions/send-contact/index.ts",
+    },
   },
 
   "edge_runtime": {
