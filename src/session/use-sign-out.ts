@@ -1,21 +1,18 @@
-import { useNotificationSettings } from "@/notifications/notification-settings-provider";
 import { usePets } from "@/pets/pet-provider";
 import { clearQueries } from "@/query/query-copy";
 import { supabase } from "@/supabase/client";
 
 import { useSession } from "./session-provider";
 
-/** ログイン画面へ戻り、読み込んだデータも消す。次にログインした人に見えないようにするため */
+/** ログイン画面へ戻り、読み込んだデータと、この端末に予約したお知らせも消す。次にログインした人に見えないようにするため */
 export const useClearSession = () => {
   const { signOut } = useSession();
   const { clearPets } = usePets();
-  const { resetSettings } = useNotificationSettings();
 
   return () => {
     signOut();
     clearPets();
     clearQueries();
-    resetSettings();
   };
 };
 

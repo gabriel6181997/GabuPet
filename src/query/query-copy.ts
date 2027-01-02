@@ -15,6 +15,10 @@ export const copyOptions: PersistQueryClientProviderProps["persistOptions"] = {
   buster: copyVersion,
   maxAge: Infinity,
   dehydrateOptions: {
+    // 保存の途中でアプリを閉じた変更は残さない。残すと、次に開いたときに、保存中のまま終わらなくなる
+    shouldDehydrateMutation: () => {
+      return false;
+    },
     // 初めの設定では、読み直しに失敗したデータが写しから消える。
     // 写真は残さない。Android では、写し全体が約2MBを超えると読めなくなる
     shouldDehydrateQuery: (query) => {

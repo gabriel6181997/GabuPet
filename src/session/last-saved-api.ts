@@ -29,6 +29,11 @@ export const fetchLastSavedAt = async (userId: string, petIds: readonly string[]
   const results = await Promise.all([
     supabase.from("profiles").select("updated_at").eq("id", userId).overrideTypes<UpdatedRow[], { merge: false }>(),
     supabase
+      .from("notification_settings")
+      .select("updated_at")
+      .eq("user_id", userId)
+      .overrideTypes<UpdatedRow[], { merge: false }>(),
+    supabase
       .from("pets")
       .select("updated_at")
       .order("updated_at", { ascending: false })

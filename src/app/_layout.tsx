@@ -14,7 +14,6 @@ import { fonts } from "@/constants/fonts";
 import { tallSheetScreenOptions } from "@/constants/sheet-screen-options";
 import { useStackScreenOptions } from "@/hooks/use-stack-screen-options";
 import { LanguageProvider } from "@/i18n/language-provider";
-import { NotificationSettingsProvider } from "@/notifications/notification-settings-provider";
 import { BreedPickerProvider } from "@/pets/breed-picker-provider";
 import { PetProvider } from "@/pets/pet-provider";
 import { queryClient } from "@/query/query-client";
@@ -111,11 +110,9 @@ const RootContent = () => {
         <SessionProvider>
           <PetProvider>
             <RecordsProvider>
-              <NotificationSettingsProvider>
-                <BreedPickerProvider>
-                  <RootNavigator />
-                </BreedPickerProvider>
-              </NotificationSettingsProvider>
+              <BreedPickerProvider>
+                <RootNavigator />
+              </BreedPickerProvider>
             </RecordsProvider>
           </PetProvider>
         </SessionProvider>
