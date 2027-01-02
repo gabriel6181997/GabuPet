@@ -11,6 +11,7 @@ import { Screen } from "@/components/ui/screen";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { resetPasswordSchema } from "@/session/auth-schemas";
 import { useEmailAuth } from "@/session/use-email-auth";
+import { submitForm } from "@/utils/submit-form";
 
 const ResetPasswordScreen = () => {
   const { t } = useTranslation();
@@ -22,15 +23,15 @@ const ResetPasswordScreen = () => {
   });
 
   const handleSubmitPress = () => {
-    void handleSubmit(async (values) => {
+    void submitForm({ control, handleSubmit, setError }, async (values) => {
       const errorKey = await sendResetCode(values.email);
 
-      if (errorKey) {
-        setError("root", { message: errorKey });
-      } else {
+      if (errorKey === null) {
         router.push("/new-password");
       }
-    })();
+
+      return errorKey;
+    });
   };
 
   return (

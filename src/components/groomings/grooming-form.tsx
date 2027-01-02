@@ -48,7 +48,7 @@ export const GroomingForm = (props: GroomingFormProps) => {
   const doneOn = useWatch({ control: form.control, name: "doneOn" });
 
   const handleSubmit = () => {
-    submitForm(form, props.onSave);
+    void submitForm(form, props.onSave);
   };
 
   return (

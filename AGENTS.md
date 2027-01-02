@@ -109,7 +109,7 @@ GabuPet/
 - `add`・`update`・`remove` は、うまくいけば null、失敗したら画面に出す文のキーを返す。結果を待ってから画面を移る
 - 読めなかった記録を「記録なし」や「見つかりません」と出さない。一覧と編集の画面は、使う種類を `RecordsGate` の `kinds` に渡して包む。読み込み中・失敗・「もう一度」はその中で出る
 - 追加は `useRecordCreator`、編集と削除は `useRecordEditor` を使う。追加の ID は画面を開いている間ずっと同じなので、`RecordTable` の `create` は、同じ ID がもうあるときも成功にする（届いたのに返事だけ届かなかったときのため）
-- 保存のフォームは `submitForm` で送り、`RecordFormScreen` に `control` を渡す。保存中と失敗の文はそこで出る。一覧のカードからその場で保存するときは `useInlineSave`、削除の確認は `useDeleteDialog` を使う
+- フォームは、どれも `submitForm`（`src/utils/submit-form.ts`）で送る。送信中の二重送信もここで止める。記録の保存では、`RecordFormScreen` に `control` を渡す。保存中と失敗の文はそこで出る。一覧のカードからその場で保存するときは `useInlineSave`、削除の確認は `useDeleteDialog` を使う
 - 2種類の記録を続けて保存するとき（通院メモと体重など）は、`addRecord`・`saveRecord` の `afterSave` に2つ目を渡す。2つ目だけ失敗しても、もう一度押せばやり直せる
 - 一覧のカードからその場で保存するときは、`useInlineSave` にカードの今の状態を表す文字（記録の ID など）を渡す。ほかの端末でもう済んでいたときに、読み直したあとも「もう一度」と出し続けないため
 - 編集では、全部を保存し直さず、`update` の `previous`（直す前の記録）と違う所だけを保存する（`updateChangedRow`。お薬の「あげた日」など、中の別の表も同じ）。全部を保存し直すと、ほかの端末でつけた印や直した名前を消してしまう

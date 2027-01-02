@@ -13,6 +13,7 @@ import { ScreenHeader } from "@/components/ui/screen-header";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { signInSchema, signUpSchema } from "@/session/auth-schemas";
 import { useEmailAuth } from "@/session/use-email-auth";
+import { submitForm } from "@/utils/submit-form";
 
 type Mode = "signUp" | "signIn";
 
@@ -40,20 +41,17 @@ const EmailScreen = () => {
   };
 
   const handleSubmitPress = () => {
-    // キーボードの「完了」からも送れるので、送信中に押されたときは何もしない
-    if (formState.isSubmitting) {
-      return;
-    }
-
-    void handleSubmit(async (values) => {
+    void submitForm({ control, handleSubmit, setError }, async (values) => {
       const result = isSignUp ? await signUp(values) : await signIn(values);
 
       if (result === "needsCode" || (isSignUp && result === null)) {
         router.push("/verify");
-      } else if (result) {
-        setError("root", { message: result });
+
+        return null;
       }
-    })();
+
+      return result;
+    });
   };
 
   return (
