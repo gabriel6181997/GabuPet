@@ -74,7 +74,7 @@ const VaccineScanScreen = () => {
         onPress={handleRetakePress}
       />
       {hasFailed && <ErrorMessage message={t("error.load")} />}
-      <ScanNotice count={readCount} status={scan.status} />
+      <ScanNotice count={readCount} errorKey={scan.errorKey} status={scan.status} />
       <CameraDeniedDialog isVisible={isCameraDenied} onClose={handleDeniedClose} />
     </>
   );
