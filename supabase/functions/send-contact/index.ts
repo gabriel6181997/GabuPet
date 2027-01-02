@@ -5,6 +5,7 @@ import { withSupabase } from "@supabase/server";
 import { createContactEmail } from "./contact-email.ts";
 import { cancelContactRequest, reserveContactRequest } from "./contact-limit.ts";
 import { contactRequestSchema } from "./contact-request.ts";
+import { createHash } from "./create-hash.ts";
 import { createSummary } from "./create-summary.ts";
 import { sendEmail } from "./send-email.ts";
 
@@ -27,7 +28,8 @@ export default {
     }
 
     const admin = context.supabaseAdmin;
-    let requestId: string | null = null;
+    // 送れなかったときに消す記録
+    let newRequestId: string | null = null;
 
     try {
       const to = Deno.env.get("CONTACT_TO_EMAIL");
@@ -50,24 +52,27 @@ export default {
         return Response.json({ error: "invalid" }, { status: 400 });
       }
 
-      requestId = await reserveContactRequest(admin, userId);
+      const contentHash = await createHash(JSON.stringify([userId, replyTo, contact.data]));
+      const reservation = await reserveContactRequest(admin, userId, contentHash);
 
-      if (requestId === null) {
+      if (reservation === null) {
         return Response.json({ error: "limit" }, { status: 429 });
       }
 
-      // 上限を超えた分まで AI に送らないように、数えたあとで要約する
-      const summary = await createSummary(contact.data.message);
+      if (!reservation.isResend) {
+        newRequestId = reservation.requestId;
+      }
 
-      await sendEmail(
-        createContactEmail({ request: contact.data, userId, to, replyTo, summary }),
-        JSON.stringify([userId, replyTo, contact.data]),
-      );
+      // 上限を超えた分まで AI に送らないように、数えたあとで要約する。
+      // 送り直しは回数に数えないので、何度送られても AI の料金がかからないように、要約しない
+      const summary = reservation.isResend ? null : await createSummary(contact.data.message);
+
+      await sendEmail(createContactEmail({ request: contact.data, userId, to, replyTo, summary }), contentHash);
     } catch (error) {
       console.error("お問い合わせを送れませんでした", error);
 
-      if (requestId !== null) {
-        await cancelContactRequest(admin, requestId);
+      if (newRequestId !== null) {
+        await cancelContactRequest(admin, newRequestId);
       }
 
       return Response.json({ error: "failed" }, { status: 500 });

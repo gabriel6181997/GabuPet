@@ -165,7 +165,7 @@ npx supabase stop      # 止める
 - `config.jsonc` の `functions` にも足し、ログインしている人だけが呼べるように `verify_jwt` はオンのままにする
 - だれの処理かは `withSupabase` の `userClaims` で決め、アプリから送られた利用者の ID は使わない。`supabaseAdmin` には RLS が効かないので、必ず本人の分に絞る
 - 本人のメールアドレスが要るときは、ログインの情報ではなく `auth.admin.getUserById` で読む。ログインの情報には、変える前のアドレスが残っていることがある
-- 回数に上限がある処理は、先に1件記録してから数える（`send-contact/contact-limit.ts`）。先に数えると、同時に何度も呼ばれたときに上限を超える
+- 回数に上限がある処理は、先に1件記録してから数える（`send-contact/contact-limit.ts`）。先に数えると、同時に何度も呼ばれたときに上限を超える。返事だけが届かずに送り直された分を2回数えないように、記録の ID は、利用者が送ってきた中身から作る
 - Deno で動くので、アプリの `tsconfig.json` には入れていない（`yarn typecheck` では確かめられない）。フォルダーの中で `npx deno check --no-lock index.ts` を実行する。`src/` のコードは読み込まない
 - Macの中では、`npx supabase start` のあとに `npx supabase functions serve` で動かす
 - クラウドには自動で反映されない。変えたら `npx supabase functions deploy <名前> --remote=<プロジェクトのID>` で `gabupet-dev` と本番に入れる。アプリより先に入れる

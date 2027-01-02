@@ -5,15 +5,6 @@ const defaultApiUrl = "https://api.resend.com";
 
 const timeoutMs = 30_000;
 
-/** 同じ中身なら、いつも同じ文字になる */
-const createHash = async (text: string) => {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-
-  return Array.from(new Uint8Array(digest), (byte) => {
-    return byte.toString(16).padStart(2, "0");
-  }).join("");
-};
-
 /** 同じキーで、中身の違うメールを送ろうとしたか。1通目がもう届いているときに、Resend がこう返す */
 const isAlreadySent = (status: number, body: string) => {
   return status === 409 && body.includes("invalid_idempotent_request");
@@ -21,9 +12,9 @@ const isAlreadySent = (status: number, body: string) => {
 
 /**
  * Resend でメールを送る。
- * source には、利用者が送ってきた中身を渡す。件名の要約は作るたびに変わるので、メールの中身では、同じお問い合わせかどうかを見分けられない
+ * idempotencyKey は、利用者が送ってきた中身から作る。件名の要約は作るたびに変わるので、メールの中身では、同じお問い合わせかどうかを見分けられない
  */
-export const sendEmail = async (email: Email, source: string) => {
+export const sendEmail = async (email: Email, idempotencyKey: string) => {
   const apiKey = Deno.env.get("RESEND_API_KEY");
 
   if (!apiKey) {
@@ -36,7 +27,7 @@ export const sendEmail = async (email: Email, source: string) => {
       ["Authorization", `Bearer ${apiKey}`],
       ["Content-Type", "application/json"],
       // 送れたのに返事だけが届かず、もう一度押されたときに、同じメールを2通送らない（24時間以内）
-      ["Idempotency-Key", await createHash(source)],
+      ["Idempotency-Key", idempotencyKey],
       // ないと断られる
       ["User-Agent", "gabupet-send-contact"],
     ]),
