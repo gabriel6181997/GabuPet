@@ -23,7 +23,8 @@ type PetRow = {
   updated_at: string;
 };
 
-type UpdatedRow = Pick<PetRow, "updated_at">;
+/** フォームで直せる項目 */
+type PetDetails = Omit<Pet, "id" | "photo" | "updatedAt">;
 
 // 同じ ID の行がもうあるときのエラー
 const duplicateIdCode = "23505";
@@ -35,7 +36,7 @@ const getPhotoLocation = (petId: string) => {
   return { bucket: "pets", path: `${petId}/photo.jpg` } as const;
 };
 
-const toValues = (pet: Pet) => {
+const toValues = (pet: PetDetails) => {
   return {
     species: pet.species,
     name: pet.name,
@@ -48,9 +49,8 @@ const toValues = (pet: Pet) => {
   };
 };
 
-const toPet = async (row: PetRow, cached: Pet | undefined): Promise<Pet> => {
-  const pet: Pet = {
-    id: row.id,
+const toDetails = (row: PetRow): PetDetails => {
+  return {
     species: row.species,
     name: row.name,
     sex: row.sex,
@@ -59,9 +59,11 @@ const toPet = async (row: PetRow, cached: Pet | undefined): Promise<Pet> => {
     birthDate: row.birth_date,
     coatColor: row.coat_color,
     microchipNumber: row.microchip_number,
-    photo: null,
-    updatedAt: row.updated_at,
   };
+};
+
+const toPet = async (row: PetRow, cached: Pet | undefined): Promise<Pet> => {
+  const pet: Pet = { id: row.id, ...toDetails(row), photo: null, updatedAt: row.updated_at };
 
   if (row.photo_path === null) {
     return pet;
@@ -112,23 +114,23 @@ const updateRow = async (petId: string, values: Partial<PetRow>) => {
     .from("pets")
     .update(values)
     .eq("id", petId)
-    .select("updated_at")
-    .single<UpdatedRow>();
+    .select(petColumns)
+    .single<PetRow>();
 
   if (error) {
     throw createRequestError(status === 0, error);
   }
 
-  return data.updated_at;
+  return data;
 };
 
 /** ペットの写真を保存する。変わった項目だけを返す */
 export const savePetPhoto = async (petId: string, photo: ImageSourcePropType): Promise<Partial<Pet>> => {
   const location = getPhotoLocation(petId);
   const savedPhoto = await saveProfilePhoto(location, photo);
-  const updatedAt = await updateRow(petId, { photo_path: location.path });
+  const row = await updateRow(petId, { photo_path: location.path });
 
-  return { photo: savedPhoto, updatedAt };
+  return { photo: savedPhoto, updatedAt: row.updated_at };
 };
 
 /** 写真のほかを登録する。写真の置き場所はペットのメンバーしか使えないので、写真は登録のあとに保存する */
@@ -150,22 +152,56 @@ export const createPet = async (pet: Pet): Promise<Pet> => {
   return { ...pet, photo: null, updatedAt: null };
 };
 
-/** 編集を保存する。写真は、変えたときだけ送る */
-export const updatePet = async (pet: Pet, previousPhoto: ImageSourcePropType | null): Promise<Pet> => {
-  const isPhotoChanged = getPhotoUri(pet.photo) !== getPhotoUri(previousPhoto);
+/** previousPets のどれかと違う項目だけを取り出す */
+const getChangedValues = (pet: Pet, previousPets: readonly Pet[]): Partial<PetRow> => {
+  const values = toValues(pet);
+  const previousValues = previousPets.map(toValues);
+
+  const isChanged = (column: keyof typeof values) => {
+    return previousValues.some((previous) => {
+      return previous[column] !== values[column];
+    });
+  };
+
+  const changedEntries = Object.entries(values).filter(([column]) => {
+    return isChanged(column as keyof typeof values);
+  });
+
+  // 種類と猫種・犬種は組み合わせが決まっている。1つだけ送ると、ほかの端末で直したものと合わなくなる
+  const breedValues =
+    isChanged("species") || isChanged("breed") || isChanged("breed_other")
+      ? { species: values.species, breed: values.breed, breed_other: values.breed_other }
+      : {};
+
+  return { ...Object.fromEntries(changedEntries), ...breedValues };
+};
+
+/**
+ * 編集を保存する。ほかの端末で直した名前などを古い内容に戻さないように、変えた項目だけを送る。写真も、変えたときだけ送る。
+ * previousPets には、画面を開いたときのペットと、その画面から保存しようとして失敗した内容を渡す。
+ * 失敗した保存は、返事が届かなかっただけで、サーバーには届いていることがある。入力を元に戻したときも送り直すため。
+ * 手元のペットに入れる項目だけを返す
+ */
+export const updatePet = async (pet: Pet, previousPets: readonly Pet[]): Promise<Partial<Pet>> => {
+  const values = getChangedValues(pet, previousPets);
+  const isPhotoChanged = previousPets.some((previous) => {
+    return getPhotoUri(previous.photo) !== getPhotoUri(pet.photo);
+  });
 
   if (isPhotoChanged && pet.photo !== null) {
     const location = getPhotoLocation(pet.id);
     const photo = await saveProfilePhoto(location, pet.photo);
-    const updatedAt = await updateRow(pet.id, { ...toValues(pet), photo_path: location.path });
+    const row = await updateRow(pet.id, { ...values, photo_path: location.path });
 
-    return { ...pet, photo, updatedAt };
+    return { ...toDetails(row), photo, updatedAt: row.updated_at };
   }
 
-  await updateRow(pet.id, toValues(pet));
-
   // 手元の写真は古いかもしれない。updatedAt を空にして、次に開いたときに読み直す
-  return { ...pet, updatedAt: null };
+  if (Object.keys(values).length === 0) {
+    return { updatedAt: null };
+  }
+
+  return { ...toDetails(await updateRow(pet.id, values)), updatedAt: null };
 };
 
 /** 写真も記録も、すべて消す */

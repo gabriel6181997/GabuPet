@@ -25,7 +25,7 @@ type PetEditFormProps = {
 /** ペット情報の編集。種類（犬・猫）を変えたときは、保存する前に確認する */
 export const PetEditForm = (props: PetEditFormProps) => {
   const { t } = useTranslation();
-  // 入力している間にサーバーから読み直すことがある。写真を変えたかどうかは、開いたときのペットと比べる
+  // 入力している間にサーバーから読み直すことがある。どこを変えたかは、開いたときのペットと比べる
   const [initialPet] = useState(props.pet);
   const form = usePetForm(toPetForm(initialPet));
   // 確認のダイアログを出している間、保存を待っている内容
@@ -36,8 +36,8 @@ export const PetEditForm = (props: PetEditFormProps) => {
   // form.formState から読むと、React Compiler が form は同じものだと見て、表示を更新しない
   const { errors, isSubmitting } = useFormState({ control: form.control });
   const hasErrors = useHasFormErrors(form.control);
-  // 種類は2つなので、変えたあとの種類は「今と違うほう」になる
-  const otherSpecies = props.pet.species === "cat" ? t("pet.dog") : t("pet.cat");
+  // 種類は2つなので、変えたあとの種類は「開いたときと違うほう」になる
+  const otherSpecies = initialPet.species === "cat" ? t("pet.dog") : t("pet.cat");
 
   const save = async (values: PetFormValues) => {
     const errorKey = await updatePet(initialPet, toPet(props.pet.id, values));
@@ -53,7 +53,7 @@ export const PetEditForm = (props: PetEditFormProps) => {
 
   const handleSavePress = () => {
     void submitForm(form, async (values) => {
-      if (values.species !== props.pet.species) {
+      if (values.species !== initialPet.species) {
         setPendingValues(values);
 
         return null;

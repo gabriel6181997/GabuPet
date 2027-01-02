@@ -137,9 +137,9 @@ export default defineConfig([
     rules: { "import/no-default-export": "off" },
   },
 
-  // データベースの項目名は、単語を _ でつなぐ。Supabase とやり取りするファイル（〜-api.ts）の中だけで使う
+  // データベースの項目名は、単語を _ でつなぐ。Supabase とやり取りするファイル（〜-api.ts）と、そのテストの中だけで使う
   {
-    files: ["src/**/*-api.ts"],
+    files: ["src/**/*-api.ts", "test/**/*-api.test.ts"],
     rules: {
       "@typescript-eslint/naming-convention": [
         "error",
